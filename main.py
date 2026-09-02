@@ -1,0 +1,110 @@
+"""
+Agent RAG 系统入口
+整合 RAG 和 ReAct Agent
+"""
+import os
+from dotenv import load_dotenv
+from core.llm_client import create_llm_client
+from agent.tool_executor import ToolExecutor
+from agent.react_agent import ReActAgent
+# from tools.search_tool import search_web, format_search_results  # 临时注释，网络问题
+from tools.rag_tool import RAGTool
+
+
+def main():
+    # 加载环境变量
+    load_dotenv()
+    
+    # 初始化组件
+    print("🚀 正在初始化 Agent RAG 系统...\n")
+    
+    # 1. LLM 客户端（可通过环境变量切换）
+    provider = os.getenv("LLM_PROVIDER", "openai")  # 默认 API，可改为 ollama
+    
+    if provider == "openai":
+        #获取环境变量
+        model = os.getenv("LLM_MODEL") or os.getenv("LLM_MODEL_ID") or "deepseek-v4-pro"
+        api_key = os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
+        base_url = os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL")
+        
+        llm = create_llm_client(
+            provider="openai",
+            model=model,
+            api_key=api_key,
+            base_url=base_url
+        )
+        print(f"📡 使用 OpenAI API - 模型: {model}")
+    else:
+        # Ollama 本地模型
+        model = os.getenv("LLM_MODEL") or os.getenv("LLM_MODEL_ID") or "deepseek-r1:7b"
+        llm = create_llm_client(
+            provider="ollama",
+            model=model
+        )
+        print(f"🖥️  使用 Ollama 本地模型 - 模型: {model}")
+    
+    # 2. 工具执行器
+    executor = ToolExecutor()
+    
+    # 3. 注册搜索工具（临时注释，网络问题）
+    # def search_tool_wrapper(query: str) -> str:
+    #     results = search_web(query, max_results=3)
+    #     return format_search_results(results)
+    # 
+    # executor.register(
+    #     name="search",
+    #     func=search_tool_wrapper,
+    #     description="在互联网上搜索信息",
+    #     parameters={"query": "搜索关键词（字符串）"}
+    # )
+    
+    # 4. 注册 RAG 工具
+    knowledge_file = os.path.join(os.path.dirname(__file__), "data", "knowledge.txt")
+    rag_tool = RAGTool(knowledge_file, chunk_tokens=300, overlap_tokens=50)
+    
+    def rag_tool_wrapper(query: str) -> str:
+        results = rag_tool.query(query, top_k=3)
+        return rag_tool.format_results(results)
+    
+    executor.register(
+        name="knowledge_base",
+        func=rag_tool_wrapper,
+        description="从本地知识库中检索信息",
+        parameters={"query": "查询问题（字符串）"}
+    )
+    
+    # 5. 创建 ReAct Agent
+    agent = ReActAgent(llm, executor, max_iterations=5)
+    
+    print("\n✅ 系统初始化完成！")
+    print(f"📚 已加载工具: {executor.list_tools()}")
+    print(f"\n{'='*60}\n")
+    
+    # 交互式问答
+    while True:
+        try:
+            user_input = input("👤 请输入问题 (输入 'exit' 退出): ").strip()
+            
+            if user_input.lower() in ["exit", "quit", "退出"]:
+                print("👋 再见！")
+                break
+            
+            if not user_input:
+                continue
+            
+            # 运行 Agent
+            answer = agent.run(user_input)
+            
+            print(f"\n{'='*60}")
+            print(f"🎯 最终答案:\n{answer}")
+            print(f"{'='*60}\n")
+        
+        except KeyboardInterrupt:
+            print("\n\n👋 再见！")
+            break
+        except Exception as e:
+            print(f"\n❌ 发生错误: {e}\n")
+
+
+if __name__ == "__main__":
+    main()

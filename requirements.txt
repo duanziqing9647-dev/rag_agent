@@ -1,0 +1,17 @@
+# LLM API（推荐用于生产）
+openai>=1.0.0
+
+# 本地模型（可选，用于开发调试）
+ollama
+
+# 向量数据库
+qdrant-client
+
+# 文档处理
+markitdown
+
+# 网页搜索
+duckduckgo-search
+
+# 环境变量管理
+python-dotenv

@@ -1,0 +1,227 @@
+"""
+LLM 客户端模块
+支持多种后端：OpenAI API / Ollama 本地模型
+通过环境变量或初始化参数切换
+"""
+import os
+from typing import Optional, Literal
+from abc import ABC, abstractmethod
+
+
+# ============ 抽象基类 ============
+class BaseLLMClient(ABC):
+    """LLM 客户端抽象基类"""
+    
+    @abstractmethod
+    def generate(self, prompt: str, stream: bool = False, temperature: float = 0) -> str:
+        """
+        生成回答（接受纯文本 prompt）
+        :param prompt: 提示词字符串
+        :param stream: 是否流式输出
+        :param temperature: 温度参数（控制随机性，0=确定性，1=创造性）
+        :return: 生成的文本
+        """
+        pass
+    
+    @abstractmethod
+    def chat(self, messages: list, stream: bool = False, temperature: float = 0) -> str:
+        """
+        Chat API 调用（接受消息列表）
+        :param messages: 消息列表，格式: [{"role": "user", "content": "..."}]
+        :param stream: 是否流式输出
+        :param temperature: 温度参数（控制随机性，0=确定性，1=创造性）
+        :return: 生成的文本
+        """
+        pass
+
+
+# ============ OpenAI 实现 ============
+class OpenAIClient(BaseLLMClient):
+    """OpenAI API 客户端（支持 OpenAI / 兼容接口）"""
+    
+    def __init__(self, model: str = "deepseek-v4-pro", api_key: Optional[str] = None, 
+                 base_url: Optional[str] = None, timeout: int = 60):
+        """
+        :param model: 模型名称
+        :param api_key: API Key（默认从环境变量读取）
+        :param base_url: API Base URL（用于兼容接口，如 DeepSeek）
+        :param timeout: 超时时间（秒）
+        """
+        try:
+            from openai import OpenAI
+        except ImportError:
+            raise ImportError("请安装 openai: pip install openai")
+        
+        self.model = model
+        # 优先使用统一的 LLM_* 环境变量，兼容 OPENAI_* 变量
+        self.client = OpenAI(
+            api_key=api_key or os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY"),
+            base_url=base_url or os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL"),
+            timeout=timeout
+        )
+    
+    def generate(self, prompt: str, stream: bool = False, temperature: float = 0) -> str:
+        """使用 Chat API 实现 generate"""
+        messages = [{"role": "user", "content": prompt}]
+        return self.chat(messages, stream, temperature)
+    
+    def chat(self, messages: list, stream: bool = False, temperature: float = 0) -> str:
+        """
+        Chat API 调用
+        :param messages: 消息列表
+        :param stream: 是否流式输出
+        :param temperature: 温度参数（0-1）
+        """
+        if stream:
+            return self._chat_stream(messages, temperature)
+        
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=messages,
+            temperature=temperature,
+            stream=False
+        )
+        return response.choices[0].message.content
+    
+    def _chat_stream(self, messages: list, temperature: float = 0) -> str:
+        """流式调用"""
+        print(f"🧠 正在调用 {self.model} 模型...\n✅ 大语言模型响应成功:")
+        full_response = ""
+        stream = self.client.chat.completions.create(
+            model=self.model,
+            messages=messages,
+            temperature=temperature,
+            stream=True
+        )
+        
+        for chunk in stream:
+            if chunk.choices[0].delta.content:
+                content = chunk.choices[0].delta.content
+                print(content, end="", flush=True)
+                full_response += content
+        print()
+        return full_response
+
+
+# ============ Ollama 实现 ============
+class OllamaClient(BaseLLMClient):
+    """Ollama 本地模型客户端"""
+    
+    def __init__(self, model: str = "deepseek-r1:7b"):
+        """
+        :param model: Ollama 模型名称
+        """
+        # 绕过代理访问本地 Ollama
+        os.environ.setdefault("NO_PROXY", "127.0.0.1,localhost")
+        
+        try:
+            import ollama
+            self.ollama = ollama
+        except ImportError:
+            raise ImportError("请安装 ollama: pip install ollama")
+        
+        self.model = model
+    
+    def generate(self, prompt: str, stream: bool = False, temperature: float = 0) -> str:
+        """生成回答"""
+        if stream:
+            return self._generate_stream(prompt, temperature)
+        
+        resp = self.ollama.generate(
+            model=self.model, 
+            prompt=prompt, 
+            stream=False,
+            options={"temperature": temperature}
+        )
+        return resp["response"]
+    
+    def _generate_stream(self, prompt: str, temperature: float = 0) -> str:
+        """流式生成"""
+        full_response = ""
+        for chunk in self.ollama.generate(
+            model=self.model, 
+            prompt=prompt, 
+            stream=True,
+            options={"temperature": temperature}
+        ):
+            content = chunk.get("response", "")
+            print(content, end="", flush=True)
+            full_response += content
+        print()
+        return full_response
+    
+    def chat(self, messages: list, stream: bool = False, temperature: float = 0) -> str:
+        """Chat API 调用"""
+        if stream:
+            return self._chat_stream(messages, temperature)
+        
+        resp = self.ollama.chat(
+            model=self.model, 
+            messages=messages, 
+            stream=False,
+            options={"temperature": temperature}
+        )
+        return resp["message"]["content"]
+    
+    def _chat_stream(self, messages: list, temperature: float = 0) -> str:
+        """流式 Chat"""
+        full_response = ""
+        for chunk in self.ollama.chat(
+            model=self.model, 
+            messages=messages, 
+            stream=True,
+            options={"temperature": temperature}
+        ):
+            content = chunk["message"]["content"]
+            print(content, end="", flush=True)
+            full_response += content
+        print()
+        return full_response
+
+
+# ============ 工厂函数 ============
+def create_llm_client(
+    provider: Literal["openai", "ollama"] = "openai",
+    model: Optional[str] = None,
+    api_key: Optional[str] = None,
+    base_url: Optional[str] = None
+) -> BaseLLMClient:
+    """
+    创建 LLM 客户端（工厂模式）
+    
+    :param provider: 后端类型 ("openai" 或 "ollama")
+    :param model: 模型名称（不指定则使用默认值）
+    :param api_key: API Key（仅 openai）
+    :param base_url: API Base URL（仅 openai，用于兼容接口）
+    :return: LLM 客户端实例
+    
+    示例：
+        # OpenAI GPT-4
+        client = create_llm_client("openai", model="gpt-4o-mini")
+        
+        # DeepSeek API（OpenAI 兼容）
+        client = create_llm_client(
+            "openai",
+            model="deepseek-chat",
+            base_url="https://api.deepseek.com"
+        )
+        
+        # Ollama 本地模型
+        client = create_llm_client("ollama", model="qwen:7b")
+    """
+    provider = provider.lower()
+    
+    if provider == "openai":
+        model = model or "gpt-4o-mini"
+        return OpenAIClient(model=model, api_key=api_key, base_url=base_url)
+    
+    elif provider == "ollama":
+        model = model or "deepseek-r1:7b"
+        return OllamaClient(model=model)
+    
+    else:
+        raise ValueError(f"不支持的 provider: {provider}，请使用 'openai' 或 'ollama'")
+
+
+# ============ 向后兼容 ============
+LLMClient = OllamaClient  # 保持向后兼容
