@@ -45,9 +45,9 @@ def main():
     # 2. 工具执行器
     executor = ToolExecutor()
     
-    # 3. 注册 RAG 工具
-    knowledge_file = os.path.join(os.path.dirname(__file__), "data", "knowledge.txt")
-    rag_tool = RAGTool(knowledge_file, chunk_tokens=300, overlap_tokens=50)
+    # 3. 注册 RAG 工具（从已构建的向量库加载）
+    storage_path = os.path.join(os.path.dirname(__file__), "qdrant_storage")
+    rag_tool = RAGTool(storage_path=storage_path, collection_name="rag_collection")
     
     def rag_tool_wrapper(query: str) -> str:
         results = rag_tool.query(query, top_k=3)
