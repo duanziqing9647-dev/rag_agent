@@ -118,7 +118,7 @@ Thought: """
         """
         # 匹配 Action 和 Action Input
         action_match = re.search(r'Action:\s*(.+?)(?:\n|$)', text, re.IGNORECASE)
-        input_match = re.search(r'Action Input:\s*(\{.+?\})', text, re.DOTALL | re.IGNORECASE)
+        input_match = re.search(r'Action Input:\s*(\{.+\})', text, re.DOTALL | re.IGNORECASE)
         
         if not action_match:
             return None
