@@ -7,7 +7,6 @@ from dotenv import load_dotenv
 from core.llm_client import create_llm_client
 from agent.tool_executor import ToolExecutor
 from agent.react_agent import ReActAgent
-# from tools.search_tool import search_web, format_search_results  # 临时注释，网络问题
 from tools.rag_tool import RAGTool
 
 
@@ -46,19 +45,7 @@ def main():
     # 2. 工具执行器
     executor = ToolExecutor()
     
-    # 3. 注册搜索工具（临时注释，网络问题）
-    # def search_tool_wrapper(query: str) -> str:
-    #     results = search_web(query, max_results=3)
-    #     return format_search_results(results)
-    # 
-    # executor.register(
-    #     name="search",
-    #     func=search_tool_wrapper,
-    #     description="在互联网上搜索信息",
-    #     parameters={"query": "搜索关键词（字符串）"}
-    # )
-    
-    # 4. 注册 RAG 工具
+    # 3. 注册 RAG 工具
     knowledge_file = os.path.join(os.path.dirname(__file__), "data", "knowledge.txt")
     rag_tool = RAGTool(knowledge_file, chunk_tokens=300, overlap_tokens=50)
     
@@ -73,7 +60,7 @@ def main():
         parameters={"query": "查询问题（字符串）"}
     )
     
-    # 5. 创建 ReAct Agent
+    # 4. 创建 ReAct Agent
     agent = ReActAgent(llm, executor, max_iterations=5)
     
     print("\n✅ 系统初始化完成！")

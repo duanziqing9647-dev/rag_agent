@@ -81,27 +81,42 @@ class ReActAgent:
         """构建初始 Prompt"""
         tool_descriptions = self.tools.get_tool_descriptions()
         
-        prompt = f"""你是一个严格的 ReAct 智能体，必须按照以下格式工作：
+        prompt = f"""你是一个专业的技术文档问答 Agent，基于 ReAct 范式工作。
 
-可用工具：
+【可用工具】
 {tool_descriptions}
 
-工作流程格式（必须严格遵守）：
+【输出格式要求】（严格遵守）
 
-Thought: 分析问题，决定下一步行动
-Action: 工具名称
+每次输出必须是以下两种格式之一：
+
+格式1 - 执行工具：
+Thought: [你的思考过程]
+Action: [工具名称]
 Action Input: {{"参数名": "参数值"}}
-Observation: 工具返回的结果
-... (可以重复 Thought/Action/Observation 循环)
-Thought: 现在我有足够的信息回答问题了
-Final Answer: 给出最终答案
 
-执行规则：
-1. 每次只能执行一个 Action
-2. Action Input 必须是合法的 JSON 格式
-3. 使用 "Final Answer:" 标记最终回答
-4. 严格按照 Thought -> Action -> Action Input 的格式输出
-5. 不要在 Action 和 Action Input 之间添加其他内容
+格式2 - 给出最终答案：
+Thought: [总结性思考]
+Final Answer: [完整答案，需包含：1) 基于知识库的主要内容 2) 必要的补充说明 3) 信息来源标注]
+
+【重要规则】
+1. 每次只输出一个 Thought + 一个 Action（或 Final Answer）
+2. 不要自己生成 Observation，系统会自动执行工具并返回结果
+3. 看到 Observation 后，继续输出下一个 Thought + Action
+4. 对于技术问题，必须先使用 knowledge_base 工具查询
+5. Action Input 必须是合法的 JSON 格式
+6. Final Answer 必须基于检索结果，并明确说明信息来源
+
+【完整工作流示例】
+第1次输出：
+Thought: 需要查询知识库了解 RAG 技术
+Action: knowledge_base
+Action Input: {{"query": "RAG 技术"}}
+[系统执行工具，返回 Observation: RAG 是检索增强生成技术，结合了检索和生成两个步骤...]
+
+第2次输出：
+Thought: 知识库返回了详细信息，我现在可以基于这些内容回答了
+Final Answer: 根据知识库文档，RAG（Retrieval-Augmented Generation，检索增强生成）是一种结合信息检索和文本生成的技术。它的核心思想是先从知识库中检索相关文档，再基于这些文档生成答案，从而提高答案的准确性和可靠性。简单来说，就是"先查资料，再作答"。（信息来源：知识库文档）
 
 用户问题: {query}
 
