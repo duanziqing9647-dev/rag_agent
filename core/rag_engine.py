@@ -193,9 +193,23 @@ def get_embedding(text: str) -> List[float]:
     return resp["embeddings"][0]
 
 
-def build_vector_store(chunks: List[Dict], collection_name: str = "rag_collection") -> QdrantClient:
-    """构建向量数据库（内存模式）"""
-    client = QdrantClient(location=":memory:")
+def get_qdrant_client(storage_path: str = "./qdrant_storage") -> QdrantClient:
+    """获取 Qdrant 客户端（本地文件持久化）"""
+    return QdrantClient(path=storage_path)
+
+
+def build_vector_store(chunks: List[Dict], collection_name: str = "rag_collection", storage_path: str = "./qdrant_storage") -> QdrantClient:
+    """构建向量数据库（本地文件持久化）"""
+    client = get_qdrant_client(storage_path)
+    
+    # 如果集合已存在，先删除（重建模式）
+    try:
+        client.delete_collection(collection_name=collection_name)
+        print(f"🗑️  删除旧集合: {collection_name}")
+    except Exception:
+        pass
+    
+    # 创建新集合
     client.create_collection(collection_name=collection_name,
                            vectors_config=VectorParams(size=768, distance=Distance.COSINE))
     
@@ -210,20 +224,8 @@ def build_vector_store(chunks: List[Dict], collection_name: str = "rag_collectio
     
     client.upsert(collection_name=collection_name, points=points)
     print(f"✅ 向量库构建完成，存入 {len(chunks)} 个 chunk")
+    print(f"💾 持久化存储路径: {storage_path}")
     return client
-
-
-def search_similar(client: QdrantClient, query: str, top_k: int = 3, collection_name: str = "rag_collection") -> List[Dict]:
-    """检索最相似的文档片段"""
-    query_vec = get_embedding(query)
-    hits = client.query_points(collection_name=collection_name, query=query_vec, limit=top_k).points
-    
-    results = []
-    for hit in hits:
-        payload = hit.payload
-        results.append({"content": payload["content"], "heading_path": payload["heading_path"],
-                       "start": payload["start"], "end": payload["end"]})
-    return results
 
 
 # ============ Prompt 与生成 ============
