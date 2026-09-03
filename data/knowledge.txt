@@ -1,120 +1,2416 @@
-# RAG技术完整指南
+# 文档来源: 01_RAG_introduction.md
 
-## 什么是RAG？
+# RAG 技术概述
 
-检索增强生成（Retrieval-Augmented Generation，RAG）是一种结合了信息检索和文本生成的技术。它的核心思想是：在生成回答之前，先从外部知识库中检索相关信息，然后将检索到的信息作为上下文提供给大语言模型，从而生成更准确、更可靠的回答。
+## 什么是 RAG
 
-RAG技术解决了大语言模型的几个关键问题：知识更新滞后、容易产生幻觉、缺乏专业领域知识等。
+RAG（Retrieval-Augmented Generation，检索增强生成）是一种结合了信息检索和文本生成的 AI 技术架构。它由 Facebook AI Research 在 2020 年提出，旨在解决大语言模型（LLM）的知识局限性和幻觉问题。
 
-## RAG的核心流程
+## RAG 的核心思想
 
-### 文档加载与预处理
+传统的大语言模型完全依赖其预训练阶段学到的知识，这带来两个问题：
+1. **知识过时**：模型训练后无法获取最新信息
+2. **幻觉问题**：模型可能生成看似合理但实际错误的内容
 
-首先需要将知识库文档加载到系统中。文档可以是多种格式，包括PDF、Word、Markdown、纯文本等。使用MarkItDown等工具可以将各种格式统一转换为Markdown格式，便于后续处理。
+RAG 通过"先检索，再生成"的方式解决这些问题：
+1. 用户提出问题
+2. 系统从外部知识库检索相关文档
+3. 将检索到的文档作为上下文，输入给 LLM
+4. LLM 基于真实文档生成答案
 
-### 文档分块策略
+## RAG 的核心优势
 
-文档分块是RAG系统中的关键步骤。好的分块策略可以保持语义完整性，提高检索准确率。
+- **知识可更新**：可以随时向知识库添加新文档，无需重新训练模型
+- **减少幻觉**：答案基于真实文档，而非模型臆造
+- **可追溯性**：可以明确指出答案来源于哪些文档
+- **成本效益**：不需要微调大模型，只需维护知识库
 
-#### 固定长度分块
+## RAG 的典型应用场景
 
-最简单的方式是按固定字符数或token数切分。这种方法实现简单，但容易破坏语义完整性。建议设置overlap重叠区域，避免关键信息被切断。
+- 企业内部知识问答系统
+- 技术文档智能助手
+- 客户服务机器人
+- 法律文档检索与分析
+- 医疗知识咨询系统
 
-#### 基于标题的分块
 
-更智能的方式是根据文档结构（如Markdown标题）进行分块。这种方法可以保持段落的语义完整性，同时记录章节层次信息，便于后续检索时提供更准确的上下文。
 
-#### 混合分块策略
+================================================================================
 
-结合标题分块和token限制的混合策略是最佳实践。先按标题切分段落，然后根据token数量进行二次合并或拆分，既保证了语义完整性，又控制了chunk大小。
 
-## 向量化与存储
+# 文档来源: 02_vector_retrieval.md
 
-### Embedding模型选择
+# 向量检索技术
 
-将文本转换为向量是RAG的核心环节。常用的Embedding模型包括：
+## 向量嵌入（Embedding）
 
-- OpenAI的text-embedding-ada-002：效果好但需要API调用
-- nomic-embed-text：开源模型，可本地部署
-- sentence-transformers系列：多语言支持好
-- bge系列：中文效果优秀
+向量嵌入是将文本转换为高维向量的过程。每个文本片段被转换为一个固定长度的数字向量，语义相似的文本在向量空间中距离更近。
 
-### 向量数据库
+### 常用的 Embedding 模型
 
-向量数据库用于存储和检索文档向量。主流选择包括：
+- **OpenAI text-embedding-ada-002**：1536 维，性能优秀但需付费
+- **sentence-transformers**：开源模型系列，如 `all-MiniLM-L6-v2`
+- **BGE 系列**：智源研究院开源的中文 Embedding 模型
+- **m3e-base**：Moka 开源的中文 Embedding 模型
 
-- Qdrant：功能强大，支持本地和云端部署
-- Milvus：开源方案，适合大规模部署
-- Pinecone：云服务，使用简单
-- Faiss：Facebook开源，性能优异
+## 向量相似度计算
 
-## 检索策略
+常见的向量相似度度量方法：
 
-### 相似度检索
+### 余弦相似度（Cosine Similarity）
+最常用的方法，计算两个向量夹角的余弦值：
+```
+similarity = (A · B) / (||A|| × ||B||)
+```
+值域 [-1, 1]，越接近 1 表示越相似
 
-最基础的检索方式是计算查询向量与文档向量的相似度（如余弦相似度），返回TopK个最相似的文档块。
+### 欧氏距离（Euclidean Distance）
+计算向量空间中两点的直线距离：
+```
+distance = sqrt(Σ(ai - bi)²)
+```
+距离越小表示越相似
 
-### 混合检索
+### 点积（Dot Product）
+如果向量已归一化，点积等价于余弦相似度
 
-结合向量检索和关键词检索（如BM25）可以获得更好的效果。向量检索擅长语义匹配，关键词检索擅长精确匹配，两者互补。
+## 向量数据库
 
-### 重排序
+专门用于存储和检索向量的数据库系统：
 
-检索后使用Reranker模型对候选结果重新排序，可以显著提升检索准确率。
+### 开源方案
+- **FAISS**：Facebook 开源，高性能但仅支持内存
+- **Milvus**：云原生向量数据库，支持分布式
+- **Qdrant**：Rust 编写，易用且高性能
+- **Chroma**：Python 原生，轻量级
 
-## Prompt工程
+### 云服务
+- **Pinecone**：托管服务，开箱即用
+- **Weaviate**：开源且有云服务
+- **Zilliz Cloud**：Milvus 的云服务版本
 
-### 上下文组装
+## 检索策略优化
 
-将检索到的文档块和用户问题组装成有效的Prompt是RAG成功的关键。需要明确告诉模型：
+### 1. 混合检索（Hybrid Search）
+结合向量检索和关键词检索（BM25），取长补短
 
-1. 它的角色和任务
-2. 提供的上下文信息
-3. 用户的具体问题
-4. 回答的要求和约束
+### 2. 重排序（Reranking）
+先用向量检索召回候选集，再用精细模型重新排序
 
-### 防止幻觉
+### 3. 查询扩展（Query Expansion）
+通过同义词、相关词扩展用户查询，提升召回率
 
-在Prompt中明确要求模型"如果上下文中没有相关信息，请说不知道，不要编造答案"，可以有效减少幻觉问题。
+### 4. 上下文窗口
+检索到目标 chunk 后，包含其前后的 chunk，提供更完整的上下文
 
-## RAG系统优化
 
-### 分块优化
 
-- chunk大小要适中：太小缺乏上下文，太大影响检索精度
-- 设置合理的overlap：一般是chunk大小的10-20%
-- 保留元数据：标题、页码、来源等信息有助于溯源
+================================================================================
 
-### 检索优化
 
-- 调整TopK参数：根据问题复杂度动态调整
-- 使用过滤条件：按时间、来源、类型等过滤
-- 实现缓存机制：对高频问题缓存结果
+# 文档来源: 03_ReAct_paradigm.md
 
-### 生成优化
+# ReAct 范式详解
 
-- 选择合适的LLM：平衡效果和成本
-- 调整temperature参数：知识问答建议使用较低的值
-- 实现流式输出：提升用户体验
+## ReAct 是什么
 
-## 实际应用场景
+ReAct（Reasoning and Acting）是 2022 年由 Yao 等人提出的 Agent 推理框架，核心思想是让 LLM 交替进行**推理（Reasoning）**和**行动（Acting）**。
 
-### 企业知识库问答
+论文：*ReAct: Synergizing Reasoning and Acting in Language Models*
 
-将企业内部文档、政策、FAQ等构建成知识库，员工可以通过自然语言快速查询信息，提高工作效率。
+## ReAct 的核心循环
 
-### 客户服务
+```
+Thought → Action → Observation → Thought → Action → ...
+```
 
-基于产品文档、历史工单等构建RAG系统，为客服人员或聊天机器人提供准确的答案支持。
+### 1. Thought（思考）
+LLM 分析当前情况，思考下一步该做什么
 
-### 研究辅助
+### 2. Action（行动）
+LLM 决定调用哪个工具（Tool），传入什么参数
 
-为研究人员提供论文检索和总结服务，快速定位相关研究内容。
+### 3. Observation（观察）
+工具执行返回的结果，由系统生成，不是 LLM 生成
 
-### 法律咨询
+### 4. 循环迭代
+基于 Observation，LLM 进行下一轮 Thought，直到得出 Final Answer
 
-基于法律法规、案例库构建专业咨询系统，辅助律师快速查找相关条款和判例。
+## ReAct vs Chain-of-Thought (CoT)
 
-## 总结
+| 特性 | Chain-of-Thought | ReAct |
+|------|------------------|-------|
+| 推理方式 | 纯思维链，内部推理 | 推理 + 外部工具调用 |
+| 信息来源 | 仅模型内部知识 | 可获取外部实时信息 |
+| 可验证性 | 难以验证推理正确性 | 通过工具结果验证 |
+| 适用场景 | 逻辑推理、数学问题 | 需要查询、操作外部资源 |
 
-RAG技术通过结合检索和生成，有效提升了大语言模型在特定领域的应用效果。构建一个优秀的RAG系统需要在文档处理、向量化、检索、Prompt设计等多个环节进行优化。随着技术的发展，RAG正在成为AI应用的标配能力。
+## ReAct 的优势
+
+1. **可解释性**：每一步的思考和行动都清晰可见
+2. **容错能力**：通过多轮迭代，可以纠正错误的推理路径
+3. **灵活性**：可以根据中间结果动态调整策略
+4. **工具集成**：天然支持调用外部工具和 API
+
+## ReAct 示例
+
+**问题**：2024 年图灵奖获得者是谁？他们的主要贡献是什么？
+
+```
+Thought 1: 我需要查询 2024 年图灵奖的相关信息
+Action 1: search_knowledge_base("2024 年图灵奖")
+Observation 1: 未找到相关信息
+
+Thought 2: 知识库中没有最新信息，我需要使用网络搜索
+Action 2: web_search("2024 Turing Award winner")
+Observation 2: Avi Wigderson 获得 2024 年图灵奖
+
+Thought 3: 我需要进一步了解 Avi Wigderson 的贡献
+Action 3: web_search("Avi Wigderson contributions computer science")
+Observation 3: 他在计算复杂性理论、随机性和密码学等领域做出了重要贡献
+
+Thought 4: 我已经获得了足够的信息
+Final Answer: 2024 年图灵奖获得者是 Avi Wigderson。他的主要贡献...
+```
+
+## 实现 ReAct 的关键点
+
+### 1. Prompt 设计
+清晰定义 Thought/Action/Observation 的格式，让 LLM 理解循环机制
+
+### 2. 解析输出
+准确识别 LLM 输出中的 Action 和参数
+
+### 3. 迭代控制
+设置 max_iterations 防止死循环
+
+### 4. 工具注册
+让 LLM 知道有哪些工具可用，每个工具的功能和参数
+
+## ReAct 的局限性
+
+- **Token 消耗大**：多轮对话导致 context 快速增长
+- **推理成本高**：每次 Thought 都需要调用 LLM
+- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环
+- **工具依赖**：如果工具不可靠，会影响整体效果
+
+
+
+================================================================================
+
+
+# 文档来源: 04_prompt_engineering.md
+
+# Prompt Engineering 最佳实践
+
+## 什么是 Prompt Engineering
+
+Prompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。
+
+## 核心原则
+
+### 1. 清晰明确（Be Clear and Specific）
+
+**差**：写一个函数
+**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和
+
+### 2. 提供上下文（Provide Context）
+
+**差**：这个代码有什么问题？
+**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n...
+```
+
+### 3. 分步骤引导（Step-by-Step）
+
+**差**：分析这个算法的复杂度
+**好**：请分析这个算法：1) 识别关键循环 2) 计算每层循环次数 3) 得出时间复杂度 4) 给出优化建议
+
+### 4. 给出示例（Few-Shot Learning）
+
+```
+# 任务：将技术术语转换为通俗解释
+
+示例 1:
+输入: API
+输出: 应用程序接口，就像餐厅的菜单，告诉你可以点什么
+
+示例 2:
+输入: 缓存
+输出: 临时存储，就像把常用的工具放在手边，不用每次都去仓库拿
+
+现在请处理：
+输入: 向量数据库
+输出:
+```
+
+### 5. 设定角色（Role Playing）
+
+```
+你是一位资深的 Python 后端工程师，有 10 年开发经验。
+现在需要你审查一段代码，重点关注：
+- 性能瓶颈
+- 潜在的 bug
+- 安全隐患
+- 代码可读性
+```
+
+## 常见 Prompt 模式
+
+### Chain-of-Thought (CoT)
+
+```
+问题：一个班级有 40 名学生，其中 60% 是女生。女生中有 25% 参加了数学竞赛。
+问：有多少女生参加了数学竞赛？
+
+请一步步思考：
+```
+
+### ReAct Pattern
+
+```
+你有以下工具：
+- search_knowledge(query): 搜索知识库
+- calculate(expression): 计算数学表达式
+- get_date(): 获取当前日期
+
+对每个问题，按照这个格式回答：
+Thought: [你的思考]
+Action: [工具名(参数)]
+
+用户问题：...
+```
+
+### Self-Consistency
+
+多次生成答案，然后投票选择最一致的结果
+
+```
+请用 3 种不同的方法解决这个问题，然后比较答案
+```
+
+### Tree-of-Thought
+
+```
+问题：[复杂问题]
+
+请采用树状探索：
+1. 列出 3 种可能的解决方向
+2. 对每个方向，评估可行性（1-10分）
+3. 选择最高分的方向，深入展开
+4. 如果遇到死路，回溯到其他方向
+```
+
+## Agent Prompt 设计要点
+
+### 1. 工具描述要详细
+
+```python
+tools = [
+    {
+        "name": "search_knowledge_base",
+        "description": "在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等",
+        "parameters": {
+            "query": "搜索关键词，建议使用专业术语"
+        }
+    }
+]
+```
+
+### 2. 输出格式要严格
+
+```
+你必须严格按照以下格式输出，不要添加其他内容：
+
+Thought: [你的思考过程]
+Action: [工具名]
+Action Input: [JSON格式的参数]
+
+或者：
+
+Final Answer: [最终答案]
+```
+
+### 3. 错误处理指导
+
+```
+如果工具调用失败或返回空结果：
+- 不要立即放弃
+- 尝试改写查询关键词
+- 或者尝试其他工具
+- 最多重试 3 次
+```
+
+### 4. 优先级和策略
+
+```
+回答技术问题时的优先级：
+1. 优先使用 search_knowledge_base 搜索内部知识库
+2. 如果知识库没有相关信息，使用 web_search
+3. 基于检索到的信息作答，避免臆造
+4. 明确标注信息来源
+```
+
+## Prompt 调优技巧
+
+### A/B 测试
+准备测试集，对比不同 prompt 的效果
+
+### 迭代优化
+1. 观察失败案例
+2. 分析失败原因
+3. 调整 prompt
+4. 重新测试
+
+### 温度（Temperature）参数
+- 低温度 (0-0.3)：输出更确定、一致
+- 高温度 (0.7-1.0)：输出更有创造性、多样性
+
+### 控制长度
+```
+请用不超过 100 字总结这篇文章的核心观点
+```
+
+## 常见陷阱
+
+1. **过于模糊**："帮我处理这个数据" → 要明确"处理"是什么意思
+2. **假设太多**：LLM 不知道你的业务上下文，需要明确说明
+3. **格式不清**：期望 JSON 输出却没有给出格式示例
+4. **指令冲突**：前后矛盾的要求会让 LLM 困惑
+
+
+
+================================================================================
+
+
+# 文档来源: 05_LLM_basics.md
+
+# 大语言模型（LLM）基础
+
+## LLM 是什么
+
+大语言模型（Large Language Model，LLM）是基于 Transformer 架构的深度学习模型，通过在海量文本数据上进行预训练，学习语言的统计规律和语义理解能力。
+
+## 主流 LLM 对比
+
+### GPT 系列（OpenAI）
+- **GPT-3.5-turbo**：快速且经济，适合大多数应用
+- **GPT-4**：推理能力更强，支持更长上下文
+- **GPT-4-turbo**：性价比提升，128K 上下文窗口
+- **GPT-4o**：多模态，支持图片、音频输入
+
+### Claude 系列（Anthropic）
+- **Claude 3 Haiku**：快速响应，适合简单任务
+- **Claude 3 Sonnet**：平衡性能和成本
+- **Claude 3 Opus**：最强推理能力
+- **特点**：200K 上下文窗口，更安全的输出
+
+### 开源模型
+- **Llama 3**：Meta 开源，70B 参数版本性能接近 GPT-3.5
+- **Qwen（通义千问）**：阿里云开源，中文能力强
+- **ChatGLM**：智谱 AI 开源，支持中英双语
+- **Mistral**：欧洲 AI 公司，高效的小参数模型
+
+## 关键概念
+
+### 1. Token
+文本被切分成的基本单位。英文通常 1 个 token ≈ 4 个字符，中文 1 个汉字 ≈ 2-3 个 token
+
+### 2. Context Window
+模型一次能处理的最大 token 数量
+- GPT-3.5-turbo: 16K tokens
+- GPT-4-turbo: 128K tokens
+- Claude 3: 200K tokens
+
+### 3. Temperature
+控制输出随机性的参数（0-2）
+- **0**：完全确定，每次输出相同
+- **0.7**：平衡创造性和一致性（默认值）
+- **1.5+**：高创造性，但可能离题
+
+### 4. Top-p（Nucleus Sampling）
+控制生成时的词汇选择范围
+- **0.1**：只考虑最可能的 10% 词汇
+- **1.0**：考虑所有可能的词汇
+
+### 5. Max Tokens
+限制生成的最大长度
+
+## LLM 的能力边界
+
+### 擅长的任务
+- ✅ 文本生成和改写
+- ✅ 代码编写和调试
+- ✅ 信息提取和总结
+- ✅ 翻译
+- ✅ 逻辑推理（中等复杂度）
+- ✅ 创意写作
+
+### 局限性
+- ❌ 实时信息（知识截止日期后的事件）
+- ❌ 精确计算（建议用工具）
+- ❌ 可靠的事实性（可能"幻觉"）
+- ❌ 长期记忆（仅限 context window）
+- ❌ 主动学习（不会从对话中永久学习）
+
+## 使用 LLM 的最佳实践
+
+### 1. 清晰的指令
+明确告诉模型你想要什么，而不是假设它知道
+
+### 2. 提供示例
+Few-shot learning 通常比纯指令效果更好
+
+### 3. 迭代优化
+如果第一次输出不满意，调整 prompt 重新尝试
+
+### 4. 分解任务
+复杂任务拆分成多个简单步骤
+
+### 5. 验证输出
+不要盲目信任 LLM 的输出，特别是事实性信息
+
+### 6. 控制成本
+- 使用更便宜的模型处理简单任务
+- 缓存常见查询的结果
+- 限制 max_tokens 避免过长输出
+
+## 选择合适的模型
+
+| 场景 | 推荐模型 | 理由 |
+|------|---------|------|
+| 简单客服机器人 | GPT-3.5-turbo / Claude Haiku | 快速且便宜 |
+| 代码生成 | GPT-4 / Claude Opus | 推理能力强 |
+| 长文档分析 | Claude 3 | 200K 上下文 |
+| 私有部署 | Llama 3 / Qwen | 开源可控 |
+| 中文优化 | Qwen / ChatGLM | 中文语料丰富 |
+
+## API 调用示例
+
+```python
+from openai import OpenAI
+
+client = OpenAI(api_key="your-key")
+
+response = client.chat.completions.create(
+    model="gpt-4",
+    messages=[
+        {"role": "system", "content": "你是一个技术助手"},
+        {"role": "user", "content": "解释什么是 RAG"}
+    ],
+    temperature=0.7,
+    max_tokens=500
+)
+
+print(response.choices[0].message.content)
+```
+
+## 成本估算
+
+以 GPT-4 为例（价格可能变动）：
+- **输入**：$0.03 / 1K tokens
+- **输出**：$0.06 / 1K tokens
+
+假设一次对话：
+- 用户输入：100 tokens
+- 系统 prompt + history：500 tokens
+- 模型输出：300 tokens
+
+成本 = (600 × 0.03 + 300 × 0.06) / 1000 = $0.036
+
+
+
+================================================================================
+
+
+# 文档来源: 06_Agent_architecture.md
+
+# Agent 系统架构设计
+
+## Agent 的核心组件
+
+一个完整的 Agent 系统通常包含以下几个核心模块：
+
+```
+┌─────────────────────────────────────────┐
+│           User Interface                │
+└──────────────┬──────────────────────────┘
+               │
+┌──────────────▼──────────────────────────┐
+│         Agent Controller                │
+│  - 任务规划                              │
+│  - 状态管理                              │
+│  - 错误处理                              │
+└──────────────┬──────────────────────────┘
+               │
+       ┌───────┴───────┐
+       │               │
+┌──────▼──────┐  ┌────▼──────┐
+│  LLM Core   │  │   Memory  │
+│  - 推理     │  │  - 短期   │
+│  - 决策     │  │  - 长期   │
+└──────┬──────┘  └───────────┘
+       │
+┌──────▼──────────────────────────────────┐
+│           Tool Executor                 │
+│  - 工具注册与管理                        │
+│  - 参数解析与验证                        │
+│  - 执行结果处理                          │
+└──────┬──────────────────────────────────┘
+       │
+       ├─────────┬─────────┬─────────┐
+       │         │         │         │
+   ┌───▼───┐ ┌──▼───┐ ┌───▼───┐ ┌───▼───┐
+   │Tool 1 │ │Tool 2│ │Tool 3 │ │  ...  │
+   │(搜索) │ │(计算)│ │(API)  │ │       │
+   └───────┘ └──────┘ └───────┘ └───────┘
+```
+
+## 1. Agent Controller（控制器）
+
+负责整体流程控制和状态管理。
+
+### 主要职责
+- 接收用户输入，初始化任务
+- 维护对话历史（conversation history）
+- 控制 ReAct 循环的迭代次数
+- 处理异常和超时
+- 决定何时停止并返回最终答案
+
+### 关键设计点
+```python
+class AgentController:
+    def __init__(self, llm, tools, max_iterations=5):
+        self.llm = llm
+        self.tools = tools
+        self.max_iterations = max_iterations
+        self.history = []
+    
+    def run(self, user_input):
+        self.history.append({"role": "user", "content": user_input})
+        
+        for i in range(self.max_iterations):
+            # 调用 LLM 进行推理
+            response = self.llm.chat(self.history)
+            
+            # 解析输出
+            if self.is_final_answer(response):
+                return response
+            
+            # 执行工具调用
+            tool_result = self.execute_tool(response)
+            
+            # 将结果加入历史
+            self.history.append({
+                "role": "assistant",
+                "content": response
+            })
+            self.history.append({
+                "role": "system",
+                "content": f"Observation: {tool_result}"
+            })
+        
+        return "达到最大迭代次数，无法得出答案"
+```
+
+## 2. LLM Core（推理核心）
+
+封装对 LLM API 的调用。
+
+### 设计要点
+- **抽象接口**：支持切换不同的 LLM（OpenAI、Claude、本地模型）
+- **Prompt 管理**：系统 prompt、工具描述、示例等
+- **参数配置**：temperature、max_tokens 等
+- **重试机制**：处理 API 限流和网络错误
+- **Token 计数**：监控成本
+
+```python
+class LLMClient:
+    def __init__(self, model="gpt-4", temperature=0.7):
+        self.model = model
+        self.temperature = temperature
+    
+    def chat(self, messages, tools=None):
+        response = openai.ChatCompletion.create(
+            model=self.model,
+            messages=messages,
+            temperature=self.temperature,
+            tools=tools  # Function calling
+        )
+        return response.choices[0].message
+```
+
+## 3. Tool Executor（工具执行器）
+
+管理和执行各种工具。
+
+### 工具注册
+```python
+class ToolExecutor:
+    def __init__(self):
+        self.tools = {}
+    
+    def register(self, name, function, description, parameters):
+        self.tools[name] = {
+            "function": function,
+            "description": description,
+            "parameters": parameters
+        }
+    
+    def execute(self, tool_name, **kwargs):
+        if tool_name not in self.tools:
+            return f"错误：工具 {tool_name} 不存在"
+        
+        try:
+            tool = self.tools[tool_name]
+            result = tool["function"](**kwargs)
+            return result
+        except Exception as e:
+            return f"工具执行失败：{str(e)}"
+    
+    def get_tool_descriptions(self):
+        """生成供 LLM 使用的工具说明"""
+        return [
+            {
+                "name": name,
+                "description": info["description"],
+                "parameters": info["parameters"]
+            }
+            for name, info in self.tools.items()
+        ]
+```
+
+## 4. Memory（记忆模块）
+
+### 短期记忆
+对话历史，存储在 context window 内
+
+```python
+class ShortTermMemory:
+    def __init__(self, max_tokens=4000):
+        self.messages = []
+        self.max_tokens = max_tokens
+    
+    def add(self, role, content):
+        self.messages.append({"role": role, "content": content})
+        self._trim_if_needed()
+    
+    def _trim_if_needed(self):
+        """如果超出 token 限制，删除最早的消息"""
+        while self.count_tokens() > self.max_tokens:
+            self.messages.pop(0)
+```
+
+### 长期记忆
+持久化存储，用于跨会话的知识保留
+
+- **对话摘要**：定期总结对话，存储关键信息
+- **用户画像**：记录用户偏好、常见问题
+- **知识库**：向量数据库中的文档
+
+## 5. Tools（工具集）
+
+### 常见工具类型
+
+#### 信息检索类
+- `search_knowledge_base(query)`: 搜索内部知识库
+- `web_search(query)`: 网络搜索
+- `get_document(doc_id)`: 获取特定文档
+
+#### 计算类
+- `calculator(expression)`: 数学计算
+- `code_interpreter(code)`: 执行代码
+
+#### 外部集成类
+- `send_email(to, subject, body)`: 发送邮件
+- `query_database(sql)`: 查询数据库
+- `call_api(url, method, params)`: 调用外部 API
+
+#### 实用工具类
+- `get_current_time()`: 获取当前时间
+- `translate(text, target_lang)`: 翻译
+- `summarize(text, max_length)`: 文本摘要
+
+## 架构设计原则
+
+### 1. 模块化
+每个组件职责单一，低耦合
+
+### 2. 可扩展
+新增工具时，不需要修改核心代码
+
+### 3. 错误处理
+优雅处理工具失败、LLM 输出格式错误等情况
+
+### 4. 可观测性
+记录日志，监控每个步骤的执行
+
+### 5. 成本控制
+- 缓存常见查询
+- 及时清理过长的 history
+- 选择合适的模型
+
+## 典型的执行流程
+
+```
+1. 用户输入 "什么是 RAG？"
+
+2. Controller 将输入加入 history
+
+3. Controller 调用 LLM Core
+   Input: 
+   - System Prompt（定义角色和任务）
+   - Tools Description（可用工具列表）
+   - History（包含用户问题）
+
+4. LLM 输出：
+   Thought: 我需要在知识库中搜索 RAG 相关信息
+   Action: search_knowledge_base
+   Action Input: {"query": "RAG"}
+
+5. Controller 解析输出，提取 Action
+
+6. Tool Executor 执行 search_knowledge_base("RAG")
+   返回：[检索到的相关文档]
+
+7. Controller 将结果作为 Observation 加入 history
+
+8. 进入下一轮迭代，LLM 基于 Observation 继续推理
+
+9. LLM 输出：
+   Thought: 我已经获得了足够的信息
+   Final Answer: RAG 是检索增强生成技术...
+
+10. Controller 识别到 Final Answer，停止循环，返回结果给用户
+```
+
+## 优化方向
+
+### 性能优化
+- 并行执行多个工具调用
+- 缓存 Embedding 结果
+- 使用更快的本地模型处理简单任务
+
+### 准确性优化
+- 引入 Self-Reflection：LLM 评估自己的输出
+- Multi-Agent：多个 Agent 协作，投票决策
+- Critic Agent：专门的 Agent 负责检查其他 Agent 的输出
+
+### 用户体验优化
+- 流式输出（Streaming）
+- 显示中间步骤的进度
+- 支持打断和重新引导
+
+
+
+================================================================================
+
+
+# 文档来源: 07_RAG_optimization.md
+
+# RAG 系统优化技巧
+
+## RAG 的核心挑战
+
+1. **检索质量**：能否检索到真正相关的文档
+2. **上下文长度**：检索太多会超出 LLM context limit
+3. **生成准确性**：LLM 是否基于检索内容作答
+4. **响应速度**：检索 + 生成的总耗时
+5. **成本控制**：向量存储 + LLM 调用成本
+
+## 检索阶段优化
+
+### 1. 文档切分策略（Chunking）
+
+#### 固定长度切分
+```python
+def chunk_by_length(text, chunk_size=500, overlap=50):
+    """按固定字符数切分"""
+    chunks = []
+    for i in range(0, len(text), chunk_size - overlap):
+        chunks.append(text[i:i + chunk_size])
+    return chunks
+```
+
+**优点**：简单、可预测  
+**缺点**：可能破坏语义完整性
+
+#### 按段落切分
+```python
+def chunk_by_paragraph(text):
+    """按自然段落切分"""
+    return text.split('\n\n')
+```
+
+**优点**：保持语义完整  
+**缺点**：chunk 长度不均
+
+#### 递归切分（推荐）
+```python
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=500,
+    chunk_overlap=50,
+    separators=["\n\n", "\n", "。", ".", " "]
+)
+chunks = splitter.split_text(text)
+```
+
+**优点**：兼顾语义完整性和长度控制
+
+### 2. Metadata 增强
+
+为每个 chunk 添加元数据：
+```python
+chunk_metadata = {
+    "source": "doc_name.md",
+    "section": "第三章",
+    "title": "向量检索原理",
+    "keywords": ["embedding", "similarity", "FAISS"],
+    "chunk_index": 5,
+    "total_chunks": 20
+}
+```
+
+**好处**：
+- 便于过滤和排序
+- 可以在答案中引用具体章节
+- 支持混合检索
+
+### 3. 混合检索（Hybrid Retrieval）
+
+结合向量检索和关键词检索：
+
+```python
+def hybrid_search(query, top_k=5):
+    # 向量检索
+    vector_results = vector_db.search(query, top_k=10)
+    
+    # BM25 关键词检索
+    bm25_results = bm25_index.search(query, top_k=10)
+    
+    # 融合排序（RRF: Reciprocal Rank Fusion）
+    final_results = rrf_merge(vector_results, bm25_results, top_k=top_k)
+    return final_results
+```
+
+**适用场景**：
+- 向量检索：语义相似性搜索
+- BM25：精确关键词匹配（如代码、命令）
+
+### 4. Query 改写
+
+用 LLM 扩展和改写用户查询：
+
+```python
+def rewrite_query(original_query):
+    prompt = f"""
+    用户问题：{original_query}
+    
+    请生成 3 个语义相似但表述不同的问题，用于检索：
+    1. [改写版本1]
+    2. [改写版本2]
+    3. [改写版本3]
+    """
+    return llm.generate(prompt)
+```
+
+**好处**：提升召回率，覆盖更多相关文档
+
+### 5. Reranking（重排序）
+
+先用快速模型召回候选集，再用精细模型重排：
+
+```python
+from sentence_transformers import CrossEncoder
+
+# 召回阶段：用 embedding 检索 top 20
+candidates = vector_db.search(query, top_k=20)
+
+# 重排阶段：用 CrossEncoder 精排
+reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-12-v2')
+pairs = [[query, doc.content] for doc in candidates]
+scores = reranker.predict(pairs)
+
+# 按新分数排序，取 top 5
+final_docs = sorted(zip(candidates, scores), key=lambda x: x[1], reverse=True)[:5]
+```
+
+## 生成阶段优化
+
+### 1. Prompt 优化
+
+#### 明确指示基于文档作答
+```python
+prompt = f"""
+请基于以下检索到的文档回答用户问题。
+
+【重要】：
+- 答案必须基于提供的文档内容
+- 如果文档中没有相关信息，明确说明"文档中未找到相关内容"
+- 不要编造或推测
+
+文档内容：
+{retrieved_docs}
+
+用户问题：{query}
+
+回答：
+"""
+```
+
+#### 引用来源
+```python
+prompt = f"""
+回答格式：
+1. 主要内容：[基于文档的回答]
+2. 信息来源：[来自文档X的第Y段]
+
+文档：
+{docs_with_id}
+
+问题：{query}
+"""
+```
+
+### 2. 上下文压缩
+
+如果检索到的文档太长，需要压缩：
+
+#### 方法1：只取最相关片段
+```python
+def extract_relevant_sentences(doc, query, max_sentences=3):
+    sentences = doc.split('。')
+    scores = [compute_similarity(query, s) for s in sentences]
+    top_indices = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:max_sentences]
+    return '。'.join([sentences[i] for i in sorted(top_indices)])
+```
+
+#### 方法2：用 LLM 总结
+```python
+def compress_context(docs, query):
+    prompt = f"""
+    用户问题：{query}
+    
+    以下是检索到的文档，请提取与问题相关的关键信息：
+    {docs}
+    
+    提取结果（保留原文关键句）：
+    """
+    return llm.generate(prompt)
+```
+
+### 3. 引用验证
+
+生成答案后，检查是否真的基于文档：
+
+```python
+def verify_citation(answer, docs):
+    prompt = f"""
+    答案：{answer}
+    
+    参考文档：{docs}
+    
+    请验证答案中的每个关键陈述是否能在文档中找到支持。
+    如果有无中生有的内容，请指出。
+    """
+    return llm.generate(prompt)
+```
+
+## 系统级优化
+
+### 1. 缓存策略
+
+```python
+import hashlib
+from functools import lru_cache
+
+# 缓存 embedding
+@lru_cache(maxsize=1000)
+def get_embedding(text):
+    key = hashlib.md5(text.encode()).hexdigest()
+    if key in embedding_cache:
+        return embedding_cache[key]
+    emb = embedding_model.encode(text)
+    embedding_cache[key] = emb
+    return emb
+
+# 缓存常见问题答案
+@lru_cache(maxsize=100)
+def get_answer(query):
+    return rag_pipeline(query)
+```
+
+### 2. 异步处理
+
+```python
+import asyncio
+
+async def async_rag(query):
+    # 并行执行检索和 query 改写
+    retrieval_task = asyncio.create_task(retrieve_docs(query))
+    rewrite_task = asyncio.create_task(rewrite_query(query))
+    
+    docs = await retrieval_task
+    rewritten_queries = await rewrite_task
+    
+    # 用改写的 query 再检索一轮
+    additional_docs = await retrieve_docs(rewritten_queries[0])
+    
+    all_docs = merge_and_dedup(docs, additional_docs)
+    answer = await generate_answer(query, all_docs)
+    return answer
+```
+
+### 3. 批量处理
+
+```python
+# 批量 embedding
+texts = [chunk.content for chunk in chunks]
+embeddings = embedding_model.encode(texts, batch_size=32)
+
+# 批量插入向量库
+vector_db.upsert_batch(
+    ids=[chunk.id for chunk in chunks],
+    embeddings=embeddings,
+    metadatas=[chunk.metadata for chunk in chunks]
+)
+```
+
+## 评估指标
+
+### 检索质量
+- **Recall@K**：前 K 个结果中包含正确文档的比例
+- **MRR（Mean Reciprocal Rank）**：正确文档出现位置的倒数平均值
+- **NDCG（Normalized Discounted Cumulative Gain）**：考虑排序位置的综合指标
+
+### 生成质量
+- **BLEU / ROUGE**：与参考答案的重叠度
+- **Faithfulness**：答案是否忠于文档（避免幻觉）
+- **Relevance**：答案是否回答了用户问题
+
+### 系统性能
+- **Latency**：端到端响应时间
+- **Throughput**：每秒处理请求数
+- **Cost**：单次查询的成本（API 调用 + 向量存储）
+
+## 常见问题与解决方案
+
+### 问题1：检索到的文档不相关
+**原因**：Query 和文档的 embedding 空间不匹配  
+**解决**：
+- 使用更好的 embedding 模型
+- 微调 embedding 模型
+- 引入 Query 改写
+
+### 问题2：LLM 不基于文档作答（幻觉）
+**原因**：Prompt 指令不够强  
+**解决**：
+- 强化 prompt 中的约束
+- 使用 Few-shot 示例
+- 引入后处理验证
+
+### 问题3：响应太慢
+**原因**：检索 + 生成串行执行  
+**解决**：
+- 使用更快的 embedding 模型
+- 减少检索的 top_k
+- 异步并行处理
+- 引入缓存
+
+### 问题4：上下文超长
+**原因**：检索的文档太多或太长  
+**解决**：
+- 减小 chunk_size
+- 降低 top_k
+- 上下文压缩
+- 使用支持更长 context 的模型
+
+
+
+================================================================================
+
+
+# 文档来源: 08_tool_design.md
+
+# 工具（Tool）设计指南
+
+## 什么是 Agent Tool
+
+Agent Tool 是 Agent 系统与外部世界交互的接口。通过工具，Agent 可以：
+- 获取外部信息（搜索、查询数据库）
+- 执行操作（发送邮件、调用 API）
+- 处理数据（计算、格式转换）
+
+## 工具的基本结构
+
+```python
+class Tool:
+    def __init__(self):
+        self.name = "tool_name"
+        self.description = "工具的功能描述，让 LLM 知道何时使用"
+        self.parameters = {
+            "type": "object",
+            "properties": {
+                "param1": {
+                    "type": "string",
+                    "description": "参数说明"
+                }
+            },
+            "required": ["param1"]
+        }
+    
+    def execute(self, **kwargs):
+        """执行工具逻辑"""
+        param1 = kwargs.get("param1")
+        # 具体实现
+        return result
+```
+
+## 设计原则
+
+### 1. 单一职责
+
+每个工具只做一件事，做好一件事。
+
+**差**：
+```python
+def multi_purpose_tool(action, data):
+    if action == "search":
+        return search(data)
+    elif action == "calculate":
+        return calculate(data)
+    elif action == "send_email":
+        return send_email(data)
+```
+
+**好**：
+```python
+def search_tool(query):
+    return search(query)
+
+def calculator_tool(expression):
+    return calculate(expression)
+
+def email_tool(to, subject, body):
+    return send_email(to, subject, body)
+```
+
+### 2. 清晰的描述
+
+Description 是 LLM 决定是否使用工具的唯一依据，必须：
+- 清晰说明工具的功能
+- 明确适用场景
+- 提供使用示例
+
+**差**：
+```python
+description = "搜索工具"
+```
+
+**好**：
+```python
+description = """
+在知识库中搜索技术文档。
+适用于查询：技术概念、API 用法、最佳实践等。
+示例：search_knowledge_base("什么是 RAG")
+"""
+```
+
+### 3. 参数设计
+
+#### 参数数量
+- 参数越少越好，降低 LLM 出错概率
+- 如果参数超过 3 个，考虑拆分成多个工具
+
+#### 参数类型
+优先使用简单类型：
+- ✅ string, int, bool
+- ❌ 复杂对象、嵌套结构
+
+#### 默认值
+为非必需参数提供合理默认值：
+```python
+def search_tool(query: str, top_k: int = 5, threshold: float = 0.7):
+    pass
+```
+
+#### 参数验证
+在工具内部验证参数：
+```python
+def calculator_tool(expression: str):
+    if not expression or not isinstance(expression, str):
+        return "错误：表达式不能为空"
+    
+    try:
+        result = eval(expression)  # 实际使用时注意安全性
+        return f"计算结果：{result}"
+    except Exception as e:
+        return f"计算失败：{str(e)}"
+```
+
+### 4. 错误处理
+
+工具不应该抛出异常，而是返回友好的错误信息：
+
+```python
+def web_search(query: str):
+    try:
+        results = search_api.search(query)
+        if not results:
+            return "未找到相关结果，建议尝试其他关键词"
+        return format_results(results)
+    except ConnectionError:
+        return "网络连接失败，请稍后重试"
+    except Exception as e:
+        return f"搜索失败：{str(e)}"
+```
+
+### 5. 输出格式
+
+#### 结构化输出
+如果工具返回多个信息，使用结构化格式：
+```python
+def get_weather(city: str):
+    data = fetch_weather(city)
+    return {
+        "temperature": data["temp"],
+        "humidity": data["humidity"],
+        "condition": data["condition"],
+        "formatted": f"{city}当前温度{data['temp']}°C，湿度{data['humidity']}%，{data['condition']}"
+    }
+```
+
+#### 控制长度
+避免返回过长内容：
+```python
+def search_knowledge_base(query: str, top_k: int = 3):
+    results = vector_db.search(query, top_k=top_k)
+    # 限制每个结果的长度
+    formatted = []
+    for r in results:
+        content = r.content[:500] + "..." if len(r.content) > 500 else r.content
+        formatted.append(f"[{r.source}]\n{content}")
+    return "\n\n".join(formatted)
+```
+
+## 常见工具类型及实现
+
+### 1. 搜索工具
+
+```python
+class SearchKnowledgeBaseTool:
+    name = "search_knowledge_base"
+    description = """
+    在技术文档知识库中搜索相关内容。
+    适用于查询技术概念、使用方法、最佳实践等。
+    """
+    parameters = {
+        "type": "object",
+        "properties": {
+            "query": {
+                "type": "string",
+                "description": "搜索关键词或问题"
+            }
+        },
+        "required": ["query"]
+    }
+    
+    def execute(self, query: str):
+        try:
+            results = rag_engine.search_similar(query, top_k=3)
+            if not results:
+                return "知识库中未找到相关内容"
+            
+            formatted = []
+            for i, doc in enumerate(results, 1):
+                formatted.append(
+                    f"【文档{i}】来源：{doc.metadata.get('source', 'unknown')}\n"
+                    f"{doc.page_content[:300]}..."
+                )
+            return "\n\n".join(formatted)
+        except Exception as e:
+            return f"搜索失败：{str(e)}"
+```
+
+### 2. 计算工具
+
+```python
+class CalculatorTool:
+    name = "calculator"
+    description = """
+    执行数学计算。
+    支持基本运算（+、-、*、/）和常见函数（sqrt、sin、cos等）。
+    示例：calculator("(123 + 456) * 2")
+    """
+    parameters = {
+        "type": "object",
+        "properties": {
+            "expression": {
+                "type": "string",
+                "description": "数学表达式"
+            }
+        },
+        "required": ["expression"]
+    }
+    
+    def execute(self, expression: str):
+        import math
+        import re
+        
+        # 安全性检查：只允许数字、运算符、math 函数
+        allowed = r'^[\d\+\-\*\/\(\)\.\s,sqrt,sin,cos,tan,log,exp]+$'
+        if not re.match(allowed, expression):
+            return "错误：表达式包含不允许的字符"
+        
+        try:
+            # 替换 math 函数
+            safe_expr = expression
+            for func in ['sqrt', 'sin', 'cos', 'tan', 'log', 'exp']:
+                safe_expr = safe_expr.replace(func, f'math.{func}')
+            
+            result = eval(safe_expr, {"__builtins__": {}, "math": math})
+            return f"计算结果：{result}"
+        except Exception as e:
+            return f"计算失败：{str(e)}"
+```
+
+### 3. API 调用工具
+
+```python
+class APICallTool:
+    name = "call_api"
+    description = """
+    调用外部 API 获取数据。
+    适用于查询实时信息、调用第三方服务等。
+    """
+    parameters = {
+        "type": "object",
+        "properties": {
+            "endpoint": {
+                "type": "string",
+                "description": "API 端点"
+            },
+            "params": {
+                "type": "object",
+                "description": "请求参数"
+            }
+        },
+        "required": ["endpoint"]
+    }
+    
+    def execute(self, endpoint: str, params: dict = None):
+        import requests
+        
+        try:
+            response = requests.get(
+                endpoint,
+                params=params,
+                timeout=10
+            )
+            response.raise_for_status()
+            return response.json()
+        except requests.Timeout:
+            return "API 调用超时"
+        except requests.RequestException as e:
+            return f"API 调用失败：{str(e)}"
+```
+
+### 4. 时间工具
+
+```python
+class TimeTool:
+    name = "get_current_time"
+    description = "获取当前日期和时间"
+    parameters = {"type": "object", "properties": {}}
+    
+    def execute(self):
+        from datetime import datetime
+        now = datetime.now()
+        return now.strftime("%Y-%m-%d %H:%M:%S")
+```
+
+## 工具组合模式
+
+### 顺序组合
+一个工具的输出作为另一个工具的输入：
+```
+search("Python 教程") → get_document(doc_id) → summarize(content)
+```
+
+### 并行组合
+同时调用多个工具，合并结果：
+```
+search_knowledge_base("RAG") + web_search("RAG 2024") → merge_results
+```
+
+### 条件组合
+根据条件选择不同工具：
+```
+if query_type == "technical":
+    use search_knowledge_base
+else:
+    use web_search
+```
+
+## 工具注册与管理
+
+```python
+class ToolRegistry:
+    def __init__(self):
+        self.tools = {}
+    
+    def register(self, tool_class):
+        """注册工具"""
+        tool = tool_class()
+        self.tools[tool.name] = tool
+    
+    def get_tool(self, name):
+        """获取工具"""
+        return self.tools.get(name)
+    
+    def get_all_descriptions(self):
+        """获取所有工具的描述（供 LLM 使用）"""
+        return [
+            {
+                "name": tool.name,
+                "description": tool.description,
+                "parameters": tool.parameters
+            }
+            for tool in self.tools.values()
+        ]
+    
+    def execute(self, tool_name, **kwargs):
+        """执行工具"""
+        tool = self.get_tool(tool_name)
+        if not tool:
+            return f"错误：工具 {tool_name} 不存在"
+        return tool.execute(**kwargs)
+
+# 使用示例
+registry = ToolRegistry()
+registry.register(SearchKnowledgeBaseTool)
+registry.register(CalculatorTool)
+
+result = registry.execute("search_knowledge_base", query="什么是 RAG")
+```
+
+## 测试工具
+
+```python
+import unittest
+
+class TestSearchTool(unittest.TestCase):
+    def setUp(self):
+        self.tool = SearchKnowledgeBaseTool()
+    
+    def test_normal_query(self):
+        result = self.tool.execute(query="RAG")
+        self.assertIn("RAG", result)
+    
+    def test_empty_query(self):
+        result = self.tool.execute(query="")
+        self.assertIn("错误", result)
+    
+    def test_no_results(self):
+        result = self.tool.execute(query="xyzabc不存在的词")
+        self.assertIn("未找到", result)
+```
+
+## 最佳实践总结
+
+1. **描述清晰**：让 LLM 准确理解工具用途
+2. **参数简单**：减少 LLM 出错概率
+3. **错误友好**：返回可理解的错误信息
+4. **输出精炼**：避免过长输出消耗 token
+5. **幂等性**：同样的输入应产生同样的输出
+6. **安全性**：验证输入，防止注入攻击
+7. **性能**：设置超时，避免阻塞
+8. **可测试**：编写单元测试确保工具正确性
+
+
+
+================================================================================
+
+
+# 文档来源: 09_error_handling.md
+
+# Agent 系统错误处理与容错
+
+## Agent 系统的常见错误
+
+### 1. LLM 输出格式错误
+LLM 没有按照预期格式输出 Thought/Action/Final Answer
+
+### 2. 工具调用失败
+网络超时、API 限流、工具内部错误
+
+### 3. 参数解析错误
+LLM 传递的参数类型不正确、缺少必需参数
+
+### 4. 上下文溢出
+对话历史超过 context window 限制
+
+### 5. 死循环
+Agent 陷入重复调用相同工具的循环
+
+### 6. 外部依赖不可用
+向量数据库连接失败、LLM API 服务中断
+
+## 错误处理策略
+
+### 1. LLM 输出解析
+
+#### 问题示例
+```
+Thought: 我需要搜索信息
+Action: search_knowledge_base
+Action Input: {"query": "RAG"  # 缺少右括号
+```
+
+#### 解决方案：宽容解析
+```python
+import re
+import json
+
+def parse_llm_output(output: str):
+    """宽容解析 LLM 输出"""
+    
+    # 提取 Thought
+    thought_match = re.search(r'Thought:\s*(.+?)(?=Action:|Final Answer:|$)', output, re.DOTALL)
+    thought = thought_match.group(1).strip() if thought_match else ""
+    
+    # 检查是否为最终答案
+    if "Final Answer:" in output:
+        answer_match = re.search(r'Final Answer:\s*(.+)', output, re.DOTALL)
+        return {
+            "type": "final_answer",
+            "thought": thought,
+            "answer": answer_match.group(1).strip() if answer_match else ""
+        }
+    
+    # 提取 Action
+    action_match = re.search(r'Action:\s*(\w+)', output)
+    if not action_match:
+        return {
+            "type": "error",
+            "message": "未找到 Action"
+        }
+    
+    action = action_match.group(1)
+    
+    # 提取 Action Input
+    input_match = re.search(r'Action Input:\s*({.+?}|\[.+?\]|".+?"|.+?)(?=\n|$)', output, re.DOTALL)
+    if not input_match:
+        return {
+            "type": "error",
+            "message": "未找到 Action Input"
+        }
+    
+    action_input_str = input_match.group(1).strip()
+    
+    # 尝试解析 JSON
+    try:
+        # 修复常见的 JSON 错误
+        action_input_str = fix_json(action_input_str)
+        action_input = json.loads(action_input_str)
+    except json.JSONDecodeError:
+        # 如果不是 JSON，尝试作为字符串处理
+        action_input = {"input": action_input_str}
+    
+    return {
+        "type": "action",
+        "thought": thought,
+        "action": action,
+        "action_input": action_input
+    }
+
+def fix_json(s: str) -> str:
+    """修复常见的 JSON 格式错误"""
+    # 补全缺失的引号
+    s = re.sub(r'(\w+):', r'"\1":', s)
+    # 补全缺失的右括号
+    if s.count('{') > s.count('}'):
+        s += '}'
+    if s.count('[') > s.count(']'):
+        s += ']'
+    return s
+```
+
+### 2. 工具执行错误
+
+#### Timeout 处理
+```python
+import signal
+from contextlib import contextmanager
+
+@contextmanager
+def timeout(seconds):
+    """超时上下文管理器"""
+    def timeout_handler(signum, frame):
+        raise TimeoutError()
+    
+    signal.signal(signal.SIGALRM, timeout_handler)
+    signal.alarm(seconds)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+
+def safe_execute_tool(tool, **kwargs):
+    """安全执行工具，带超时和异常处理"""
+    try:
+        with timeout(30):  # 30 秒超时
+            result = tool.execute(**kwargs)
+        return {
+            "success": True,
+            "result": result
+        }
+    except TimeoutError:
+        return {
+            "success": False,
+            "error": "工具执行超时（30秒）"
+        }
+    except Exception as e:
+        return {
+            "success": False,
+            "error": f"工具执行失败：{str(e)}"
+        }
+```
+
+#### 重试机制
+```python
+import time
+from functools import wraps
+
+def retry(max_attempts=3, delay=1, backoff=2):
+    """重试装饰器"""
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            attempt = 0
+            current_delay = delay
+            
+            while attempt < max_attempts:
+                try:
+                    return func(*args, **kwargs)
+                except Exception as e:
+                    attempt += 1
+                    if attempt >= max_attempts:
+                        raise
+                    
+                    print(f"第 {attempt} 次尝试失败：{str(e)}")
+                    print(f"等待 {current_delay} 秒后重试...")
+                    time.sleep(current_delay)
+                    current_delay *= backoff
+            
+        return wrapper
+    return decorator
+
+@retry(max_attempts=3, delay=1, backoff=2)
+def call_llm_api(messages):
+    """调用 LLM API，支持重试"""
+    return openai.ChatCompletion.create(
+        model="gpt-4",
+        messages=messages
+    )
+```
+
+### 3. 上下文管理
+
+#### 滑动窗口
+```python
+class ContextManager:
+    def __init__(self, max_tokens=4000):
+        self.max_tokens = max_tokens
+        self.messages = []
+        self.system_prompt = None
+    
+    def add_message(self, role, content):
+        self.messages.append({"role": role, "content": content})
+        self._trim_if_needed()
+    
+    def _trim_if_needed(self):
+        """如果超出限制，删除最早的消息（保留 system prompt）"""
+        while self._count_tokens() > self.max_tokens:
+            # 保留第一条（system prompt）
+            if len(self.messages) > 1:
+                self.messages.pop(1)  # 删除最早的非 system 消息
+            else:
+                break
+    
+    def _count_tokens(self):
+        """估算 token 数量"""
+        # 简化计算：中文 1 字 ≈ 2 tokens，英文 1 字 ≈ 0.25 tokens
+        total = 0
+        for msg in self.messages:
+            content = msg["content"]
+            chinese = len(re.findall(r'[\u4e00-\u9fff]', content))
+            english = len(content) - chinese
+            total += chinese * 2 + english * 0.25
+        return int(total)
+```
+
+#### 对话摘要
+```python
+def summarize_history(messages, llm):
+    """当历史过长时，总结前面的对话"""
+    if len(messages) < 5:
+        return messages
+    
+    # 总结前面的消息
+    to_summarize = messages[1:-2]  # 保留 system prompt 和最近 2 条
+    
+    summary_prompt = f"""
+    请总结以下对话的关键信息：
+    
+    {format_messages(to_summarize)}
+    
+    总结要点（保留关键事实和结论）：
+    """
+    
+    summary = llm.generate(summary_prompt)
+    
+    # 构造新的历史
+    return [
+        messages[0],  # system prompt
+        {"role": "system", "content": f"之前的对话摘要：{summary}"},
+        messages[-2],  # 倒数第二条
+        messages[-1]   # 最后一条
+    ]
+```
+
+### 4. 死循环检测
+
+```python
+class LoopDetector:
+    def __init__(self, max_same_action=3):
+        self.action_history = []
+        self.max_same_action = max_same_action
+    
+    def add_action(self, action, params):
+        """记录新的 action"""
+        self.action_history.append({
+            "action": action,
+            "params": params
+        })
+    
+    def is_loop(self):
+        """检测是否陷入循环"""
+        if len(self.action_history) < self.max_same_action:
+            return False
+        
+        # 检查最近 N 次是否都是相同的 action
+        recent = self.action_history[-self.max_same_action:]
+        first_action = recent[0]["action"]
+        
+        if all(a["action"] == first_action for a in recent):
+            return True
+        
+        # 检查是否在两个 action 之间反复切换
+        if len(self.action_history) >= 4:
+            if (self.action_history[-1]["action"] == self.action_history[-3]["action"] and
+                self.action_history[-2]["action"] == self.action_history[-4]["action"]):
+                return True
+        
+        return False
+    
+    def suggest_recovery(self):
+        """建议恢复策略"""
+        if not self.action_history:
+            return "继续执行"
+        
+        last_action = self.action_history[-1]["action"]
+        return f"检测到循环：重复调用 {last_action}。建议：尝试其他工具或直接给出答案。"
+```
+
+### 5. 优雅降级
+
+```python
+class AgentWithFallback:
+    def __init__(self, llm, tools):
+        self.llm = llm
+        self.tools = tools
+        self.loop_detector = LoopDetector()
+    
+    def run(self, query):
+        try:
+            # 正常 ReAct 流程
+            return self._react_loop(query)
+        except ContextOverflowError:
+            # 上下文溢出：总结历史
+            self._summarize_context()
+            return self._react_loop(query)
+        except LLMAPIError:
+            # LLM API 失败：使用简单的基于规则的回退
+            return self._rule_based_fallback(query)
+        except Exception as e:
+            # 其他错误：返回友好的错误信息
+            return f"抱歉，系统遇到错误：{str(e)}。请稍后重试。"
+    
+    def _react_loop(self, query):
+        for i in range(self.max_iterations):
+            response = self.llm.chat(...)
+            parsed = parse_llm_output(response)
+            
+            if parsed["type"] == "error":
+                # 解析失败：提示 LLM 重新输出
+                self._add_correction_prompt()
+                continue
+            
+            if parsed["type"] == "final_answer":
+                return parsed["answer"]
+            
+            # 检测循环
+            self.loop_detector.add_action(
+                parsed["action"],
+                parsed["action_input"]
+            )
+            if self.loop_detector.is_loop():
+                # 打断循环
+                return self._force_answer()
+            
+            # 执行工具
+            tool_result = safe_execute_tool(...)
+            ...
+    
+    def _force_answer(self):
+        """强制要求 LLM 基于当前信息给出答案"""
+        prompt = """
+        你已经多次调用相同的工具。
+        请基于目前获得的信息，直接给出 Final Answer。
+        如果信息不足，请说明哪些信息缺失。
+        """
+        return self.llm.generate(prompt)
+    
+    def _rule_based_fallback(self, query):
+        """简单的规则回退"""
+        # 尝试直接检索知识库
+        results = self.rag_engine.search(query)
+        if results:
+            return f"根据知识库搜索：{results[0].content[:200]}..."
+        return "抱歉，当前无法回答您的问题，请稍后重试。"
+```
+
+## 日志和监控
+
+```python
+import logging
+from datetime import datetime
+
+class AgentLogger:
+    def __init__(self, log_file="agent.log"):
+        logging.basicConfig(
+            filename=log_file,
+            level=logging.INFO,
+            format='%(asctime)s - %(levelname)s - %(message)s'
+        )
+        self.logger = logging.getLogger("Agent")
+    
+    def log_iteration(self, iteration, thought, action, result):
+        """记录每次迭代"""
+        self.logger.info(f"Iteration {iteration}")
+        self.logger.info(f"Thought: {thought}")
+        self.logger.info(f"Action: {action}")
+        self.logger.info(f"Result: {result[:100]}...")
+    
+    def log_error(self, error_type, details):
+        """记录错误"""
+        self.logger.error(f"{error_type}: {details}")
+    
+    def log_metrics(self, query, latency, tokens_used, iterations):
+        """记录性能指标"""
+        self.logger.info(f"Query: {query}")
+        self.logger.info(f"Latency: {latency}s")
+        self.logger.info(f"Tokens: {tokens_used}")
+        self.logger.info(f"Iterations: {iterations}")
+```
+
+## 最佳实践
+
+1. **预期错误**：假设任何外部调用都可能失败
+2. **宽容解析**：对 LLM 输出采用宽容解析策略
+3. **快速失败**：遇到致命错误立即停止，避免浪费资源
+4. **优雅降级**：提供多层回退方案
+5. **详细日志**：记录每个步骤，便于调试
+6. **用户友好**：错误信息要对用户友好，不要暴露技术细节
+7. **监控告警**：关键指标（错误率、延迟）超过阈值时告警
+
+
+
+================================================================================
+
+
+# 文档来源: 10_evaluation.md
+
+# Agent 系统评估方法
+
+## 为什么需要评估
+
+Agent 系统的效果很难通过单一指标衡量，需要从多个维度进行评估：
+- **准确性**：答案是否正确
+- **相关性**：答案是否切题
+- **可靠性**：是否基于事实（避免幻觉）
+- **效率**：响应速度和成本
+- **用户体验**：交互是否流畅
+
+## 评估维度
+
+### 1. 检索质量评估
+
+#### Recall@K（召回率）
+前 K 个结果中包含相关文档的比例
+
+```python
+def recall_at_k(retrieved_docs, relevant_docs, k=5):
+    """
+    retrieved_docs: 检索到的文档 ID 列表
+    relevant_docs: 相关文档 ID 集合
+    """
+    top_k = retrieved_docs[:k]
+    hits = len(set(top_k) & set(relevant_docs))
+    return hits / len(relevant_docs) if relevant_docs else 0
+
+# 示例
+retrieved = [1, 3, 5, 7, 9]
+relevant = {3, 5, 11}
+recall = recall_at_k(retrieved, relevant, k=5)  # 2/3 = 0.67
+```
+
+#### MRR（Mean Reciprocal Rank）
+相关文档首次出现位置的倒数平均值
+
+```python
+def mrr(queries_results):
+    """
+    queries_results: [
+        ([检索结果], [相关文档]),
+        ...
+    ]
+    """
+    reciprocal_ranks = []
+    for retrieved, relevant in queries_results:
+        for i, doc in enumerate(retrieved, 1):
+            if doc in relevant:
+                reciprocal_ranks.append(1 / i)
+                break
+        else:
+            reciprocal_ranks.append(0)
+    
+    return sum(reciprocal_ranks) / len(reciprocal_ranks)
+
+# 示例
+results = [
+    ([1, 3, 5], {3}),      # 相关文档在第 2 位，1/2
+    ([2, 4, 6], {2}),      # 相关文档在第 1 位，1/1
+    ([7, 8, 9], {10})      # 未找到相关文档，0
+]
+print(mrr(results))  # (0.5 + 1.0 + 0) / 3 = 0.5
+```
+
+#### NDCG（Normalized Discounted Cumulative Gain）
+考虑排序位置和相关度的综合指标
+
+```python
+import numpy as np
+
+def dcg(relevances):
+    """计算 DCG"""
+    return sum(rel / np.log2(i + 2) for i, rel in enumerate(relevances))
+
+def ndcg(retrieved, relevance_scores, k=5):
+    """
+    retrieved: 检索到的文档 ID 列表
+    relevance_scores: {doc_id: relevance_score} 相关度分数（如 0-3）
+    """
+    # 实际 DCG
+    actual_relevances = [relevance_scores.get(doc, 0) for doc in retrieved[:k]]
+    actual_dcg = dcg(actual_relevances)
+    
+    # 理想 DCG（按相关度降序排列）
+    ideal_relevances = sorted(relevance_scores.values(), reverse=True)[:k]
+    ideal_dcg = dcg(ideal_relevances)
+    
+    return actual_dcg / ideal_dcg if ideal_dcg > 0 else 0
+```
+
+### 2. 生成质量评估
+
+#### Faithfulness（忠实度）
+答案是否基于检索到的文档
+
+```python
+def evaluate_faithfulness(answer, retrieved_docs, llm):
+    """使用 LLM 评估答案是否忠于文档"""
+    prompt = f"""
+    答案：{answer}
+    
+    参考文档：
+    {retrieved_docs}
+    
+    请评估答案中的每个关键陈述是否能在文档中找到支持。
+    给出 0-1 的分数：
+    - 1.0：所有陈述都有文档支持
+    - 0.5：部分陈述有支持，部分无法验证或错误
+    - 0.0：答案完全不基于文档
+    
+    只返回数字分数。
+    """
+    
+    score = llm.generate(prompt)
+    return float(score.strip())
+```
+
+#### Relevance（相关性）
+答案是否回答了用户问题
+
+```python
+def evaluate_relevance(query, answer, llm):
+    """评估答案对问题的相关性"""
+    prompt = f"""
+    用户问题：{query}
+    
+    系统答案：{answer}
+    
+    请评估答案对问题的相关性（0-1）：
+    - 1.0：完全回答了问题
+    - 0.5：部分相关，但有偏离或不完整
+    - 0.0：完全不相关
+    
+    只返回数字分数。
+    """
+    
+    score = llm.generate(prompt)
+    return float(score.strip())
+```
+
+#### BLEU / ROUGE
+与参考答案的文本重叠度（适用于有标准答案的场景）
+
+```python
+from nltk.translate.bleu_score import sentence_bleu
+from rouge import Rouge
+
+def compute_bleu(reference, candidate):
+    """计算 BLEU 分数"""
+    reference_tokens = reference.split()
+    candidate_tokens = candidate.split()
+    return sentence_bleu([reference_tokens], candidate_tokens)
+
+def compute_rouge(reference, candidate):
+    """计算 ROUGE 分数"""
+    rouge = Rouge()
+    scores = rouge.get_scores(candidate, reference)[0]
+    return scores['rouge-l']['f']  # ROUGE-L F1
+```
+
+### 3. Agent 行为评估
+
+#### 工具选择准确性
+Agent 是否选择了正确的工具
+
+```python
+def evaluate_tool_selection(agent_trace, expected_tools):
+    """
+    agent_trace: [("tool1", params), ("tool2", params), ...]
+    expected_tools: ["tool1", "tool2"]
+    """
+    selected_tools = [action[0] for action in agent_trace]
+    
+    # 精确匹配
+    if selected_tools == expected_tools:
+        return 1.0
+    
+    # 部分匹配（包含了必要工具）
+    necessary_tools = set(expected_tools)
+    selected_set = set(selected_tools)
+    
+    if necessary_tools.issubset(selected_set):
+        # 包含了所有必要工具，但可能有多余的
+        penalty = len(selected_set - necessary_tools) * 0.1
+        return max(0, 1.0 - penalty)
+    
+    # 缺少必要工具
+    missing = necessary_tools - selected_set
+    return 1.0 - (len(missing) / len(necessary_tools))
+```
+
+#### 推理路径评估
+Thought 是否合理
+
+```python
+def evaluate_reasoning(thoughts, llm):
+    """评估推理质量"""
+    prompt = f"""
+    以下是 Agent 的推理过程：
+    
+    {thoughts}
+    
+    请评估推理质量（0-1）：
+    - 逻辑是否连贯
+    - 是否有明确的目标导向
+    - 是否有不必要的重复
+    
+    给出综合分数。
+    """
+    
+    score = llm.generate(prompt)
+    return float(score.strip())
+```
+
+#### 效率评估
+迭代次数、Token 消耗、延迟
+
+```python
+class PerformanceMetrics:
+    def __init__(self):
+        self.total_queries = 0
+        self.total_iterations = 0
+        self.total_tokens = 0
+        self.total_latency = 0
+    
+    def record_query(self, iterations, tokens, latency):
+        self.total_queries += 1
+        self.total_iterations += iterations
+        self.total_tokens += tokens
+        self.total_latency += latency
+    
+    def get_averages(self):
+        if self.total_queries == 0:
+            return {}
+        
+        return {
+            "avg_iterations": self.total_iterations / self.total_queries,
+            "avg_tokens": self.total_tokens / self.total_queries,
+            "avg_latency": self.total_latency / self.total_queries,
+            "total_cost": self.estimate_cost()
+        }
+    
+    def estimate_cost(self):
+        """估算成本（假设 GPT-4 价格）"""
+        input_cost = (self.total_tokens * 0.7) * 0.03 / 1000
+        output_cost = (self.total_tokens * 0.3) * 0.06 / 1000
+        return input_cost + output_cost
+```
+
+## 构建评估数据集
+
+### 1. 人工标注
+
+创建测试集，包含：
+- 用户查询
+- 相关文档 ID
+- 期望的工具序列
+- 参考答案
+
+```python
+test_cases = [
+    {
+        "query": "什么是 RAG？",
+        "relevant_docs": [1, 3, 5],
+        "expected_tools": ["search_knowledge_base"],
+        "reference_answer": "RAG（检索增强生成）是一种结合了信息检索和文本生成的 AI 技术..."
+    },
+    {
+        "query": "计算 (123 + 456) * 2",
+        "relevant_docs": [],
+        "expected_tools": ["calculator"],
+        "reference_answer": "1158"
+    },
+    # 更多测试用例...
+]
+```
+
+### 2. 自动生成（基于 LLM）
+
+```python
+def generate_test_cases(documents, llm, num_cases=20):
+    """基于文档自动生成测试用例"""
+    test_cases = []
+    
+    for doc in random.sample(documents, num_cases):
+        prompt = f"""
+        基于以下文档生成一个用户可能提出的问题：
+        
+        {doc.content[:500]}
+        
+        问题应该：
+        1. 可以通过这篇文档回答
+        2. 自然、口语化
+        3. 不要直接复制文档内容
+        
+        只返回问题。
+        """
+        
+        query = llm.generate(prompt)
+        test_cases.append({
+            "query": query,
+            "relevant_docs": [doc.id],
+            "expected_tools": ["search_knowledge_base"]
+        })
+    
+    return test_cases
+```
+
+## 端到端评估
+
+```python
+def evaluate_agent(agent, test_cases):
+    """完整评估 Agent 性能"""
+    results = {
+        "retrieval_recall": [],
+        "answer_faithfulness": [],
+        "answer_relevance": [],
+        "tool_selection_accuracy": [],
+        "avg_iterations": [],
+        "avg_latency": []
+    }
+    
+    for case in test_cases:
+        query = case["query"]
+        relevant_docs = case["relevant_docs"]
+        
+        # 运行 Agent
+        start_time = time.time()
+        answer, trace = agent.run(query)
+        latency = time.time() - start_time
+        
+        # 评估检索质量
+        retrieved_docs = [step["retrieved_docs"] for step in trace if "retrieved_docs" in step]
+        if retrieved_docs:
+            recall = recall_at_k(retrieved_docs[0], relevant_docs)
+            results["retrieval_recall"].append(recall)
+        
+        # 评估答案质量
+        faithfulness = evaluate_faithfulness(answer, trace[-1]["context"], llm)
+        relevance = evaluate_relevance(query, answer, llm)
+        results["answer_faithfulness"].append(faithfulness)
+        results["answer_relevance"].append(relevance)
+        
+        # 评估工具选择
+        if "expected_tools" in case:
+            tool_accuracy = evaluate_tool_selection(
+                [(s["action"], s["params"]) for s in trace],
+                case["expected_tools"]
+            )
+            results["tool_selection_accuracy"].append(tool_accuracy)
+        
+        # 性能指标
+        results["avg_iterations"].append(len(trace))
+        results["avg_latency"].append(latency)
+    
+    # 汇总
+    summary = {
+        metric: np.mean(values) if values else 0
+        for metric, values in results.items()
+    }
+    
+    return summary
+
+# 使用示例
+summary = evaluate_agent(agent, test_cases)
+print(f"检索召回率: {summary['retrieval_recall']:.2f}")
+print(f"答案忠实度: {summary['answer_faithfulness']:.2f}")
+print(f"答案相关性: {summary['answer_relevance']:.2f}")
+print(f"工具选择准确性: {summary['tool_selection_accuracy']:.2f}")
+print(f"平均迭代次数: {summary['avg_iterations']:.1f}")
+print(f"平均响应时间: {summary['avg_latency']:.2f}s")
+```
+
+## A/B 测试
+
+```python
+def ab_test(agent_a, agent_b, test_cases):
+    """对比两个 Agent 版本"""
+    results_a = evaluate_agent(agent_a, test_cases)
+    results_b = evaluate_agent(agent_b, test_cases)
+    
+    comparison = {}
+    for metric in results_a:
+        diff = results_b[metric] - results_a[metric]
+        pct_change = (diff / results_a[metric] * 100) if results_a[metric] != 0 else 0
+        comparison[metric] = {
+            "agent_a": results_a[metric],
+            "agent_b": results_b[metric],
+            "diff": diff,
+            "pct_change": pct_change
+        }
+    
+    return comparison
+```
+
+## 在线评估
+
+### 用户反馈
+```python
+class UserFeedback:
+    def __init__(self, db):
+        self.db = db
+    
+    def record_feedback(self, query, answer, rating, comment=""):
+        """记录用户评分（1-5 星）"""
+        self.db.insert({
+            "query": query,
+            "answer": answer,
+            "rating": rating,
+            "comment": comment,
+            "timestamp": datetime.now()
+        })
+    
+    def get_avg_rating(self, days=7):
+        """获取最近 N 天的平均评分"""
+        cutoff = datetime.now() - timedelta(days=days)
+        recent = self.db.query(timestamp__gte=cutoff)
+        if not recent:
+            return 0
+        return sum(r["rating"] for r in recent) / len(recent)
+```
+
+### 隐式反馈
+- 点击率（用户是否采纳答案）
+- 重新提问率（用户是否需要重新问同一问题）
+- 会话长度（对话轮次）
+
+## 持续监控
+
+```python
+class AgentMonitor:
+    def __init__(self):
+        self.metrics = {
+            "success_rate": [],
+            "avg_latency": [],
+            "error_rate": [],
+            "user_satisfaction": []
+        }
+    
+    def log_request(self, success, latency, error=None, satisfaction=None):
+        self.metrics["success_rate"].append(1 if success else 0)
+        self.metrics["avg_latency"].append(latency)
+        self.metrics["error_rate"].append(1 if error else 0)
+        if satisfaction:
+            self.metrics["user_satisfaction"].append(satisfaction)
+    
+    def alert_if_degraded(self):
+        """检测指标下降，触发告警"""
+        recent_success = np.mean(self.metrics["success_rate"][-100:])
+        if recent_success < 0.9:
+            self.send_alert(f"成功率下降至 {recent_success:.1%}")
+        
+        recent_latency = np.mean(self.metrics["avg_latency"][-100:])
+        if recent_latency > 5.0:
+            self.send_alert(f"响应延迟增加至 {recent_latency:.1f}s")
+```
+
+## 最佳实践
+
+1. **多维度评估**：不要只看单一指标
+2. **分层评估**：检索、推理、生成分别评估
+3. **真实场景测试**：测试集要反映真实用户查询分布
+4. **持续评估**：定期重新评估，监控线上指标
+5. **用户参与**：收集真实用户反馈
+6. **对比基线**：与简单方案（如纯检索、纯 LLM）对比
+7. **Bad Case 分析**：深入分析失败案例，找到改进方向
+
+
+
+================================================================================
