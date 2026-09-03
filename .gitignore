@@ -31,3 +31,6 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.log
+
+# Interview materials (internal use only)
+INTERVIEW_GUIDE.md
