@@ -7,6 +7,16 @@ import os
 from typing import Optional, Literal
 from abc import ABC, abstractmethod
 
+# 导入 OpenAI 异常类型（在实际使用时才导入，避免未安装时报错）
+try:
+    from openai import APITimeoutError, RateLimitError, AuthenticationError, APIConnectionError
+except ImportError:
+    # 如果 OpenAI 未安装，定义占位符（后续使用时会在 __init__ 中检查）
+    APITimeoutError = None
+    RateLimitError = None
+    AuthenticationError = None
+    APIConnectionError = None
+
 
 # ============ 抽象基类 ============
 class BaseLLMClient(ABC):
@@ -75,32 +85,51 @@ class OpenAIClient(BaseLLMClient):
         if stream:
             return self._chat_stream(messages, temperature)
         
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            temperature=temperature,
-            stream=False
-        )
-        return response.choices[0].message.content
+        # 使用 OpenAI 自带的异常类型进行精确错误处理
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                temperature=temperature,
+                stream=False
+            )
+            return response.choices[0].message.content
+        except APITimeoutError as e:
+            # 超时错误：转换成通用的 TimeoutError
+            raise TimeoutError(f"LLM 调用超时（超时时间: {self.client.timeout}秒），请稍后重试")
+        except Exception as e:
+            # 其他错误继续向上抛（后续逐步处理）
+            raise
     
     def _chat_stream(self, messages: list, temperature: float = 0) -> str:
         """流式调用"""
         print(f"🧠 正在调用 {self.model} 模型...\n✅ 大语言模型响应成功:")
         full_response = ""
-        stream = self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            temperature=temperature,
-            stream=True
-        )
         
-        for chunk in stream:
-            if chunk.choices[0].delta.content:
-                content = chunk.choices[0].delta.content
-                print(content, end="", flush=True)
-                full_response += content
-        print()
-        return full_response
+        # 使用 OpenAI 自带的异常类型进行精确错误处理
+        try:
+            stream = self.client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                temperature=temperature,
+                stream=True
+            )
+            
+            for chunk in stream:
+                if chunk.choices[0].delta.content:
+                    content = chunk.choices[0].delta.content
+                    print(content, end="", flush=True)
+                    full_response += content
+            print()
+            return full_response
+        except APITimeoutError as e:
+            print()  # 换行，保持输出格式整洁
+            # 超时错误：转换成通用的 TimeoutError
+            raise TimeoutError(f"LLM 调用超时（超时时间: {self.client.timeout}秒），请稍后重试")
+        except Exception as e:
+            print()  # 换行
+            # 其他错误继续向上抛（后续逐步处理）
+            raise
 
 
 # ============ Ollama 实现 ============
