@@ -9,13 +9,14 @@ from abc import ABC, abstractmethod
 
 # 导入 OpenAI 异常类型（在实际使用时才导入，避免未安装时报错）
 try:
-    from openai import APITimeoutError, RateLimitError, AuthenticationError, APIConnectionError
+    from openai import APITimeoutError, RateLimitError, AuthenticationError, APIConnectionError, APIStatusError
 except ImportError:
     # 如果 OpenAI 未安装，定义占位符（后续使用时会在 __init__ 中检查）
     APITimeoutError = None
     RateLimitError = None
     AuthenticationError = None
     APIConnectionError = None
+    APIStatusError = None
 
 
 # ============ 抽象基类 ============
@@ -108,6 +109,20 @@ class OpenAIClient(BaseLLMClient):
                 "2. API Key 是否正确\n"
                 "3. 账户是否欠费或过期"
             )
+        except APIConnectionError as e:
+            # 网络连接错误：提示检查网络和配置
+            raise ConnectionError(
+                f"无法连接到 API 服务（{self.client.base_url}），请检查：\n"
+                "1. 网络连接是否正常\n"
+                "2. LLM_BASE_URL 是否配置正确\n"
+                "3. 是否需要配置代理"
+            )
+        except APIStatusError as e:
+            # API 状态错误（4xx/5xx）：展示服务端返回的具体错误
+            raise RuntimeError(
+                f"API 返回错误（状态码: {e.status_code}）：{e.message}\n"
+                f"请求 ID: {e.request_id}"
+            )
         except Exception as e:
             # 其他错误继续向上抛（后续逐步处理）
             raise
@@ -149,6 +164,22 @@ class OpenAIClient(BaseLLMClient):
                 "1. LLM_API_KEY 环境变量是否设置\n"
                 "2. API Key 是否正确\n"
                 "3. 账户是否欠费或过期"
+            )
+        except APIConnectionError as e:
+            print()  # 换行
+            # 网络连接错误：提示检查网络和配置
+            raise ConnectionError(
+                f"无法连接到 API 服务（{self.client.base_url}），请检查：\n"
+                "1. 网络连接是否正常\n"
+                "2. LLM_BASE_URL 是否配置正确\n"
+                "3. 是否需要配置代理"
+            )
+        except APIStatusError as e:
+            print()  # 换行
+            # API 状态错误（4xx/5xx）：展示服务端返回的具体错误
+            raise RuntimeError(
+                f"API 返回错误（状态码: {e.status_code}）：{e.message}\n"
+                f"请求 ID: {e.request_id}"
             )
         except Exception as e:
             print()  # 换行
