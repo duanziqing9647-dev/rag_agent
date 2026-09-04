@@ -3,6 +3,7 @@ Agent RAG 系统入口
 整合 RAG 和 ReAct Agent
 """
 import os
+import time
 from dotenv import load_dotenv
 from core.llm_client import create_llm_client
 from agent.tool_executor import ToolExecutor
@@ -11,6 +12,9 @@ from tools.rag_tool import RAGTool
 
 
 def main():
+    #性能测试：测试初始化启动系统的时间
+    startup_start = time.perf_counter() #放一个初始打点
+
     # 加载环境变量
     load_dotenv()
     
@@ -50,8 +54,16 @@ def main():
     rag_tool = RAGTool(storage_path=storage_path, collection_name="rag_collection")
     
     def rag_tool_wrapper(query: str) -> str:
+        # 性能测试：测试 RAG 检索耗时
+        search_start = time.perf_counter()
+        
         results = rag_tool.query(query, top_k=3)
-        return rag_tool.format_results(results)
+        formatted = rag_tool.format_results(results)
+        
+        search_elapsed = time.perf_counter() - search_start
+        print(f"⏱️  [性能] RAG 检索耗时: {search_elapsed:.3f} 秒")
+        
+        return formatted
     
     executor.register(
         name="knowledge_base",
@@ -64,6 +76,10 @@ def main():
     agent = ReActAgent(llm, executor, max_iterations=5)
     
     print("\n✅ 系统初始化完成！")
+    #系统初始化结束：添加打点记录时间
+    startup_elapsed = time.perf_counter() - startup_start
+    print(f"⏱️  [性能] 系统启动耗时: {startup_elapsed:.2f} 秒")
+    
     print(f"📚 已加载工具: {executor.list_tools()}")
     print(f"\n{'='*60}\n")
     
@@ -80,9 +96,15 @@ def main():
                 continue
             
             # 运行 Agent
+            # 性能测试：测试 Agent 推理耗时
+            agent_start = time.perf_counter()
+            
             answer = agent.run(user_input)
             
-            print(f"\n{'='*60}")
+            agent_elapsed = time.perf_counter() - agent_start
+            
+            print(f"\n⏱️  [性能] Agent 推理耗时: {agent_elapsed:.2f} 秒")
+            print(f"{'='*60}")
             print(f"🎯 最终答案:\n{answer}")
             print(f"{'='*60}\n")
         
