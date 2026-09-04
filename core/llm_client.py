@@ -97,6 +97,17 @@ class OpenAIClient(BaseLLMClient):
         except APITimeoutError as e:
             # 超时错误：转换成通用的 TimeoutError
             raise TimeoutError(f"LLM 调用超时（超时时间: {self.client.timeout}秒），请稍后重试")
+        except RateLimitError as e:
+            # 限流错误：提示用户等待
+            raise RuntimeError("API 调用频率超限，请稍后重试（建议等待 60 秒）")
+        except AuthenticationError as e:
+            # 认证失败：提示检查配置
+            raise ValueError(
+                "API 认证失败，请检查：\n"
+                "1. LLM_API_KEY 环境变量是否设置\n"
+                "2. API Key 是否正确\n"
+                "3. 账户是否欠费或过期"
+            )
         except Exception as e:
             # 其他错误继续向上抛（后续逐步处理）
             raise
@@ -126,6 +137,19 @@ class OpenAIClient(BaseLLMClient):
             print()  # 换行，保持输出格式整洁
             # 超时错误：转换成通用的 TimeoutError
             raise TimeoutError(f"LLM 调用超时（超时时间: {self.client.timeout}秒），请稍后重试")
+        except RateLimitError as e:
+            print()  # 换行
+            # 限流错误：提示用户等待
+            raise RuntimeError("API 调用频率超限，请稍后重试（建议等待 60 秒）")
+        except AuthenticationError as e:
+            print()  # 换行
+            # 认证失败：提示检查配置
+            raise ValueError(
+                "API 认证失败，请检查：\n"
+                "1. LLM_API_KEY 环境变量是否设置\n"
+                "2. API Key 是否正确\n"
+                "3. 账户是否欠费或过期"
+            )
         except Exception as e:
             print()  # 换行
             # 其他错误继续向上抛（后续逐步处理）
