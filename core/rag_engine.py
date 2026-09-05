@@ -189,13 +189,50 @@ def prepare_for_embedding(chunks: List[Dict]) -> List[Dict]:
 # ============ 向量化与检索 ============
 def get_embedding(text: str) -> List[float]:
     """获取文本的 Embedding 向量"""
-    resp = ollama.embed(model=EMBED_MODEL, input=text)
-    return resp["embeddings"][0]
+    try:
+        resp = ollama.embed(model=EMBED_MODEL, input=text)
+        return resp["embeddings"][0]
+    except ConnectionError as e:
+        # Ollama 服务连接失败
+        raise ConnectionError(
+            f"无法连接到 Ollama 服务，请检查：\n"
+            f"1. Ollama 是否已启动（运行 'ollama serve'）\n"
+            f"2. 服务端口是否正常（默认 11434）\n"
+            f"原始错误: {e}"
+        )
+    except KeyError as e:
+        # 模型未找到或响应格式错误
+        raise RuntimeError(
+            f"Embedding 模型 '{EMBED_MODEL}' 不可用，请检查：\n"
+            f"1. 模型是否已下载（运行 'ollama pull {EMBED_MODEL}'）\n"
+            f"2. 模型名称是否正确\n"
+            f"原始错误: {e}"
+        )
+    except Exception as e:
+        # 其他未知错误
+        raise RuntimeError(f"Embedding 生成失败: {e}")
 
 
 def get_qdrant_client(storage_path: str = "./qdrant_storage") -> QdrantClient:
     """获取 Qdrant 客户端（本地文件持久化）"""
-    return QdrantClient(path=storage_path)
+    try:
+        return QdrantClient(path=storage_path)
+    except PermissionError as e:
+        # 权限错误：无法读写存储目录
+        raise PermissionError(
+            f"无法访问 Qdrant 存储目录（{storage_path}），请检查：\n"
+            f"1. 目录是否有读写权限\n"
+            f"2. 是否被其他进程锁定\n"
+            f"原始错误: {e}"
+        )
+    except Exception as e:
+        # 其他错误：存储损坏、格式错误等
+        raise RuntimeError(
+            f"Qdrant 客户端初始化失败（存储路径: {storage_path}），请检查：\n"
+            f"1. 存储目录是否损坏\n"
+            f"2. 是否需要重新构建知识库（运行 build_knowledge_base.py）\n"
+            f"原始错误: {e}"
+        )
 
 
 def build_vector_store(chunks: List[Dict], collection_name: str = "rag_collection", storage_path: str = "./qdrant_storage") -> QdrantClient:

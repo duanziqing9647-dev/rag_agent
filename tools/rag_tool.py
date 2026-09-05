@@ -21,6 +21,15 @@ class RAGTool:
         self.storage_path = storage_path
         self.collection_name = collection_name
         
+        # 检查存储路径是否存在
+        import os
+        if not os.path.exists(storage_path):
+            raise FileNotFoundError(
+                f"知识库存储路径不存在: {storage_path}\n"
+                f"请先运行以下命令构建知识库：\n"
+                f"  python build_knowledge_base.py"
+            )
+        
         # 创建并持有 client 单例
         self.client: QdrantClient = get_qdrant_client(storage_path)
         
@@ -41,11 +50,39 @@ class RAGTool:
         """
         # 使用已持有的 client，避免重复创建
         query_vec = get_embedding(question)
-        hits = self.client.query_points(
-            collection_name=self.collection_name,
-            query=query_vec,
-            limit=top_k
-        ).points
+        
+        try:
+            hits = self.client.query_points(
+                collection_name=self.collection_name,
+                query=query_vec,
+                limit=top_k
+            ).points
+        except ValueError as e:
+            # 向量维度不匹配或集合不存在
+            if "not found" in str(e).lower() or "does not exist" in str(e).lower():
+                raise RuntimeError(
+                    f"知识库集合 '{self.collection_name}' 不存在，请检查：\n"
+                    f"1. 是否已运行 build_knowledge_base.py 构建知识库\n"
+                    f"2. 集合名称是否正确\n"
+                    f"原始错误: {e}"
+                )
+            elif "dimension" in str(e).lower():
+                raise ValueError(
+                    f"查询向量维度与知识库不匹配，请检查：\n"
+                    f"1. Embedding 模型是否更改\n"
+                    f"2. 是否需要重新构建知识库\n"
+                    f"原始错误: {e}"
+                )
+            else:
+                raise RuntimeError(f"向量查询失败: {e}")
+        except Exception as e:
+            # 其他查询错误
+            raise RuntimeError(
+                f"知识库查询失败，请检查：\n"
+                f"1. 知识库是否损坏\n"
+                f"2. 是否需要重新构建\n"
+                f"原始错误: {e}"
+            )
         
         results = []
         for hit in hits:
