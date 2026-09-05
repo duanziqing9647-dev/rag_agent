@@ -63,8 +63,14 @@ class ToolExecutor:
         - 字典: {"query": "什么是 RAG"}
         - 单个值: "什么是 RAG" (自动适配单参数工具)
         """
+        # 检查工具是否存在
         if tool_name not in self.tools:
-            return f"错误: 工具 '{tool_name}' 不存在"
+            available = ", ".join(self.tools.keys()) if self.tools else "无"
+            return (
+                f"❌ 错误：工具 '{tool_name}' 不存在\n"
+                f"可用工具：{available}\n"
+                f"提示：请检查工具名称拼写是否正确"
+            )
         
         try:
             func = self.tools[tool_name]["function"]
@@ -83,7 +89,11 @@ class ToolExecutor:
                 return json.dumps(result, ensure_ascii=False, indent=2) #把 Python 对象 → 转换成 JSON 字符串，ensure_ascii=False：**保留原始中文，不转义**，打印出来看得见汉字。**格式化美化输出，indent：换行 + 缩进 2 个空格**。
         
         except TypeError as e:
-            return f"工具参数错误: {str(e)}"
+            tool_params = json.dumps(tool_info["parameters"], ensure_ascii=False, indent=2)
+            return (
+                f"工具参数错误: {str(e)}\n"
+                f"工具 '{tool_name}' 期望的参数格式:\n{tool_params}"
+            )
         except Exception as e:
             return f"工具执行失败: {str(e)}"
     
