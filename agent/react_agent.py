@@ -47,7 +47,13 @@ class ReActAgent:
             
             # LLM 生成（启用流式输出）
             print(f"\n🧠 LLM 输出:")
-            response = self.llm.generate(full_context, stream=True)
+            try:
+                response = self.llm.generate(full_context, stream=True)
+            except (TimeoutError, ConnectionError, ValueError) as e:
+                # LLM调用失败，添加错误上下文后重新抛出
+                raise RuntimeError(
+                    f"Agent 在第 {iteration} 轮迭代时 LLM 调用失败: {e}"
+                ) from e
             print()  # 换行
             
             # 解析 Action
@@ -64,6 +70,21 @@ class ReActAgent:
                     self.history.append(response)
                     self.history.append("\n请继续思考并执行下一步操作。\n")
                     continue
+            
+            # 检查是否有JSON解析错误、处理下层json格式错误抛出的异常
+            if "error" in action:
+                error_msg = (
+                    f"❌ {action['error']}\n"
+                    f"请检查 Action Input 的 JSON 格式：\n"
+                    f"- 使用双引号（不是单引号）\n"
+                    f"- 键和值都要用双引号包围\n"
+                    f"- 检查逗号、冒号、括号是否匹配\n"
+                    f"正确示例: {{\"query\": \"RAG技术\"}}"
+                )
+                print(f"📊 解析错误:\n{error_msg}\n")
+                self.history.append(response)
+                self.history.append(f"Observation: {error_msg}\n")
+                continue
             
             # 执行 Action
             print(f"🔧 执行工具: {action['tool']} - 参数: {action['args']}")
@@ -145,8 +166,13 @@ Thought: """
             try:
                 import json
                 args = json.loads(input_match.group(1))
-            except:
-                args = {}
+            except json.JSONDecodeError as e:
+                # JSON解析失败，返回错误信息
+                return {
+                    "tool": tool_name,
+                    "args": None,
+                    "error": f"JSON格式错误: {str(e)}"
+                }
         else:
             args = {}
         
