@@ -21,59 +21,74 @@ def main():
     # 初始化组件
     print("🚀 正在初始化 Agent RAG 系统...\n")
     
-    # 1. LLM 客户端（可通过环境变量切换）
-    provider = os.getenv("LLM_PROVIDER", "openai")  # 默认 API，可改为 ollama
-    
-    if provider == "openai":
-        #获取环境变量
-        model = os.getenv("LLM_MODEL") or os.getenv("LLM_MODEL_ID") or "deepseek-v4-pro"
-        api_key = os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
-        base_url = os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL")
+    try:
+        # 1. LLM 客户端（可通过环境变量切换）
+        provider = os.getenv("LLM_PROVIDER", "openai")  # 默认 API，可改为 ollama
         
-        llm = create_llm_client(
-            provider="openai",
-            model=model,
-            api_key=api_key,
-            base_url=base_url
+        if provider == "openai":
+            #获取环境变量
+            model = os.getenv("LLM_MODEL") or os.getenv("LLM_MODEL_ID") or "deepseek-v4-pro"
+            api_key = os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
+            base_url = os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL")
+            
+            llm = create_llm_client(
+                provider="openai",
+                model=model,
+                api_key=api_key,
+                base_url=base_url
+            )
+            print(f"📡 使用 OpenAI API - 模型: {model}")
+        else:
+            # Ollama 本地模型
+            model = os.getenv("LLM_MODEL") or os.getenv("LLM_MODEL_ID") or "deepseek-r1:7b"
+            llm = create_llm_client(
+                provider="ollama",
+                model=model
+            )
+            print(f"🖥️  使用 Ollama 本地模型 - 模型: {model}")
+        
+        # 2. 工具执行器
+        executor = ToolExecutor()
+        
+        # 3. 注册 RAG 工具（从已构建的向量库加载）
+        storage_path = os.path.join(os.path.dirname(__file__), "qdrant_storage")
+        rag_tool = RAGTool(storage_path=storage_path, collection_name="rag_collection")
+        
+        def rag_tool_wrapper(query: str) -> str:
+            # 性能测试：测试 RAG 检索耗时
+            search_start = time.perf_counter()
+            
+            results = rag_tool.query(query, top_k=3)
+            formatted = rag_tool.format_results(results)
+            
+            search_elapsed = time.perf_counter() - search_start
+            print(f"⏱️  [性能] RAG 检索耗时: {search_elapsed:.3f} 秒")
+            
+            return formatted
+        
+        executor.register(
+            name="knowledge_base",
+            func=rag_tool_wrapper,
+            description="从本地知识库中检索信息",
+            parameters={"query": "查询问题（字符串）"}
         )
-        print(f"📡 使用 OpenAI API - 模型: {model}")
-    else:
-        # Ollama 本地模型
-        model = os.getenv("LLM_MODEL") or os.getenv("LLM_MODEL_ID") or "deepseek-r1:7b"
-        llm = create_llm_client(
-            provider="ollama",
-            model=model
-        )
-        print(f"🖥️  使用 Ollama 本地模型 - 模型: {model}")
-    
-    # 2. 工具执行器
-    executor = ToolExecutor()
-    
-    # 3. 注册 RAG 工具（从已构建的向量库加载）
-    storage_path = os.path.join(os.path.dirname(__file__), "qdrant_storage")
-    rag_tool = RAGTool(storage_path=storage_path, collection_name="rag_collection")
-    
-    def rag_tool_wrapper(query: str) -> str:
-        # 性能测试：测试 RAG 检索耗时
-        search_start = time.perf_counter()
         
-        results = rag_tool.query(query, top_k=3)
-        formatted = rag_tool.format_results(results)
+        # 4. 创建 ReAct Agent
+        agent = ReActAgent(llm, executor, max_iterations=5)
         
-        search_elapsed = time.perf_counter() - search_start
-        print(f"⏱️  [性能] RAG 检索耗时: {search_elapsed:.3f} 秒")
-        
-        return formatted
+    except ValueError as e:
+        print(f"\n❌ 配置错误: {e}")
+        print("💡 请检查 .env 文件中的 API 配置")
+        return
     
-    executor.register(
-        name="knowledge_base",
-        func=rag_tool_wrapper,
-        description="从本地知识库中检索信息",
-        parameters={"query": "查询问题（字符串）"}
-    )
+    except FileNotFoundError as e:
+        print(f"\n❌ 文件错误: {e}")
+        print("💡 请先运行 build_knowledge_base.py 构建知识库")
+        return
     
-    # 4. 创建 ReAct Agent
-    agent = ReActAgent(llm, executor, max_iterations=5)
+    except (ConnectionError, RuntimeError) as e:
+        print(f"\n❌ 初始化失败: {e}")
+        return
     
     print("\n✅ 系统初始化完成！")
     #系统初始化结束：添加打点记录时间
@@ -111,8 +126,16 @@ def main():
         except KeyboardInterrupt:
             print("\n\n👋 再见！")
             break
+        
+        except RuntimeError as e:
+            # LLM调用失败等系统性错误
+            print(f"\n❌ 系统错误: {e}")
+            return
+        
         except Exception as e:
-            print(f"\n❌ 发生错误: {e}\n")
+            # 其他未预期错误
+            print(f"\n❌ 发生未预期错误: {e}")
+            print("💡 如果问题持续，请检查系统日志\n")
 
 
 if __name__ == "__main__":
