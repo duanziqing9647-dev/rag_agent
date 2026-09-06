@@ -64,12 +64,22 @@ class OpenAIClient(BaseLLMClient):
             raise ImportError("请安装 openai: pip install openai")
         
         self.model = model
+        
         # 优先使用统一的 LLM_* 环境变量，兼容 OPENAI_* 变量
-        self.client = OpenAI(
-            api_key=api_key or os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY"),
-            base_url=base_url or os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL"),
-            timeout=timeout
-        )
+        try:
+            self.client = OpenAI(
+                api_key=api_key or os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY"),
+                base_url=base_url or os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL"),
+                timeout=timeout
+            )
+        except Exception as e:
+            # OpenAI库初始化失败（密钥缺失、配置错误等）
+            raise ValueError(
+                f"LLM 客户端初始化失败: {e}\n"
+                "请检查：\n"
+                "1. .env 文件中是否设置了 LLM_API_KEY\n"
+                "2. API密钥是否有效"
+            )
     
     def generate(self, prompt: str, stream: bool = False, temperature: float = 0) -> str:
         """使用 Chat API 实现 generate"""

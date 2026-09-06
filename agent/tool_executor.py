@@ -73,7 +73,8 @@ class ToolExecutor:
             )
         
         try:
-            func = self.tools[tool_name]["function"]
+            tool_info = self.tools[tool_name]
+            func = tool_info["function"]
             
             # 兼容处理：如果 args 不是字典，尝试自动适配
             if isinstance(args, dict):
