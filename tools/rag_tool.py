@@ -5,6 +5,10 @@ RAG 知识库工具（在线推理模式）
 from typing import List, Dict
 from qdrant_client import QdrantClient
 from core.rag_engine import get_qdrant_client, get_embedding
+from utils.logger import get_logger
+
+# 获取日志记录器
+logger = get_logger(__name__)
 
 
 class RAGTool:
@@ -33,9 +37,7 @@ class RAGTool:
         # 创建并持有 client 单例
         self.client: QdrantClient = get_qdrant_client(storage_path)
         
-        print(f"✅ RAG 工具初始化完成（只读模式）")
-        print(f"   存储路径: {storage_path}")
-        print(f"   集合名称: {collection_name}")
+        logger.info(f"RAG工具初始化完成（只读模式），存储路径: {storage_path}, 集合: {collection_name}")
     
     def query(self, question: str, top_k: int = 3) -> List[Dict]:
         """

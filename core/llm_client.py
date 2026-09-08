@@ -7,6 +7,10 @@ import os
 from typing import Optional, Literal
 from abc import ABC, abstractmethod
 from .config_manager import get_config
+from ..utils.logger import get_logger
+
+# 获取日志记录器
+logger = get_logger(__name__)
 
 # 导入 OpenAI 异常类型（在实际使用时才导入，避免未安装时报错）
 try:
@@ -143,7 +147,8 @@ class OpenAIClient(BaseLLMClient):
     
     def _chat_stream(self, messages: list, temperature: float = 0) -> str:
         """流式调用"""
-        print(f"🧠 正在调用 {self.model} 模型...\n✅ 大语言模型响应成功:")
+        logger.info(f"正在调用 {self.model} 模型（流式输出）")
+        print("✅ 大语言模型响应:")  # 流式输出提示保留在控制台
         full_response = ""
         
         # 使用 OpenAI 自带的异常类型进行精确错误处理
@@ -163,41 +168,41 @@ class OpenAIClient(BaseLLMClient):
             print()
             return full_response
         except APITimeoutError as e:
-            print()  # 换行，保持输出格式整洁
-            # 超时错误：转换成通用的 TimeoutError
+            print()  # 保持流式输出格式整洁
+            logger.error(f"LLM调用超时: {e}")
             raise TimeoutError(f"LLM 调用超时（超时时间: {self.client.timeout}秒），请稍后重试")
         except RateLimitError as e:
-            print()  # 换行
-            # 限流错误：提示用户等待
+            print()
+            logger.error(f"API限流: {e}")
             raise RuntimeError("API 调用频率超限，请稍后重试（建议等待 60 秒）")
         except AuthenticationError as e:
-            print()  # 换行
-            # 认证失败：提示检查配置
+            print()
+            logger.error(f"API认证失败: {e}")
             raise ValueError(
-                "API 认证失败，请检查：\n"
+                "API 认证失败，请检查:\n"
                 "1. LLM_API_KEY 环境变量是否设置\n"
                 "2. API Key 是否正确\n"
                 "3. 账户是否欠费或过期"
             )
         except APIConnectionError as e:
-            print()  # 换行
-            # 网络连接错误：提示检查网络和配置
+            print()
+            logger.error(f"API连接失败: {e}")
             raise ConnectionError(
-                f"无法连接到 API 服务（{self.client.base_url}），请检查：\n"
+                f"无法连接到 API 服务（{self.client.base_url}），请检查:\n"
                 "1. 网络连接是否正常\n"
                 "2. LLM_BASE_URL 是否配置正确\n"
                 "3. 是否需要配置代理"
             )
         except APIStatusError as e:
-            print()  # 换行
-            # API 状态错误（4xx/5xx）：展示服务端返回的具体错误
+            print()
+            logger.error(f"API状态错误: status={e.status_code}, request_id={e.request_id}")
             raise RuntimeError(
                 f"API 返回错误（状态码: {e.status_code}）：{e.message}\n"
                 f"请求 ID: {e.request_id}"
             )
         except Exception as e:
-            print()  # 换行
-            # 其他错误继续向上抛（后续逐步处理）
+            print()
+            logger.error(f"LLM调用未知错误: {e}")
             raise
 
 

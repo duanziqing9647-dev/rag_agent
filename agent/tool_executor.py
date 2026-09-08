@@ -9,6 +9,10 @@
 """
 from typing import Dict, Callable, Any, Optional
 import json
+from utils.logger import get_logger
+
+# 获取日志记录器
+logger = get_logger(__name__)
 
 
 class ToolExecutor:

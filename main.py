@@ -10,6 +10,10 @@ from core.llm_client import create_llm_client
 from agent.tool_executor import ToolExecutor
 from agent.react_agent import ReActAgent
 from tools.rag_tool import RAGTool
+from utils.logger import get_logger
+
+# 获取日志记录器
+logger = get_logger(__name__)
 
 
 def main():
@@ -23,11 +27,13 @@ def main():
     try:
         config = get_config()
     except (FileNotFoundError, ValueError) as e:
+        logger.error(f"配置加载失败: {e}")
         print(f"\n❌ 配置加载失败: {e}")
         print("💡 请检查 config/config.yaml 和 .env 文件")
         return
     
     # 初始化组件
+    logger.info("开始初始化Agent RAG系统")
     print("🚀 正在初始化 Agent RAG 系统...\n")
     
     try:
@@ -40,7 +46,7 @@ def main():
             api_key=llm_config.api_key,
             base_url=llm_config.base_url
         )
-        print(f"📡 使用 {llm_config.provider.upper()} - 模型: {llm_config.model}")
+        logger.info(f"LLM客户端初始化完成: {llm_config.provider} - {llm_config.model}")
         
         # 2. 工具执行器
         executor = ToolExecutor()
@@ -58,7 +64,7 @@ def main():
             formatted = rag_tool.format_results(results)
             
             search_elapsed = time.perf_counter() - search_start
-            print(f"⏱️  [性能] RAG 检索耗时: {search_elapsed:.3f} 秒")
+            logger.info(f"RAG检索耗时: {search_elapsed:.3f}秒")
             
             return formatted
         
@@ -73,25 +79,28 @@ def main():
         agent = ReActAgent(llm, executor, max_iterations=config.agent.max_iterations)
         
     except ValueError as e:
+        logger.error(f"配置错误: {e}")
         print(f"\n❌ 配置错误: {e}")
         print("💡 请检查 .env 文件中的 API 配置")
         return
     
     except FileNotFoundError as e:
+        logger.error(f"文件错误: {e}")
         print(f"\n❌ 文件错误: {e}")
         print("💡 请先运行 build_knowledge_base.py 构建知识库")
         return
     
     except (ConnectionError, RuntimeError) as e:
+        logger.error(f"初始化失败: {e}")
         print(f"\n❌ 初始化失败: {e}")
         return
     
-    print("\n✅ 系统初始化完成！")
+    logger.info("系统初始化完成")
     #系统初始化结束：添加打点记录时间
     startup_elapsed = time.perf_counter() - startup_start
-    print(f"⏱️  [性能] 系统启动耗时: {startup_elapsed:.2f} 秒")
+    logger.info(f"系统启动耗时: {startup_elapsed:.2f}秒")
     
-    print(f"📚 已加载工具: {executor.list_tools()}")
+    logger.info(f"已加载工具: {executor.list_tools()}")
     print(f"\n{'='*60}\n")
     
     # 交互式问答
@@ -100,7 +109,8 @@ def main():
             user_input = input("👤 请输入问题 (输入 'exit' 退出): ").strip()
             
             if user_input.lower() in ["exit", "quit", "退出"]:
-                print("👋 再见！")
+                logger.info("用户退出系统")
+                print("👋 再见!")
                 break
             
             if not user_input:
@@ -108,28 +118,32 @@ def main():
             
             # 运行 Agent
             # 性能测试：测试 Agent 推理耗时
+            logger.info(f"用户提问: {user_input}")
             agent_start = time.perf_counter()
             
             answer = agent.run(user_input)
             
             agent_elapsed = time.perf_counter() - agent_start
             
-            print(f"\n⏱️  [性能] Agent 推理耗时: {agent_elapsed:.2f} 秒")
-            print(f"{'='*60}")
+            logger.info(f"Agent推理耗时: {agent_elapsed:.2f}秒")
+            print(f"\n{'='*60}")
             print(f"🎯 最终答案:\n{answer}")
             print(f"{'='*60}\n")
         
         except KeyboardInterrupt:
-            print("\n\n👋 再见！")
+            logger.info("用户中断程序")
+            print("\n\n👋 再见!")
             break
         
         except RuntimeError as e:
             # LLM调用失败等系统性错误
+            logger.error(f"系统错误: {e}")
             print(f"\n❌ 系统错误: {e}")
             return
         
         except Exception as e:
             # 其他未预期错误
+            logger.error(f"未预期错误: {e}", exc_info=True)
             print(f"\n❌ 发生未预期错误: {e}")
             print("💡 如果问题持续，请检查系统日志\n")
 

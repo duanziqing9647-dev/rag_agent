@@ -6,6 +6,10 @@ import re
 from typing import Optional
 from core.llm_client import BaseLLMClient
 from agent.tool_executor import ToolExecutor
+from utils.logger import get_logger
+
+# 获取日志记录器
+logger = get_logger(__name__)
 
 
 class ReActAgent:
@@ -29,6 +33,7 @@ class ReActAgent:
         :param query: 用户问题
         :return: 最终答案
         """
+        logger.info(f"Agent开始处理任务: {query}")
         print(f"\n{'='*60}")
         print(f"🤖 Agent 开始工作: {query}")
         print(f"{'='*60}\n")
@@ -40,6 +45,7 @@ class ReActAgent:
         initial_prompt = self._build_initial_prompt(query)
         
         for iteration in range(1, self.max_iterations + 1):
+            logger.debug(f"开始第 {iteration} 轮迭代")
             print(f"\n--- 第 {iteration} 轮迭代 ---")
             
             # 拼接完整上下文：初始 Prompt + 历史记录
@@ -63,7 +69,7 @@ class ReActAgent:
                 # 没有 Action，检查是否有 Final Answer
                 final_answer = self._parse_final_answer(response)
                 if final_answer:
-                    print(f"\n✅ Agent 完成任务")
+                    logger.info("Agent完成任务")
                     return final_answer
                 else:
                     # 既没有 Action 也没有 Final Answer，引导继续
@@ -81,21 +87,21 @@ class ReActAgent:
                     f"- 检查逗号、冒号、括号是否匹配\n"
                     f"正确示例: {{\"query\": \"RAG技术\"}}"
                 )
-                print(f"📊 解析错误:\n{error_msg}\n")
+                logger.warning(f"输出解析错误: {action['error']}")
                 self.history.append(response)
                 self.history.append(f"Observation: {error_msg}\n")
                 continue
             
             # 执行 Action
-            print(f"🔧 执行工具: {action['tool']} - 参数: {action['args']}")
+            logger.info(f"执行工具: {action['tool']}, 参数: {action['args']}")
             observation = self.tools.execute(action["tool"], action["args"])
-            print(f"📊 执行结果:\n{observation}\n")
+            logger.info(f"工具执行结果: {observation[:200]}...")
             
             # 将本轮的 LLM 输出和 Observation 添加到历史
             self.history.append(response)
             self.history.append(f"Observation: {observation}\n")
         
-        print(f"\n⚠️  达到最大迭代次数 ({self.max_iterations})，Agent 停止")
+        logger.warning(f"达到最大迭代次数 ({self.max_iterations})，Agent停止")
         return "抱歉，我无法在限定步骤内完成任务。"
     
     def _build_initial_prompt(self, query: str) -> str:

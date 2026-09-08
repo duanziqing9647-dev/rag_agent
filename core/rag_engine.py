@@ -10,6 +10,10 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, VectorParams, PointStruct
 from typing import List, Dict, TYPE_CHECKING
 from .config_manager import get_config
+from ..utils.logger import get_logger
+
+# 获取日志记录器
+logger = get_logger(__name__)
 
 # TYPE_CHECKING 用于避免循环导入，同时保持类型提示
 # 这个 if 块只在类型检查时执行（mypy/IDE），运行时不执行
@@ -35,17 +39,19 @@ def load_document(file_path: str) -> str:
     :param file_path: 文档路径
     :return: 文本内容
     """
-    print(f"📄 正在加载文件: {file_path}")
+    logger.info(f"正在加载文件: {file_path}")
     
     if not os.path.exists(file_path):
+        logger.error(f"文件不存在: {file_path}")
         raise FileNotFoundError(f"文件不存在: {file_path}")
 
     try:
         md = _get_markitdown_instance()
         result = md.convert(file_path)
+        logger.debug(f"文件加载成功: {file_path}, 内容长度: {len(result.text_content or '')}")
         return result.text_content or ""
     except Exception as e:
-        print(f"⚠️  MarkItDown 转换失败，使用纯文本模式: {e}")
+        logger.warning(f"MarkItDown转换失败，使用纯文本模式: {e}")
         try:
             with open(file_path, "r", encoding="utf-8") as f:
                 return f.read()
@@ -268,7 +274,7 @@ def build_vector_store(chunks: List[Dict], collection_name: Optional[str] = None
     # 如果集合已存在，先删除（重建模式）
     try:
         client.delete_collection(collection_name=collection_name)
-        print(f"🗑️  删除旧集合: {collection_name}")
+        logger.info(f"删除旧集合: {collection_name}")
     except Exception:
         pass
     
@@ -286,8 +292,7 @@ def build_vector_store(chunks: List[Dict], collection_name: Optional[str] = None
             "start": meta["start"], "end": meta["end"]}))
     
     client.upsert(collection_name=collection_name, points=points)
-    print(f"✅ 向量库构建完成，存入 {len(chunks)} 个 chunk")
-    print(f"💾 持久化存储路径: {storage_path}")
+    logger.info(f"向量库构建完成，存入 {len(chunks)} 个 chunk，存储路径: {storage_path}")
     return client
 
 
