@@ -9,16 +9,13 @@ from markitdown import MarkItDown
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, VectorParams, PointStruct
 from typing import List, Dict, TYPE_CHECKING
+from .config_manager import get_config
 
 # TYPE_CHECKING 用于避免循环导入，同时保持类型提示
 # 这个 if 块只在类型检查时执行（mypy/IDE），运行时不执行
 # 因此 BaseLLMClient 只用于类型注解，不会真正导入，避免模块间耦合
 if TYPE_CHECKING:
     from .llm_client import BaseLLMClient
-
-
-# ============ 配置 ============
-EMBED_MODEL = "nomic-embed-text"  # Embedding 模型（保持用 Ollama）
 
 
 # ============ 文档加载 ============
@@ -187,10 +184,19 @@ def prepare_for_embedding(chunks: List[Dict]) -> List[Dict]:
 
 
 # ============ 向量化与检索 ============
-def get_embedding(text: str) -> List[float]:
-    """获取文本的 Embedding 向量"""
+def get_embedding(text: str, model: Optional[str] = None) -> List[float]:
+    """获取文本的 Embedding 向量
+    
+    :param text: 文本内容
+    :param model: Embedding 模型名称（不指定则从配置读取）
+    :return: Embedding 向量
+    """
+    # 从配置文件获取默认模型
+    config = get_config()
+    embed_model = model or config.rag.embedding_model
+    
     try:
-        resp = ollama.embed(model=EMBED_MODEL, input=text)
+        resp = ollama.embed(model=embed_model, input=text)
         return resp["embeddings"][0]
     except ConnectionError as e:
         # Ollama 服务连接失败
@@ -203,8 +209,8 @@ def get_embedding(text: str) -> List[float]:
     except KeyError as e:
         # 模型未找到或响应格式错误
         raise RuntimeError(
-            f"Embedding 模型 '{EMBED_MODEL}' 不可用，请检查：\n"
-            f"1. 模型是否已下载（运行 'ollama pull {EMBED_MODEL}'）\n"
+            f"Embedding 模型 '{embed_model}' 不可用，请检查：\n"
+            f"1. 模型是否已下载（运行 'ollama pull {embed_model}'）\n"
             f"2. 模型名称是否正确\n"
             f"原始错误: {e}"
         )
@@ -213,8 +219,15 @@ def get_embedding(text: str) -> List[float]:
         raise RuntimeError(f"Embedding 生成失败: {e}")
 
 
-def get_qdrant_client(storage_path: str = "./qdrant_storage") -> QdrantClient:
-    """获取 Qdrant 客户端（本地文件持久化）"""
+def get_qdrant_client(storage_path: Optional[str] = None) -> QdrantClient:
+    """获取 Qdrant 客户端（本地文件持久化）
+    
+    :param storage_path: 存储路径（不指定则从配置读取）
+    """
+    # 从配置文件获取默认路径
+    config = get_config()
+    storage_path = storage_path or config.rag.storage_path
+    
     try:
         return QdrantClient(path=storage_path)
     except PermissionError as e:
@@ -235,8 +248,21 @@ def get_qdrant_client(storage_path: str = "./qdrant_storage") -> QdrantClient:
         )
 
 
-def build_vector_store(chunks: List[Dict], collection_name: str = "rag_collection", storage_path: str = "./qdrant_storage") -> QdrantClient:
-    """构建向量数据库（本地文件持久化）"""
+def build_vector_store(chunks: List[Dict], collection_name: Optional[str] = None, 
+                      storage_path: Optional[str] = None, embed_model: Optional[str] = None) -> QdrantClient:
+    """构建向量数据库（本地文件持久化）
+    
+    :param chunks: 文档分块列表
+    :param collection_name: 集合名称（不指定则从配置读取）
+    :param storage_path: 存储路径（不指定则从配置读取）
+    :param embed_model: Embedding 模型名称（不指定则从配置读取）
+    :return: Qdrant 客户端
+    """
+    # 从配置文件获取默认值
+    config = get_config()
+    collection_name = collection_name or config.rag.collection_name
+    storage_path = storage_path or config.rag.storage_path
+    
     client = get_qdrant_client(storage_path)
     
     # 如果集合已存在，先删除（重建模式）
@@ -253,7 +279,7 @@ def build_vector_store(chunks: List[Dict], collection_name: str = "rag_collectio
     points = []
     for idx, item in enumerate(chunks):
         text = item["text"]
-        vec = get_embedding(text)
+        vec = get_embedding(text, model=embed_model)
         meta = item["meta"]
         points.append(PointStruct(id=idx, vector=vec, payload={
             "content": text, "heading_path": meta["heading_path"],

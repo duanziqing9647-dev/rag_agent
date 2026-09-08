@@ -6,6 +6,7 @@ LLM 客户端模块
 import os
 from typing import Optional, Literal
 from abc import ABC, abstractmethod
+from .config_manager import get_config
 
 # 导入 OpenAI 异常类型（在实际使用时才导入，避免未安装时报错）
 try:
@@ -50,27 +51,30 @@ class BaseLLMClient(ABC):
 class OpenAIClient(BaseLLMClient):
     """OpenAI API 客户端（支持 OpenAI / 兼容接口）"""
     
-    def __init__(self, model: str = "deepseek-v4-pro", api_key: Optional[str] = None, 
-                 base_url: Optional[str] = None, timeout: int = 60):
+    def __init__(self, model: Optional[str] = None, api_key: Optional[str] = None, 
+                 base_url: Optional[str] = None, timeout: Optional[int] = None):
         """
-        :param model: 模型名称
-        :param api_key: API Key（默认从环境变量读取）
+        :param model: 模型名称（不指定则从配置读取）
+        :param api_key: API Key（不指定则从配置读取）
         :param base_url: API Base URL（用于兼容接口，如 DeepSeek）
-        :param timeout: 超时时间（秒）
+        :param timeout: 超时时间（秒，不指定则从配置读取）
         """
         try:
             from openai import OpenAI
         except ImportError:
             raise ImportError("请安装 openai: pip install openai")
         
-        self.model = model
+        # 从配置文件获取默认值
+        config = get_config()
         
-        # 优先使用统一的 LLM_* 环境变量，兼容 OPENAI_* 变量
+        # 参数优先级：传入参数 > 配置文件
+        self.model = model or config.llm.model
+        
         try:
             self.client = OpenAI(
-                api_key=api_key or os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY"),
-                base_url=base_url or os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL"),
-                timeout=timeout
+                api_key=api_key or config.llm.api_key,
+                base_url=base_url or config.llm.base_url,
+                timeout=timeout or config.llm.timeout
             )
         except Exception as e:
             # OpenAI库初始化失败（密钥缺失、配置错误等）

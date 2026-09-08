@@ -5,6 +5,7 @@ Agent RAG 系统入口
 import os
 import time
 from dotenv import load_dotenv
+from core.config_manager import get_config
 from core.llm_client import create_llm_client
 from agent.tool_executor import ToolExecutor
 from agent.react_agent import ReActAgent
@@ -18,47 +19,42 @@ def main():
     # 加载环境变量
     load_dotenv()
     
+    # 加载配置
+    try:
+        config = get_config()
+    except (FileNotFoundError, ValueError) as e:
+        print(f"\n❌ 配置加载失败: {e}")
+        print("💡 请检查 config/config.yaml 和 .env 文件")
+        return
+    
     # 初始化组件
     print("🚀 正在初始化 Agent RAG 系统...\n")
     
     try:
-        # 1. LLM 客户端（可通过环境变量切换）
-        provider = os.getenv("LLM_PROVIDER", "openai")  # 默认 API，可改为 ollama
+        # 1. LLM 客户端（从配置读取）
+        llm_config = config.llm
         
-        if provider == "openai":
-            #获取环境变量
-            model = os.getenv("LLM_MODEL") or os.getenv("LLM_MODEL_ID") or "deepseek-v4-pro"
-            api_key = os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
-            base_url = os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL")
-            
-            llm = create_llm_client(
-                provider="openai",
-                model=model,
-                api_key=api_key,
-                base_url=base_url
-            )
-            print(f"📡 使用 OpenAI API - 模型: {model}")
-        else:
-            # Ollama 本地模型
-            model = os.getenv("LLM_MODEL") or os.getenv("LLM_MODEL_ID") or "deepseek-r1:7b"
-            llm = create_llm_client(
-                provider="ollama",
-                model=model
-            )
-            print(f"🖥️  使用 Ollama 本地模型 - 模型: {model}")
+        llm = create_llm_client(
+            provider=llm_config.provider,
+            model=llm_config.model,
+            api_key=llm_config.api_key,
+            base_url=llm_config.base_url
+        )
+        print(f"📡 使用 {llm_config.provider.upper()} - 模型: {llm_config.model}")
         
         # 2. 工具执行器
         executor = ToolExecutor()
         
-        # 3. 注册 RAG 工具（从已构建的向量库加载）
-        storage_path = os.path.join(os.path.dirname(__file__), "qdrant_storage")
-        rag_tool = RAGTool(storage_path=storage_path, collection_name="rag_collection")
+        # 3. 注册 RAG 工具（从配置读取路径）
+        rag_config = config.rag
+        storage_path = os.path.join(os.path.dirname(__file__), rag_config.storage_path.lstrip('./'))
+        rag_tool = RAGTool(storage_path=storage_path, collection_name=rag_config.collection_name)
         
         def rag_tool_wrapper(query: str) -> str:
             # 性能测试：测试 RAG 检索耗时
             search_start = time.perf_counter()
             
-            results = rag_tool.query(query, top_k=3)
+            results = rag_tool.query(query, top_k=rag_config.top_k)
             formatted = rag_tool.format_results(results)
             
             search_elapsed = time.perf_counter() - search_start
@@ -73,8 +69,8 @@ def main():
             parameters={"query": "查询问题（字符串）"}
         )
         
-        # 4. 创建 ReAct Agent
-        agent = ReActAgent(llm, executor, max_iterations=5)
+        # 4. 创建 ReAct Agent（从配置读取参数）
+        agent = ReActAgent(llm, executor, max_iterations=config.agent.max_iterations)
         
     except ValueError as e:
         print(f"\n❌ 配置错误: {e}")
