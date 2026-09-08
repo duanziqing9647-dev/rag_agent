@@ -8,9 +8,9 @@ import ollama  # 仅用于 Embedding
 from markitdown import MarkItDown
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, VectorParams, PointStruct
-from typing import List, Dict, TYPE_CHECKING
+from typing import List, Dict, TYPE_CHECKING, Optional
 from .config_manager import get_config
-from ..utils.logger import get_logger
+from utils.logger import get_logger
 
 # 获取日志记录器
 logger = get_logger(__name__)

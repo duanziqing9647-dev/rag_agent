@@ -6,7 +6,7 @@
 import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from ..core.config_manager import get_config
+from core.config_manager import get_config
 
 
 def _parse_size(size_str: str) -> int:

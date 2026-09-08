@@ -7,7 +7,7 @@ import os
 from typing import Optional, Literal
 from abc import ABC, abstractmethod
 from .config_manager import get_config
-from ..utils.logger import get_logger
+from utils.logger import get_logger
 
 # 获取日志记录器
 logger = get_logger(__name__)
