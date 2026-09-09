@@ -34,6 +34,7 @@ class ReActAgent:
         :return: 最终答案
         """
         logger.info(f"Agent开始处理任务: {query}")
+        # 用户交互：显示任务开始
         print(f"\n{'='*60}")
         print(f"🤖 Agent 开始工作: {query}")
         print(f"{'='*60}\n")
@@ -46,21 +47,25 @@ class ReActAgent:
         
         for iteration in range(1, self.max_iterations + 1):
             logger.debug(f"开始第 {iteration} 轮迭代")
+            # 用户交互：显示迭代轮次
             print(f"\n--- 第 {iteration} 轮迭代 ---")
             
             # 拼接完整上下文：初始 Prompt + 历史记录
             full_context = initial_prompt + "\n".join(self.history)
             
             # LLM 生成（启用流式输出）
+            # 用户交互：显示LLM开始输出
             print(f"\n🧠 LLM 输出:")
             try:
                 response = self.llm.generate(full_context, stream=True)
             except (TimeoutError, ConnectionError, ValueError) as e:
+                logger.error(f"LLM调用失败: {e}")
                 # LLM调用失败，添加错误上下文后重新抛出
                 raise RuntimeError(
                     f"Agent 在第 {iteration} 轮迭代时 LLM 调用失败: {e}"
                 ) from e
-            print()  # 换行
+            # 用户交互：换行结束流式输出
+            print()
             
             # 解析 Action
             action = self._parse_action(response)

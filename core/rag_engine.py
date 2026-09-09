@@ -11,6 +11,8 @@ from qdrant_client.models import Distance, VectorParams, PointStruct
 from typing import List, Dict, TYPE_CHECKING, Optional
 from .config_manager import get_config
 from utils.logger import get_logger
+from utils.exceptions import EmbeddingError, VectorStoreError
+from utils.retry import retry_on_failure
 
 # 获取日志记录器
 logger = get_logger(__name__)
@@ -190,6 +192,7 @@ def prepare_for_embedding(chunks: List[Dict]) -> List[Dict]:
 
 
 # ============ 向量化与检索 ============
+@retry_on_failure(exceptions=(EmbeddingError,))
 def get_embedding(text: str, model: Optional[str] = None) -> List[float]:
     """获取文本的 Embedding 向量
     
@@ -206,25 +209,29 @@ def get_embedding(text: str, model: Optional[str] = None) -> List[float]:
         return resp["embeddings"][0]
     except ConnectionError as e:
         # Ollama 服务连接失败
-        raise ConnectionError(
+        raise EmbeddingError(
             f"无法连接到 Ollama 服务，请检查：\n"
             f"1. Ollama 是否已启动（运行 'ollama serve'）\n"
-            f"2. 服务端口是否正常（默认 11434）\n"
-            f"原始错误: {e}"
+            f"2. 服务端口是否正常（默认 11434）",
+            context={"model": embed_model, "error": str(e)}
         )
     except KeyError as e:
         # 模型未找到或响应格式错误
-        raise RuntimeError(
+        raise EmbeddingError(
             f"Embedding 模型 '{embed_model}' 不可用，请检查：\n"
             f"1. 模型是否已下载（运行 'ollama pull {embed_model}'）\n"
-            f"2. 模型名称是否正确\n"
-            f"原始错误: {e}"
+            f"2. 模型名称是否正确",
+            context={"model": embed_model, "error": str(e)}
         )
     except Exception as e:
         # 其他未知错误
-        raise RuntimeError(f"Embedding 生成失败: {e}")
+        raise EmbeddingError(
+            f"Embedding 生成失败: {e}",
+            context={"model": embed_model}
+        )
 
 
+@retry_on_failure(exceptions=(VectorStoreError,))
 def get_qdrant_client(storage_path: Optional[str] = None) -> QdrantClient:
     """获取 Qdrant 客户端（本地文件持久化）
     
@@ -238,19 +245,19 @@ def get_qdrant_client(storage_path: Optional[str] = None) -> QdrantClient:
         return QdrantClient(path=storage_path)
     except PermissionError as e:
         # 权限错误：无法读写存储目录
-        raise PermissionError(
-            f"无法访问 Qdrant 存储目录（{storage_path}），请检查：\n"
+        raise VectorStoreError(
+            f"无法访问 Qdrant 存储目录，请检查：\n"
             f"1. 目录是否有读写权限\n"
-            f"2. 是否被其他进程锁定\n"
-            f"原始错误: {e}"
+            f"2. 是否被其他进程锁定",
+            context={"storage_path": storage_path, "error": str(e)}
         )
     except Exception as e:
         # 其他错误：存储损坏、格式错误等
-        raise RuntimeError(
-            f"Qdrant 客户端初始化失败（存储路径: {storage_path}），请检查：\n"
+        raise VectorStoreError(
+            f"Qdrant 客户端初始化失败，请检查：\n"
             f"1. 存储目录是否损坏\n"
-            f"2. 是否需要重新构建知识库（运行 build_knowledge_base.py）\n"
-            f"原始错误: {e}"
+            f"2. 是否需要重新构建知识库（运行 build_knowledge_base.py）",
+            context={"storage_path": storage_path, "error": str(e)}
         )
 
 

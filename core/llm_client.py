@@ -8,6 +8,12 @@ from typing import Optional, Literal
 from abc import ABC, abstractmethod
 from .config_manager import get_config
 from utils.logger import get_logger
+from utils.exceptions import (
+    LLMConnectionError,
+    LLMRateLimitError,
+    LLMResponseError
+)
+from utils.retry import retry_on_failure
 
 # 获取日志记录器
 logger = get_logger(__name__)
@@ -69,16 +75,16 @@ class OpenAIClient(BaseLLMClient):
             raise ImportError("请安装 openai: pip install openai")
         
         # 从配置文件获取默认值
-        config = get_config()
+        self.config = get_config()
         
         # 参数优先级：传入参数 > 配置文件
-        self.model = model or config.llm.model
+        self.model = model or self.config.llm.model
         
         try:
             self.client = OpenAI(
-                api_key=api_key or config.llm.api_key,
-                base_url=base_url or config.llm.base_url,
-                timeout=timeout or config.llm.timeout
+                api_key=api_key or self.config.llm.api_key,
+                base_url=base_url or self.config.llm.base_url,
+                timeout=timeout or self.config.llm.timeout
             )
         except Exception as e:
             # OpenAI库初始化失败（密钥缺失、配置错误等）
@@ -94,6 +100,7 @@ class OpenAIClient(BaseLLMClient):
         messages = [{"role": "user", "content": prompt}]
         return self.chat(messages, stream, temperature)
     
+    @retry_on_failure(exceptions=(LLMConnectionError, LLMRateLimitError))
     def chat(self, messages: list, stream: bool = False, temperature: float = 0) -> str:
         """
         Chat API 调用
@@ -104,7 +111,7 @@ class OpenAIClient(BaseLLMClient):
         if stream:
             return self._chat_stream(messages, temperature)
         
-        # 使用 OpenAI 自带的异常类型进行精确错误处理
+        # 使用自定义异常类型进行精确错误处理
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
@@ -114,44 +121,46 @@ class OpenAIClient(BaseLLMClient):
             )
             return response.choices[0].message.content
         except APITimeoutError as e:
-            # 超时错误：转换成通用的 TimeoutError
-            raise TimeoutError(f"LLM 调用超时（超时时间: {self.client.timeout}秒），请稍后重试")
+            raise LLMConnectionError(
+                f"LLM 调用超时（超时时间: {self.client.timeout}秒）",
+                context={"timeout": self.client.timeout, "model": self.model}
+            )
         except RateLimitError as e:
-            # 限流错误：提示用户等待
-            raise RuntimeError("API 调用频率超限，请稍后重试（建议等待 60 秒）")
+            raise LLMRateLimitError(
+                "API 调用频率超限，请稍后重试",
+                context={"model": self.model, "suggested_wait": 60}
+            )
         except AuthenticationError as e:
-            # 认证失败：提示检查配置
-            raise ValueError(
-                "API 认证失败，请检查：\n"
-                "1. LLM_API_KEY 环境变量是否设置\n"
-                "2. API Key 是否正确\n"
-                "3. 账户是否欠费或过期"
+            raise LLMConnectionError(
+                "API 认证失败，请检查 API Key 配置",
+                context={"base_url": self.client.base_url}
             )
         except APIConnectionError as e:
-            # 网络连接错误：提示检查网络和配置
-            raise ConnectionError(
-                f"无法连接到 API 服务（{self.client.base_url}），请检查：\n"
-                "1. 网络连接是否正常\n"
-                "2. LLM_BASE_URL 是否配置正确\n"
-                "3. 是否需要配置代理"
+            raise LLMConnectionError(
+                f"无法连接到 API 服务（{self.client.base_url}）",
+                context={"base_url": self.client.base_url, "error": str(e)}
             )
         except APIStatusError as e:
-            # API 状态错误（4xx/5xx）：展示服务端返回的具体错误
-            raise RuntimeError(
-                f"API 返回错误（状态码: {e.status_code}）：{e.message}\n"
-                f"请求 ID: {e.request_id}"
+            raise LLMResponseError(
+                f"API 返回错误（状态码: {e.status_code}）：{e.message}",
+                context={
+                    "status_code": e.status_code,
+                    "request_id": e.request_id,
+                    "message": e.message
+                }
             )
         except Exception as e:
-            # 其他错误继续向上抛（后续逐步处理）
-            raise
+            raise LLMResponseError(
+                f"LLM 调用失败: {str(e)}",
+                context={"model": self.model, "error_type": type(e).__name__}
+            )
     
     def _chat_stream(self, messages: list, temperature: float = 0) -> str:
-        """流式调用"""
+        """流式调用（不使用重试装饰器，因为流式输出中断后无法恢复）"""
         logger.info(f"正在调用 {self.model} 模型（流式输出）")
-        print("✅ 大语言模型响应:")  # 流式输出提示保留在控制台
         full_response = ""
         
-        # 使用 OpenAI 自带的异常类型进行精确错误处理
+        # 使用自定义异常类型进行精确错误处理
         try:
             stream = self.client.chat.completions.create(
                 model=self.model,
@@ -168,42 +177,45 @@ class OpenAIClient(BaseLLMClient):
             print()
             return full_response
         except APITimeoutError as e:
-            print()  # 保持流式输出格式整洁
-            logger.error(f"LLM调用超时: {e}")
-            raise TimeoutError(f"LLM 调用超时（超时时间: {self.client.timeout}秒），请稍后重试")
+            print()
+            raise LLMConnectionError(
+                f"LLM 流式调用超时（超时时间: {self.client.timeout}秒）",
+                context={"timeout": self.client.timeout, "model": self.model}
+            )
         except RateLimitError as e:
             print()
-            logger.error(f"API限流: {e}")
-            raise RuntimeError("API 调用频率超限，请稍后重试（建议等待 60 秒）")
+            raise LLMRateLimitError(
+                "API 调用频率超限，请稍后重试",
+                context={"model": self.model, "suggested_wait": 60}
+            )
         except AuthenticationError as e:
             print()
-            logger.error(f"API认证失败: {e}")
-            raise ValueError(
-                "API 认证失败，请检查:\n"
-                "1. LLM_API_KEY 环境变量是否设置\n"
-                "2. API Key 是否正确\n"
-                "3. 账户是否欠费或过期"
+            raise LLMConnectionError(
+                "API 认证失败，请检查 API Key 配置",
+                context={"base_url": self.client.base_url}
             )
         except APIConnectionError as e:
             print()
-            logger.error(f"API连接失败: {e}")
-            raise ConnectionError(
-                f"无法连接到 API 服务（{self.client.base_url}），请检查:\n"
-                "1. 网络连接是否正常\n"
-                "2. LLM_BASE_URL 是否配置正确\n"
-                "3. 是否需要配置代理"
+            raise LLMConnectionError(
+                f"无法连接到 API 服务（{self.client.base_url}）",
+                context={"base_url": self.client.base_url, "error": str(e)}
             )
         except APIStatusError as e:
             print()
-            logger.error(f"API状态错误: status={e.status_code}, request_id={e.request_id}")
-            raise RuntimeError(
-                f"API 返回错误（状态码: {e.status_code}）：{e.message}\n"
-                f"请求 ID: {e.request_id}"
+            raise LLMResponseError(
+                f"API 返回错误（状态码: {e.status_code}）：{e.message}",
+                context={
+                    "status_code": e.status_code,
+                    "request_id": e.request_id,
+                    "message": e.message
+                }
             )
         except Exception as e:
             print()
-            logger.error(f"LLM调用未知错误: {e}")
-            raise
+            raise LLMResponseError(
+                f"LLM 流式调用失败: {str(e)}",
+                context={"model": self.model, "error_type": type(e).__name__}
+            )
 
 
 # ============ Ollama 实现 ============

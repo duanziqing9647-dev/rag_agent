@@ -40,3 +40,23 @@ logging:
 performance:
   enable_cache: false                  # 是否启用缓存（后续实现）
   enable_metrics: true                 # 是否收集性能指标
+
+# ============ 重试策略配置 ============
+retry:
+  # LLM 调用重试策略
+  llm:
+    max_retries: 3                     # 最大重试次数
+    initial_delay: 1.0                 # 初始延迟（秒）
+    backoff_factor: 2.0                # 退避倍数（每次延迟翻倍）
+  
+  # 向量库操作重试策略
+  vector_store:
+    max_retries: 2
+    initial_delay: 0.5
+    backoff_factor: 2.0
+  
+  # 工具调用重试策略
+  tool:
+    max_retries: 2
+    initial_delay: 0.3
+    backoff_factor: 1.5

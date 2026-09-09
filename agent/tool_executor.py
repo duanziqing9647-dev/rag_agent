@@ -10,6 +10,8 @@
 from typing import Dict, Callable, Any, Optional
 import json
 from utils.logger import get_logger
+from utils.exceptions import ToolNotFoundError, ToolExecutionError, ToolTimeoutError
+from utils.retry import retry_on_failure
 
 # 获取日志记录器
 logger = get_logger(__name__)
@@ -53,8 +55,9 @@ class ToolExecutor:
             "description": description,
             "parameters": parameters
         }
-        print(f"✅ 工具已注册: {name}")
+        logger.info(f"工具已注册: {name}")
     
+    @retry_on_failure(exceptions=(ToolExecutionError,))
     def execute(self, tool_name: str, args: Any) -> str:
         """
         执行工具
@@ -70,10 +73,12 @@ class ToolExecutor:
         # 检查工具是否存在
         if tool_name not in self.tools:
             available = ", ".join(self.tools.keys()) if self.tools else "无"
-            return (
-                f"❌ 错误：工具 '{tool_name}' 不存在\n"
-                f"可用工具：{available}\n"
-                f"提示：请检查工具名称拼写是否正确"
+            raise ToolNotFoundError(
+                f"工具 '{tool_name}' 不存在",
+                context={
+                    "tool_name": tool_name,
+                    "available_tools": list(self.tools.keys())
+                }
             )
         
         try:
@@ -91,16 +96,36 @@ class ToolExecutor:
             if isinstance(result, str):
                 return result
             else:
-                return json.dumps(result, ensure_ascii=False, indent=2) #把 Python 对象 → 转换成 JSON 字符串，ensure_ascii=False：**保留原始中文，不转义**，打印出来看得见汉字。**格式化美化输出，indent：换行 + 缩进 2 个空格**。
+                return json.dumps(result, ensure_ascii=False, indent=2)
         
         except TypeError as e:
             tool_params = json.dumps(tool_info["parameters"], ensure_ascii=False, indent=2)
-            return (
-                f"工具参数错误: {str(e)}\n"
-                f"工具 '{tool_name}' 期望的参数格式:\n{tool_params}"
+            raise ToolExecutionError(
+                f"工具参数错误",
+                context={
+                    "tool_name": tool_name,
+                    "expected_parameters": tool_info["parameters"],
+                    "provided_args": args,
+                    "error": str(e)
+                }
+            )
+        except TimeoutError as e:
+            raise ToolTimeoutError(
+                f"工具执行超时",
+                context={
+                    "tool_name": tool_name,
+                    "args": args
+                }
             )
         except Exception as e:
-            return f"工具执行失败: {str(e)}"
+            raise ToolExecutionError(
+                f"工具执行失败: {str(e)}",
+                context={
+                    "tool_name": tool_name,
+                    "args": args,
+                    "error_type": type(e).__name__
+                }
+            )
     
     def get_tool_descriptions(self) -> str:
         """

@@ -9,6 +9,9 @@ from typing import Optional, List
 from pydantic import BaseModel, Field
 import yaml
 from dotenv import load_dotenv
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 # ============ 配置数据模型（使用 Pydantic） ============
@@ -57,6 +60,20 @@ class PerformanceConfig(BaseModel):
     enable_metrics: bool = True
 
 
+class RetryStrategyConfig(BaseModel):
+    """单个重试策略配置"""
+    max_retries: int = 3
+    initial_delay: float = 1.0
+    backoff_factor: float = 2.0
+
+
+class RetryConfig(BaseModel):
+    """重试策略配置"""
+    llm: RetryStrategyConfig
+    vector_store: RetryStrategyConfig
+    tool: RetryStrategyConfig
+
+
 class AppConfig(BaseModel):
     """应用总配置"""
     llm: LLMConfig
@@ -64,6 +81,7 @@ class AppConfig(BaseModel):
     agent: AgentConfig
     logging: LoggingConfig
     performance: PerformanceConfig
+    retry: RetryConfig
 
 
 # ============ 配置加载器 ============

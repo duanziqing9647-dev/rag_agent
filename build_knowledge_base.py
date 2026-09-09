@@ -74,7 +74,6 @@ def merge_markdown_docs(docs_dir: str, output_file: str) -> str:
         
         file_size_kb = output_path.stat().st_size / 1024
         logger.info(f"文档合并成功: {output_file}, 大小: {file_size_kb:.1f}KB")
-        print(f"\n✅ 合并完成: {output_file} ({file_size_kb:.1f} KB)")
         
     except Exception as e:
         logger.error(f"写入文件失败: {e}")
@@ -101,9 +100,6 @@ def build_vector_index(
         overlap_tokens: Chunk 重叠的 Token 数
     """
     logger.info("开始构建向量索引")
-    print(f"\n{'='*80}")
-    print("向量化索引构建")
-    print(f"{'='*80}\n")
     
     # 1. 加载文档
     logger.info(f"加载文档: {knowledge_file}")
@@ -132,9 +128,6 @@ def build_vector_index(
     )
     
     logger.info("向量索引构建完成")
-    print(f"\n{'='*80}")
-    print("✅ 离线索引构建完成！")
-    print(f"{'='*80}")
 
 
 def main():
