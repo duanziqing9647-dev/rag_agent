@@ -9,9 +9,6 @@ from typing import Optional, List
 from pydantic import BaseModel, Field
 import yaml
 from dotenv import load_dotenv
-from utils.logger import get_logger
-
-logger = get_logger(__name__)
 
 
 # ============ 配置数据模型（使用 Pydantic） ============
