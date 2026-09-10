@@ -6,6 +6,8 @@ from typing import List, Dict
 from qdrant_client import QdrantClient
 from core.rag_engine import get_qdrant_client, get_embedding
 from utils.logger import get_logger
+from utils.validators import validate_query
+from utils.exceptions import InvalidQueryError, ValidationException
 
 # 获取日志记录器
 logger = get_logger(__name__)
@@ -49,8 +51,22 @@ class RAGTool:
         
         Returns:
             检索到的文档片段列表
+            
+        Raises:
+            InvalidQueryError: 查询输入验证失败
+            ValidationException: top_k 参数验证失败
         """
-        # 使用已持有的 client，避免重复创建
+        # 1. 验证查询输入
+        question = validate_query(question)
+        logger.debug(f"查询验证通过: {question[:50]}...")
+        
+        # 2. 验证 top_k 参数
+        if not isinstance(top_k, int) or top_k < 1 or top_k > 100:
+            raise ValidationException(
+                f"top_k必须是1-100的整数,当前值: {top_k}"
+            )
+        
+        # 3. 使用已持有的 client，避免重复创建
         query_vec = get_embedding(question)
         
         try:

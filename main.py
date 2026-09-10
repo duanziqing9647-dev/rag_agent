@@ -11,6 +11,7 @@ from agent.tool_executor import ToolExecutor
 from agent.react_agent import ReActAgent
 from tools.rag_tool import RAGTool
 from utils.logger import get_logger
+from utils.exceptions import InvalidQueryError, ValidationException
 
 # 获取日志记录器
 logger = get_logger(__name__)
@@ -57,16 +58,28 @@ def main():
         rag_tool = RAGTool(storage_path=storage_path, collection_name=rag_config.collection_name)
         
         def rag_tool_wrapper(query: str) -> str:
-            # 性能测试：测试 RAG 检索耗时
-            search_start = time.perf_counter()
+            """RAG工具包装器,带输入验证和异常处理"""
+            try:
+                # 性能测试：测试 RAG 检索耗时
+                search_start = time.perf_counter()
+                
+                results = rag_tool.query(query, top_k=rag_config.top_k)
+                formatted = rag_tool.format_results(results)
+                
+                search_elapsed = time.perf_counter() - search_start
+                logger.info(f"RAG检索耗时: {search_elapsed:.3f}秒")
+                
+                return formatted
             
-            results = rag_tool.query(query, top_k=rag_config.top_k)
-            formatted = rag_tool.format_results(results)
+            except InvalidQueryError as e:
+                # 查询验证失败
+                logger.warning(f"查询验证失败: {e}")
+                return f"查询输入有误: {e}"
             
-            search_elapsed = time.perf_counter() - search_start
-            logger.info(f"RAG检索耗时: {search_elapsed:.3f}秒")
-            
-            return formatted
+            except ValidationException as e:
+                # 参数验证失败
+                logger.error(f"参数验证失败: {e}")
+                return f"参数配置错误: {e}"
         
         executor.register(
             name="knowledge_base",

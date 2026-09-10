@@ -6,16 +6,13 @@
 
 import time
 from typing import Any, Dict, Optional
-from utils.logger import get_logger
-
-logger = get_logger(__name__)
 
 
 class AgentRAGException(Exception):
     """
     RAG Agent 基础异常类
     
-    所有自定义异常的基类，自动记录错误上下文到日志
+    所有自定义异常的基类，携带错误上下文便于调试和追踪
     
     Attributes:
         error_code: 错误码，用于程序化处理
@@ -31,19 +28,12 @@ class AgentRAGException(Exception):
     ):
         super().__init__(message) #调用父类初始化，设置 args，异常能被正确打印
         self.message = message
-        self.error_code = error_code or self.__class__.__name__ #没有就用类名
+        self.error_code = error_code or self.__class__.__name__  #没有就用类名
         self.timestamp = time.time()
         self.context = context or {}
         
-        # 自动记录异常到日志
-        logger.error(
-            f"[{self.error_code}] {message}",
-            extra={
-                "error_code": self.error_code,
-                "timestamp": self.timestamp,
-                "context": self.context
-            }
-        )
+        # 注意: 不在__init__中记录日志,避免循环导入
+        # 调用方应该在捕获异常后决定是否记录
     
     def to_dict(self) -> Dict[str, Any]:
         """将异常转换为字典格式，便于序列化"""
@@ -133,4 +123,23 @@ class ToolTimeoutError(ToolException):
 
 class ConfigException(AgentRAGException):
     """配置相关异常（文件缺失、格式错误等）"""
+    pass
+
+
+# ============================================================================
+# 输入校验相关异常
+# ============================================================================
+
+class ValidationException(AgentRAGException):
+    """输入校验异常基类"""
+    pass
+
+
+class InvalidQueryError(ValidationException):
+    """无效查询输入（空值、格式错误等）"""
+    pass
+
+
+class InputTooLongError(ValidationException):
+    """输入超长（超过最大长度限制）"""
     pass
