@@ -6,7 +6,6 @@
 import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from core.config_manager import get_config
 
 
 def _parse_size(size_str: str) -> int:
@@ -75,7 +74,8 @@ def get_logger(name: str = "agent_rag") -> logging.Logger:
     if logger.handlers:
         return logger
     
-    # 3: 读取配置文件
+    # 3: 读取配置文件 (延迟导入避免循环依赖)
+    from core.config_manager import get_config
     config = get_config()
     log_config = config.logging  
 
