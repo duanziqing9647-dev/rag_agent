@@ -123,5 +123,26 @@ def validate_query(query: str, max_length: int = 10000) -> str:
     Raises:
        InvalidQueryError: 验证失败
     """
+    # 如果是默认长度，使用全局实例（避免重复创建）
+    if max_length == 10000:
+        return _default_validator.validate_query(query)
+    
+    # 自定义长度时才创建新实例
     validator = InputValidator(max_query_length=max_length)
     return validator.validate_query(query)
+
+
+def validate_response(response: Any) -> str:
+    """
+    便捷函数: 验证响应内容
+    
+    Args:
+        response: 响应内容
+        
+    Returns:
+        str: 验证后的响应字符串
+        
+    Raises:
+        ValidationException: 验证失败
+    """
+    return _default_validator.validate_response(response)
