@@ -99,8 +99,14 @@ class ReActAgent:
             
             # 执行 Action
             logger.info(f"执行工具: {action['tool']}, 参数: {action['args']}")
-            observation = self.tools.execute(action["tool"], action["args"])
-            logger.info(f"工具执行结果: {observation[:200]}...")
+            try:
+                observation = self.tools.execute(action["tool"], action["args"])
+                logger.info(f"工具执行结果: {observation[:200]}...")
+            except Exception as e:
+                # 捕获工具执行异常
+                error_msg = f"工具执行错误: {str(e)}"
+                logger.error(error_msg)
+                observation = error_msg
             
             # 将本轮的 LLM 输出和 Observation 添加到历史
             self.history.append(response)

@@ -7,7 +7,7 @@ from qdrant_client import QdrantClient
 from core.rag_engine import get_qdrant_client, get_embedding
 from utils.logger import get_logger
 from utils.validators import validate_query
-from utils.exceptions import InvalidQueryError, ValidationException
+from utils.exceptions import InvalidQueryError, ValidationException, RetrievalError
 
 # 获取日志记录器
 logger = get_logger(__name__)
@@ -21,15 +21,15 @@ class RAGTool:
         初始化 RAG 工具（只读模式）
         
         Args:
-            storage_path: Qdrant 存储路径（离线构建时生成）
+            storage_path: Qdrant 存储路径（离线构建时生成）或特殊路径如":memory:"
             collection_name: 集合名称
         """
         self.storage_path = storage_path
         self.collection_name = collection_name
         
-        # 检查存储路径是否存在
+        # 检查存储路径是否存在（跳过特殊路径如":memory:"）
         import os
-        if not os.path.exists(storage_path):
+        if storage_path != ":memory:" and not os.path.exists(storage_path):
             raise FileNotFoundError(
                 f"知识库存储路径不存在: {storage_path}\n"
                 f"请先运行以下命令构建知识库：\n"
@@ -78,24 +78,24 @@ class RAGTool:
         except ValueError as e:
             # 向量维度不匹配或集合不存在
             if "not found" in str(e).lower() or "does not exist" in str(e).lower():
-                raise RuntimeError(
+                raise RetrievalError(
                     f"知识库集合 '{self.collection_name}' 不存在，请检查：\n"
                     f"1. 是否已运行 build_knowledge_base.py 构建知识库\n"
                     f"2. 集合名称是否正确\n"
                     f"原始错误: {e}"
                 )
             elif "dimension" in str(e).lower():
-                raise ValueError(
+                raise RetrievalError(
                     f"查询向量维度与知识库不匹配，请检查：\n"
                     f"1. Embedding 模型是否更改\n"
                     f"2. 是否需要重新构建知识库\n"
                     f"原始错误: {e}"
                 )
             else:
-                raise RuntimeError(f"向量查询失败: {e}")
+                raise RetrievalError(f"向量查询失败: {e}")
         except Exception as e:
             # 其他查询错误
-            raise RuntimeError(
+            raise RetrievalError(
                 f"知识库查询失败，请检查：\n"
                 f"1. 知识库是否损坏\n"
                 f"2. 是否需要重新构建\n"

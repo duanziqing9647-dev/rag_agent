@@ -115,9 +115,13 @@ def split_by_headings(text: str) -> List[Dict]:
 
 def _approx_token_len(text: str) -> int:
     """近似估计 Token 长度"""
-    cjk = sum(1 for ch in text if _is_cjk(ch))
-    non_cjk_tokens = len([t for t in text.split() if t])
-    return cjk + non_cjk_tokens
+    cjk_count = sum(1 for ch in text if _is_cjk(ch))
+    
+    # 移除CJK字符后，计算剩余的非CJK token数量
+    non_cjk_text = ''.join(ch for ch in text if not _is_cjk(ch))
+    non_cjk_tokens = len([t for t in non_cjk_text.split() if t])
+    
+    return cjk_count + non_cjk_tokens
 
 
 def _is_cjk(ch: str) -> bool:

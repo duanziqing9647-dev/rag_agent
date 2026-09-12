@@ -85,9 +85,24 @@ class ToolExecutor:
             tool_info = self.tools[tool_name]
             func = tool_info["function"]
             
+            # 处理 None 参数 - 将其转换为空字典
+            if args is None:
+                args = {}
+            
             # 兼容处理：如果 args 不是字典，尝试自动适配
             if isinstance(args, dict):
-                result = func(**args)
+                # 获取函数的参数签名，只传递函数实际需要的参数
+                import inspect
+                sig = inspect.signature(func)
+                # 过滤args，只保留函数接受的参数
+                filtered_args = {
+                    k: v for k, v in args.items() 
+                    if k in sig.parameters or any(
+                        p.kind == inspect.Parameter.VAR_KEYWORD 
+                        for p in sig.parameters.values()
+                    )
+                }
+                result = func(**filtered_args)
             else:
                 # 单参数工具（如 search(query)）
                 result = func(args)
