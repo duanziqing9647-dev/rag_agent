@@ -3,8 +3,8 @@
 
 # ============ LLM 配置 ============
 llm:
-  provider: "openai"              # LLM 提供商：openai | ollama
-  model: "deepseek-v4-pro"          # 模型名称
+  provider: "${LLM_PROVIDER}"     # LLM 提供商：openai | ollama（从环境变量读取）
+  model: "${LLM_MODEL_ID}"        # 模型名称（从环境变量读取）
   api_key: "${LLM_API_KEY}"       # API Key（从环境变量读取）
   base_url: "${LLM_BASE_URL}"     # API Base URL（从环境变量读取）
   temperature: 0.7                # 温度参数（0-1）
