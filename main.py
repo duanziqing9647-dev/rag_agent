@@ -11,19 +11,17 @@ from agent.tool_executor import ToolExecutor
 from agent.react_agent import ReActAgent
 from tools.rag_tool import RAGTool
 from utils.logger import get_logger
-from utils.exceptions import InvalidQueryError, ValidationException
+from utils.exceptions import AgentRAGException, InvalidQueryError, ValidationException
+from core.document_manager import DocumentManager
 
 # 获取日志记录器
 logger = get_logger(__name__)
 
 
 def main():
-    #性能测试：测试初始化启动系统的时间
-    startup_start = time.perf_counter() #放一个初始打点
-
     # 加载环境变量
     load_dotenv()
-    
+
     # 加载配置
     try:
         config = get_config()
@@ -32,7 +30,55 @@ def main():
         print(f"\n❌ 配置加载失败: {e}")
         print("💡 请检查 config/config.yaml 和 .env 文件")
         return
-    
+
+    # 主菜单：文档管理与聊天分离
+    # 放在聊天初始化之前的原因：RAGTool 持有向量库独占锁，初始化后无法再添加文档
+    while True:
+        print(f"\n{'='*60}")
+        print("📋 Agent RAG 系统")
+        print("  1. 添加文档到知识库")
+        print("  2. 进入聊天")
+        print("  3. 退出")
+        print(f"{'='*60}")
+        try:
+            choice = input("请选择 (1/2/3): ").strip()
+        # 处理 Ctrl+C 中断
+        except KeyboardInterrupt:
+            print("\n👋 再见!")
+            break
+
+        if choice == "1":
+            # 添加文档：此时 RAGTool 未初始化，向量库锁空闲
+            while True:
+                try:
+                    path = input("📄 文档路径（PDF/Markdown/TXT/Word，回车返回菜单）: ").strip()
+                except KeyboardInterrupt:
+                    print()
+                    break
+                if not path:
+                    break
+                try:
+                    result = DocumentManager().add(path)
+                except AgentRAGException as e:
+                    # 事件走 logger（上屏 + 留痕）；DocumentManager 内部抛异常时未记日志，这里补记
+                    logger.warning(f"文档添加失败: {path} - {e}")
+
+        elif choice == "2":
+            run_chat(config)
+
+        elif choice == "3":
+            print("👋 再见!")
+            break
+
+        else:
+            print("⚠️ 无效选择，请输入 1/2/3")
+
+
+def run_chat(config):
+    """初始化组件并进入聊天循环（退出聊天后返回主菜单）"""
+    #性能测试：测试初始化启动系统的时间
+    startup_start = time.perf_counter() #放一个初始打点
+
     # 初始化组件
     logger.info("开始初始化Agent RAG系统")
     print("🚀 正在初始化 Agent RAG 系统...\n")
