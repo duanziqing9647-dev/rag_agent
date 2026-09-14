@@ -11,6 +11,8 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from core.config_manager import reset_config
+from core import document_manager as dm
+from core.document_manager import DocumentManager
 
 
 @pytest.fixture(autouse=True)
@@ -169,3 +171,52 @@ def sample_chunks():
             "end": 100
         }
     ]
+
+
+@pytest.fixture
+def doc_env(tmp_path, monkeypatch):
+    """
+    DocumentManager 测试环境：把外部依赖全部指向测试环境
+    ① 注册表路径 → tmp（_lock_path 由它派生，锁文件也自动进 tmp，不污染真实 data/）
+    ② embedding → 假向量（不调 Ollama）
+    ③ Qdrant 客户端 → MagicMock（不真开向量库）
+    ④ load_document → 固定文本（不真解析文件）
+    """
+    registry_path = tmp_path / "doc_registry.json"
+    monkeypatch.setattr(dm, "_get_registry_path", lambda: registry_path)
+
+    def fake_embed(text):
+        return [0.1, 0.2, 0.3]
+    monkeypatch.setattr(dm, "get_embedding", fake_embed)
+
+    client = MagicMock()
+    monkeypatch.setattr(dm, "get_qdrant_client", lambda *a, **k: client)
+
+    def fake_load(path):
+        return "# 第一章 概述\n\n这是测试文档内容，用于验证增量添加流程。"
+    monkeypatch.setattr(dm, "load_document", fake_load)
+
+    manager = DocumentManager(storage_path=str(tmp_path / "storage"),
+                              collection_name="test_col")
+    return manager, client, registry_path
+
+
+@pytest.fixture
+def sample_doc(tmp_path):
+    """真实存在的样例文档（add 前有存在性检查，必须真建文件）"""
+    f = tmp_path / "sample.md"
+    f.write_text("# 标题\n\n内容", encoding="utf-8")
+    return str(f)
+
+
+@pytest.fixture
+def seed_registry():
+    """返回一个往注册表预置记录的辅助函数（模拟"已添加过"的状态）"""
+    def _seed(file_path, content_hash="abc123", chunk_count=3):
+        dm._save_registry({dm._hash_path(file_path): {
+            "path": os.path.abspath(file_path),
+            "content_hash": content_hash,
+            "chunk_count": chunk_count,
+            "added_at": "2026-09-14T10:00:00",
+        }})
+    return _seed
