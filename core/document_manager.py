@@ -10,9 +10,9 @@ import hashlib
 from pathlib import Path
 from datetime import datetime
 from contextlib import contextmanager
-from typing import Dict
+from typing import Dict, List
 
-from qdrant_client.models import PointStruct
+from qdrant_client.models import Filter, FieldCondition, FilterSelector, MatchValue, PointStruct
 
 from utils.logger import get_logger
 from utils.exceptions import DocumentManagerError
@@ -241,3 +241,53 @@ class DocumentManager:
 
         logger.info(f"文档添加成功: {file_path}, chunks={len(points)}")
         return {"status": "added", "file": abs_path, "chunk_count": len(points)}
+
+    def list(self) -> List[Dict]:
+        """列出知识库中已动态添加的文档（只读操作，不需要加锁）"""
+        registry = _load_registry()
+        # 只对外暴露展示所需字段，content_hash 是内部实现细节不外泄
+        return [{"path": entry["path"], "chunk_count": entry["chunk_count"],
+                 "added_at": entry["added_at"]} for entry in registry.values()]
+
+    def remove(self, file_path: str) -> Dict:
+        """按文件路径移除文档（向量 + 注册表），不重建向量库"""
+        with self._file_lock():
+            return self._remove_locked(file_path)
+
+    def _remove_locked(self, file_path: str) -> Dict:
+        """加锁状态下的移除流程：查注册表 → 删向量 → 改注册表"""
+        # ① 查注册表：只允许移除"通过本工具添加"的文档
+        #   （离线构建的 chunk 没有 source_file 标记，删不了也不该删）
+        registry = _load_registry()
+        path_hash = _hash_path(file_path)
+        if path_hash not in registry:
+            raise DocumentManagerError(f"该文档未通过本工具添加，无法移除: {file_path}")
+        entry = registry[path_hash]
+
+        # ② 按 source_file 过滤批量删除该文档的全部 chunk
+        #    FilterSelector：选点方式 = 按过滤条件
+        #    Filter(must=...)：必须满足的条件组
+        #    FieldCondition：具体条件 = source_file 字段 == 该文档绝对路径
+        client = get_qdrant_client(self.storage_path)
+        try:
+            client.delete(
+                collection_name=self.collection_name,
+                points_selector=FilterSelector(filter=Filter(must=[
+                    FieldCondition(key="source_file",
+                                   match=MatchValue(value=entry["path"]))
+                ])),
+            )
+        except Exception as e:
+            raise DocumentManagerError(
+                f"向量删除失败（集合不存在请先运行 build_knowledge_base.py 构建知识库）: {e}",
+                context={"collection_name": self.collection_name})
+        finally:
+            client.close()
+
+        # ③ 删库成功后才更新注册表，避免"库删了、注册表还在"的脏状态
+        del registry[path_hash]
+        _save_registry(registry)
+
+        logger.info(f"文档移除成功: {file_path}, chunks={entry['chunk_count']}")
+        return {"status": "removed", "file": entry["path"],
+                "chunk_count": entry["chunk_count"]}
