@@ -163,43 +163,48 @@ def run_chat(config):
     print(f"\n{'='*60}\n")
     
     # 交互式问答
+    chat_loop(agent)
+
+
+def chat_loop(agent):
+    """交互式问答循环（exit / Ctrl+C / 系统错误时返回主菜单）"""
     while True:
         try:
             user_input = input("👤 请输入问题 (输入 'exit' 退出): ").strip()
-            
+
             if user_input.lower() in ["exit", "quit", "退出"]:
                 logger.info("用户退出系统")
                 print("👋 再见!")
-                break
-            
+                return
+
             if not user_input:
                 continue
-            
+
             # 运行 Agent
             # 性能测试：测试 Agent 推理耗时
             logger.info(f"用户提问: {user_input}")
             agent_start = time.perf_counter()
-            
+
             answer = agent.run(user_input)
-            
+
             agent_elapsed = time.perf_counter() - agent_start
-            
+
             logger.info(f"Agent推理耗时: {agent_elapsed:.2f}秒")
             print(f"\n{'='*60}")
             print(f"🎯 最终答案:\n{answer}")
             print(f"{'='*60}\n")
-        
+
         except KeyboardInterrupt:
             logger.info("用户中断程序")
             print("\n\n👋 再见!")
-            break
-        
+            return
+
         except RuntimeError as e:
             # LLM调用失败等系统性错误
             logger.error(f"系统错误: {e}")
             print(f"\n❌ 系统错误: {e}")
             return
-        
+
         except Exception as e:
             # 其他未预期错误
             logger.error(f"未预期错误: {e}", exc_info=True)
