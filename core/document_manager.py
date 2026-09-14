@@ -181,7 +181,9 @@ class DocumentManager:
         """
         # ① 存在性检查
         if not os.path.exists(file_path):
-            raise DocumentManagerError(f"文件不存在: {file_path}")
+            raise DocumentManagerError(
+                f"文件不存在: {file_path}（提示: 路径必须能被运行程序的操作系统访问,"
+                f"支持绝对路径或相对项目目录;Windows 文件在 WSL 下请用 /mnt/c/... 形式）")
 
         # ② 查重（路径指纹判"加过没"，内容哈希判"内容变了没"）
         registry = _load_registry()
