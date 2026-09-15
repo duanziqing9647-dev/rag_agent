@@ -17,6 +17,10 @@ from utils.retry import retry_on_failure
 # 获取日志记录器
 logger = get_logger(__name__)
 
+# 文档来源标题前缀：build_knowledge_base 合并文档时写入，rag_tool 提取来源时读取
+# 两处必须一致，所以定义成共享常量，不要在各处各写一份
+DOC_SOURCE_PREFIX = "文档来源: "
+
 # TYPE_CHECKING 用于避免循环导入，同时保持类型提示
 # 这个 if 块只在类型检查时执行（mypy/IDE），运行时不执行
 # 因此 BaseLLMClient 只用于类型注解，不会真正导入，避免模块间耦合

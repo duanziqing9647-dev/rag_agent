@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 from core.rag_engine import (
     load_document, split_by_headings, chunk_by_tokens,
-    prepare_for_embedding, build_vector_store
+    prepare_for_embedding, build_vector_store, DOC_SOURCE_PREFIX
 )
 from utils.logger import get_logger
 
@@ -53,8 +53,8 @@ def merge_markdown_docs(docs_dir: str, output_file: str) -> str:
             with open(md_file, 'r', encoding='utf-8') as f:
                 content = f.read()
             
-            # 添加文档分隔标记和元数据
-            knowledge_content.append(f"# 文档来源: {md_file.name}")
+            # 添加文档分隔标记和元数据（前缀用共享常量，rag_tool 提取来源时依赖它）
+            knowledge_content.append(f"# {DOC_SOURCE_PREFIX}{md_file.name}")
             knowledge_content.append(content)
             knowledge_content.append("\n" + "="*80 + "\n")
             
