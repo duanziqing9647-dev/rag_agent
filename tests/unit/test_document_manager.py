@@ -15,14 +15,15 @@ from utils.exceptions import DocumentManagerError
 
 # ============ 哈希工具 ============
 
-def test_hash_path_同一文件不同写法指纹一致(tmp_path, monkeypatch):
+def test_hash_path_same_file_different_forms(tmp_path, monkeypatch):
     """相对路径 / 绝对路径归一化后应得到同一指纹（去重的基础）"""
     p = tmp_path / "a.md"
     monkeypatch.chdir(tmp_path)
     assert dm._hash_path("a.md") == dm._hash_path(str(p))
 
 
-def test_hash_file_内容不同指纹不同(tmp_path):
+def test_hash_file_different_content_hashes(tmp_path):
+    """内容不同，指纹必须不同（"内容变了"的判据）"""
     f1 = tmp_path / "a.md"
     f2 = tmp_path / "b.md"
     f1.write_text("内容A", encoding="utf-8")
@@ -32,12 +33,14 @@ def test_hash_file_内容不同指纹不同(tmp_path):
 
 # ============ 注册表读写 ============
 
-def test_load_registry_不存在返回空(tmp_path, monkeypatch):
+def test_load_registry_missing_returns_empty(tmp_path, monkeypatch):
+    """注册表不存在（首次使用）：返回空字典"""
     monkeypatch.setattr(dm, "_get_registry_path", lambda: tmp_path / "none.json")
     assert dm._load_registry() == {}
 
 
-def test_load_registry_文件损坏抛错(tmp_path, monkeypatch):
+def test_load_registry_corrupted_raises(tmp_path, monkeypatch):
+    """注册表文件损坏：抛明确错误，不静默清空"""
     bad = tmp_path / "reg.json"
     bad.write_text("{这不是合法JSON", encoding="utf-8")
     monkeypatch.setattr(dm, "_get_registry_path", lambda: bad)
@@ -45,7 +48,8 @@ def test_load_registry_文件损坏抛错(tmp_path, monkeypatch):
         dm._load_registry()
 
 
-def test_load_registry_格式非对象抛错(tmp_path, monkeypatch):
+def test_load_registry_wrong_type_raises(tmp_path, monkeypatch):
+    """注册表格式非对象（如数组）：抛错"""
     bad = tmp_path / "reg.json"
     bad.write_text("[1, 2, 3]", encoding="utf-8")
     monkeypatch.setattr(dm, "_get_registry_path", lambda: bad)
@@ -53,7 +57,8 @@ def test_load_registry_格式非对象抛错(tmp_path, monkeypatch):
         dm._load_registry()
 
 
-def test_save_load_往返一致且自动建目录(tmp_path, monkeypatch):
+def test_save_load_roundtrip_and_autocreate_dir(tmp_path, monkeypatch):
+    """保存后读取一致；目录不存在时自动创建"""
     registry_path = tmp_path / "sub" / "reg.json"  # sub/ 目录不存在，save 应自动创建
     monkeypatch.setattr(dm, "_get_registry_path", lambda: registry_path)
     dm._save_registry({"k": "v"})
@@ -63,20 +68,23 @@ def test_save_load_往返一致且自动建目录(tmp_path, monkeypatch):
 
 # ============ add ============
 
-def test_add_文件不存在报错并带路径提示(doc_env, tmp_path):
+def test_add_missing_file_raises_with_hint(doc_env, tmp_path):
+    """文件不存在：报错并附路径输入提示"""
     manager, _, _ = doc_env
     with pytest.raises(DocumentManagerError, match="文件不存在"):
         manager.add(str(tmp_path / "nope.md"))
 
 
-def test_add_空文档报错(doc_env, sample_doc, monkeypatch):
+def test_add_empty_doc_raises(doc_env, sample_doc, monkeypatch):
+    """空文档：拒绝添加"""
     manager, _, _ = doc_env
     monkeypatch.setattr(dm, "load_document", lambda p: "")
     with pytest.raises(DocumentManagerError, match="内容为空"):
         manager.add(sample_doc)
 
 
-def test_add_成功(doc_env, sample_doc):
+def test_add_success(doc_env, sample_doc):
+    """成功添加：upsert 写入、payload 带 source_file、注册表落盘、锁文件存在"""
     manager, client, registry_path = doc_env
 
     result = manager.add(sample_doc)
@@ -95,21 +103,24 @@ def test_add_成功(doc_env, sample_doc):
     assert registry_path.with_name(".doc_lock").exists()
 
 
-def test_add_重复添加提示(doc_env, sample_doc):
+def test_add_duplicate_raises(doc_env, sample_doc):
+    """重复添加：报"已添加过"提示"""
     manager, _, _ = doc_env
     manager.add(sample_doc)
     with pytest.raises(DocumentManagerError, match="已添加过"):
         manager.add(sample_doc)
 
 
-def test_add_内容已更新提示(doc_env, sample_doc, seed_registry):
+def test_add_updated_content_raises(doc_env, sample_doc, seed_registry):
+    """内容已更新：提示先 remove 再 add"""
     manager, _, _ = doc_env
     seed_registry(sample_doc, content_hash="旧内容指纹")
     with pytest.raises(DocumentManagerError, match="已更新"):
         manager.add(sample_doc)
 
 
-def test_add_向量库写入失败不留注册表(doc_env, sample_doc):
+def test_add_upsert_failure_leaves_no_registry(doc_env, sample_doc):
+    """脏数据防护：库没写进去，注册表就不能有记录"""
     manager, client, _ = doc_env
     client.upsert.side_effect = Exception("向量库故障")
     with pytest.raises(DocumentManagerError, match="写入失败"):
@@ -120,12 +131,14 @@ def test_add_向量库写入失败不留注册表(doc_env, sample_doc):
 
 # ============ list ============
 
-def test_list_空注册表返回空列表(doc_env):
+def test_list_empty_registry_returns_empty_list(doc_env):
+    """空注册表：list 返回空列表"""
     manager, _, _ = doc_env
     assert manager.list() == []
 
 
-def test_list_只暴露展示字段(doc_env, sample_doc, seed_registry):
+def test_list_exposes_display_fields_only(doc_env, sample_doc, seed_registry):
+    """只暴露展示字段：content_hash 等内部细节不外泄"""
     manager, _, _ = doc_env
     seed_registry(sample_doc)
     docs = manager.list()
@@ -138,13 +151,15 @@ def test_list_只暴露展示字段(doc_env, sample_doc, seed_registry):
 
 # ============ remove ============
 
-def test_remove_未添加过的文档报错(doc_env, tmp_path):
+def test_remove_never_added_raises(doc_env, tmp_path):
+    """未添加过的文档：拒绝移除"""
     manager, _, _ = doc_env
     with pytest.raises(DocumentManagerError, match="未通过本工具添加"):
         manager.remove(str(tmp_path / "never_added.md"))
 
 
-def test_remove_成功删除向量和注册表(doc_env, sample_doc, seed_registry):
+def test_remove_success_deletes_points_and_registry(doc_env, sample_doc, seed_registry):
+    """成功移除：按 source_file 过滤删向量，注册表条目同步删除"""
     manager, client, _ = doc_env
     seed_registry(sample_doc)
 
@@ -160,7 +175,8 @@ def test_remove_成功删除向量和注册表(doc_env, sample_doc, seed_registr
     assert dm._load_registry() == {}
 
 
-def test_remove_向量删除失败保留注册表(doc_env, sample_doc, seed_registry):
+def test_remove_failure_keeps_registry(doc_env, sample_doc, seed_registry):
+    """脏数据防护：库没删成，注册表记录必须还在（下次还能重试）"""
     manager, client, _ = doc_env
     seed_registry(sample_doc)
     client.delete.side_effect = Exception("向量库故障")
