@@ -13,6 +13,7 @@ from tools.rag_tool import RAGTool
 from utils.logger import get_logger
 from utils.exceptions import AgentRAGException, InvalidQueryError, ValidationException
 from core.document_manager import DocumentManager
+from core.context_manager import SlidingWindowContext
 
 # 获取日志记录器
 logger = get_logger(__name__)
@@ -30,6 +31,10 @@ def main():
         print(f"\n❌ 配置加载失败: {e}")
         print("💡 请检查 config/config.yaml 和 .env 文件")
         return
+
+    # 记忆对象放菜单层：跨"退出聊天"存活（聊天退出只结束 run_chat，此对象不销毁），
+    # 程序关闭才消失。将来换磁盘持久化策略，这里只改实现类名
+    context_manager = SlidingWindowContext(window_size=5)
 
     # 主菜单：文档管理与聊天分离
     # 放在聊天初始化之前的原因：RAGTool 持有向量库独占锁，初始化后无法再添加文档
@@ -64,7 +69,7 @@ def main():
                     logger.warning(f"文档添加失败: {path} - {e}")
 
         elif choice == "2":
-            run_chat(config)
+            run_chat(config, context_manager)
 
         elif choice == "3":
             print("👋 再见!")
@@ -74,8 +79,8 @@ def main():
             print("⚠️ 无效选择，请输入 1/2/3")
 
 
-def run_chat(config):
-    """初始化组件并进入聊天循环（退出聊天后返回主菜单）"""
+def run_chat(config, context_manager):
+    """初始化组件并进入聊天循环（退出聊天后返回主菜单，记忆对象跨次保留）"""
     #性能测试：测试初始化启动系统的时间
     startup_start = time.perf_counter() #放一个初始打点
 
@@ -134,8 +139,9 @@ def run_chat(config):
             parameters={"query": "查询问题（字符串）"}
         )
         
-        # 4. 创建 ReAct Agent（从配置读取参数）
-        agent = ReActAgent(llm, executor, max_iterations=config.agent.max_iterations)
+        # 4. 创建 ReAct Agent（从配置读取参数，注入菜单层的记忆对象）
+        agent = ReActAgent(llm, executor, max_iterations=config.agent.max_iterations,
+                           context_manager=context_manager)
         
     except ValueError as e:
         logger.error(f"配置错误: {e}")

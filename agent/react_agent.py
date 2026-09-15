@@ -5,6 +5,7 @@ ReAct Agent 核心逻辑
 import re
 from typing import Optional
 from core.llm_client import BaseLLMClient
+from core.context_manager import BaseContextStrategy
 from agent.tool_executor import ToolExecutor
 from utils.logger import get_logger
 
@@ -15,17 +16,20 @@ logger = get_logger(__name__)
 class ReActAgent:
     """ReAct 智能体"""
     
-    def __init__(self, llm_client: BaseLLMClient, tool_executor: ToolExecutor, max_iterations: int = 5):
+    def __init__(self, llm_client: BaseLLMClient, tool_executor: ToolExecutor,
+                 max_iterations: int = 5, context_manager: Optional[BaseContextStrategy] = None):
         """
         初始化 ReAct Agent
         :param llm_client: LLM 客户端
         :param tool_executor: 工具执行器
         :param max_iterations: 最大迭代次数
+        :param context_manager: 多轮对话记忆（不传则无记忆，默认行为不变）
         """
         self.llm = llm_client
         self.tools = tool_executor
         self.max_iterations = max_iterations
-        self.history = []  # 使用列表存储历史记录
+        self.context_manager = context_manager
+        self.history = []  # 使用列表存储历史记录（单次 run 内的 ReAct 推理轨迹）
     
     def run(self, query: str) -> str:
         """
@@ -42,8 +46,9 @@ class ReActAgent:
         # 每次运行重置历史
         self.history = []
         
-        # 构建初始 Prompt
-        initial_prompt = self._build_initial_prompt(query)
+        # 构建初始 Prompt（注入多轮对话历史，无记忆模块时为空串）
+        history = self.context_manager.get_context() if self.context_manager else ""
+        initial_prompt = self._build_initial_prompt(query, history)
         
         for iteration in range(1, self.max_iterations + 1):
             logger.debug(f"开始第 {iteration} 轮迭代")
@@ -75,6 +80,7 @@ class ReActAgent:
                 final_answer = self._parse_final_answer(response)
                 if final_answer:
                     logger.info("Agent完成任务")
+                    self._remember(query, final_answer)
                     return final_answer
                 else:
                     # 既没有 Action 也没有 Final Answer，引导继续
@@ -113,12 +119,22 @@ class ReActAgent:
             self.history.append(f"Observation: {observation}\n")
         
         logger.warning(f"达到最大迭代次数 ({self.max_iterations})，Agent停止")
-        return "抱歉，我无法在限定步骤内完成任务。"
+        fallback = "抱歉，我无法在限定步骤内完成任务。"
+        self._remember(query, fallback)
+        return fallback
+
+    def _remember(self, question: str, answer: str) -> None:
+        """记录一轮问答（无记忆模块时静默跳过）"""
+        if self.context_manager:
+            self.context_manager.add(question, answer)
     
-    def _build_initial_prompt(self, query: str) -> str:
-        """构建初始 Prompt"""
+    def _build_initial_prompt(self, query: str, history: str = "") -> str:
+        """构建初始 Prompt（history 为多轮对话历史，无历史时为空串）"""
         tool_descriptions = self.tools.get_tool_descriptions()
-        
+
+        # 有历史才插入【对话历史】块；无历史时 prompt 与原来一字不差
+        history_block = f"\n{history}\n" if history else ""
+
         prompt = f"""你是一个专业的技术文档问答 Agent，基于 ReAct 范式工作。
 
 【可用工具】
@@ -156,6 +172,7 @@ Action Input: {{"query": "RAG 技术"}}
 Thought: 知识库返回了详细信息，我现在可以基于这些内容回答了
 Final Answer: 根据知识库文档，RAG（Retrieval-Augmented Generation，检索增强生成）是一种结合信息检索和文本生成的技术。它的核心思想是先从知识库中检索相关文档，再基于这些文档生成答案，从而提高答案的准确性和可靠性。简单来说，就是"先查资料，再作答"。（信息来源：知识库文档）
 
+{history_block}
 用户问题: {query}
 
 开始工作:
