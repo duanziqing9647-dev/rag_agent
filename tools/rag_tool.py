@@ -2,15 +2,33 @@
 RAG 知识库工具（在线推理模式）
 从已构建的向量库中检索，不重复索引
 """
-from typing import List, Dict
+import os
+from typing import List, Dict, Tuple
 from qdrant_client import QdrantClient
-from core.rag_engine import get_qdrant_client, get_embedding
+from core.rag_engine import get_qdrant_client, get_embedding, DOC_SOURCE_PREFIX
 from utils.logger import get_logger
 from utils.validators import validate_query
 from utils.exceptions import InvalidQueryError, ValidationException, RetrievalError
 
 # 获取日志记录器
 logger = get_logger(__name__)
+
+
+def _extract_source(heading: str, source_file: str = None) -> Tuple[str, str]:
+    """从检索结果中提取 (文档名, 章节路径)
+
+    两条路径：
+    - source_file 存在（动态添加的文档）→ 取文件名的 basename（绝对路径不外泄）
+    - heading_path 第一级是"文档来源: xxx"（离线构建的文档）→ 取 xxx
+    """
+    if source_file:
+        return os.path.basename(source_file), heading
+    if heading.startswith(DOC_SOURCE_PREFIX):
+        parts = heading.split(" > ")
+        name = parts[0][len(DOC_SOURCE_PREFIX):]
+        section = " > ".join(parts[1:])
+        return name, section
+    return "未知文档", heading
 
 
 class RAGTool:
@@ -109,7 +127,9 @@ class RAGTool:
                 "content": payload["content"],
                 "heading_path": payload["heading_path"],
                 "start": payload["start"],
-                "end": payload["end"]
+                "end": payload["end"],
+                # 动态添加的文档带 source_file（离线构建的没有），供答案溯源用
+                "source_file": payload.get("source_file")
             })
         return results
     
@@ -129,7 +149,9 @@ class RAGTool:
         formatted = []
         for idx, result in enumerate(results, 1):
             heading = result.get("heading_path", "未知章节")
+            # 溯源：文档名 + 章节路径，LLM 才能可靠地在答案里标注来源
+            doc_name, section = _extract_source(heading, result.get("source_file"))
             content = result["content"]
-            formatted.append(f"[片段 {idx} - {heading}]\n{content}")
-        
+            formatted.append(f"[片段 {idx} - 文档: {doc_name} | 章节: {section}]\n{content}")
+
         return "\n\n".join(formatted)
