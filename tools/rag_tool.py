@@ -84,10 +84,11 @@ class RAGTool:
                 f"top_k必须是1-100的整数,当前值: {top_k}"
             )
         
-        # 3. 使用已持有的 client，避免重复创建
+        # 3. 获取查询向量
         query_vec = get_embedding(question)
         
         try:
+            # 使用已持有的 client，避免重复创建
             hits = self.client.query_points(
                 collection_name=self.collection_name,
                 query=query_vec,
