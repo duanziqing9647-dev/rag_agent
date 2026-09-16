@@ -1,137 +1,76 @@
 # Agent RAG 系统
 
-一个结合 RAG（检索增强生成）和 ReAct Agent 的智能问答系统。
+基于 ReAct 范式的技术文档智能问答 Agent：员工提问 → Agent 自主检索知识库 → 溯源作答。支持文档动态添加、多轮对话记忆。
 
 ## 项目结构
 
 ```
 agent_rag/
-├── core/                     # 核心模块
-│   ├── __init__.py
-│   ├── rag_engine.py         # RAG 核心引擎
-│   └── llm_client.py         # LLM 客户端封装
-│
-├── tools/                    # 工具模块
-│   ├── __init__.py
-│   ├── search_tool.py        # 网页搜索工具
-│   └── rag_tool.py           # RAG 知识库工具
-│
-├── agent/                    # Agent 逻辑
-│   ├── __init__.py
-│   ├── react_agent.py        # ReAct Agent 核心
-│   └── tool_executor.py      # 工具执行器
-│
-├── data/                     # 数据目录
-│   └── knowledge.txt         # 知识库文件
-│
-├── .env                      # 环境配置
-├── main.py                   # 系统入口
-├── requirements.txt          # 依赖列表
-└── README.md                 # 项目文档
+├── main.py                   # 入口：主菜单（添加文档 / 进入聊天）
+├── build_knowledge_base.py   # 离线构建：合并 docs → 分块 → 向量化入库
+├── core/
+│   ├── rag_engine.py         # 文档加载、分块、向量化、检索
+│   ├── document_manager.py   # 文档增量管理（add/list/remove、去重、并发锁）
+│   ├── context_manager.py    # 多轮记忆（策略模式：抽象基类 + 滑动窗口）
+│   ├── config_manager.py     # pydantic 配置加载与校验
+│   └── llm_client.py         # LLM 客户端抽象（openai/ollama、重试、流式）
+├── agent/
+│   ├── react_agent.py        # ReAct 循环 Thought→Action→Observation
+│   └── tool_executor.py      # 工具注册与执行
+├── tools/
+│   └── rag_tool.py           # 知识库检索工具（答案溯源）
+├── utils/                    # 日志、异常体系、重试、校验
+├── config/config.yaml        # 应用配置（环境变量可覆盖）
+├── data/
+│   ├── docs/                 # 知识库源文档（10 篇技术文档）
+│   └── knowledge.txt         # 合并文本（构建时生成）
+├── tests/                    # 单元测试 + 集成测试
+└── qdrant_storage/           # 向量库持久化（构建时生成）
 ```
 
-## 功能特性
-
-1. **RAG 检索增强生成**
-   - 文档自动分块（按标题层次）
-   - 向量化存储（Qdrant 内存模式）
-   - 语义检索（Top-K 相似度搜索）
-
-2. **ReAct Agent**
-   - Thought -> Action -> Observation 循环
-   - 工具动态调用
-   - 多轮推理能力
-
-3. **工具系统**
-   - 网页搜索（DuckDuckGo）
-   - 知识库检索（本地向量库）
-   - 可扩展的工具注册机制
-
-## 安装依赖
+## 快速开始
 
 ```bash
+# 1. 依赖
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-```
 
-## 配置
+# 2. 配置：复制模板，填写 LLM provider / model / api key
+cp .env.example .env
 
-在项目根目录创建 `.env` 文件（如果已存在则跳过）：
+# 3. 启动 Ollama 并准备 embedding 模型
+ollama serve
+ollama pull nomic-embed-text
 
-```env
-NO_PROXY=127.0.0.1,localhost
-```
+# 4. 构建知识库（合并 data/docs/ 下文档并向量化）
+python build_knowledge_base.py
 
-## 使用方法
-
-```bash
+# 5. 启动
 python main.py
 ```
 
-系统启动后，输入问题进行交互：
+## 使用说明
 
-```
-👤 请输入问题 (输入 'exit' 退出): 什么是 RAG？
-```
+启动后进入主菜单：
 
-Agent 会自动：
-1. 分析问题
-2. 选择合适的工具（搜索/知识库）
-3. 调用工具获取信息
-4. 综合结果给出答案
+- **1. 添加文档到知识库** — 支持 PDF / Markdown / TXT / Word，增量入库不重建；重复添加有提示，内容更新需先移除旧版
+- **2. 进入聊天** — 多轮对话记忆（滑动窗口保留最近 5 轮）；退出聊天再进入记忆保留，关闭程序后清空
+- **3. 退出**
 
-## 核心模块说明
+答案自带溯源：`[片段 1 - 文档: xxx.md | 章节: 某章 > 某节]`，可回原文核对。
 
-### RAG Engine (`core/rag_engine.py`)
-- 文档加载与分块
-- 向量化与检索
-- Prompt 构建
+## 测试
 
-### LLM Client (`core/llm_client.py`)
-- 封装 Ollama 调用
-- 支持流式/非流式生成
-
-### Tool Executor (`agent/tool_executor.py`)
-- 工具注册与管理
-- 统一的工具调用接口
-
-### ReAct Agent (`agent/react_agent.py`)
-- 实现 ReAct 推理循环
-- 解析 Action 和 Final Answer
-
-## 依赖说明
-
-- **ollama**: 本地 LLM 推理
-- **qdrant-client**: 向量数据库
-- **markitdown**: 文档解析
-- **duckduckgo-search**: 网页搜索
-- **python-dotenv**: 环境变量管理
-
-## 扩展指南
-
-### 添加新工具
-
-在 `main.py` 中注册新工具：
-
-```python
-def my_tool(param1: str) -> str:
-    # 工具逻辑
-    return result
-
-executor.register(
-    name="my_tool",
-    func=my_tool,
-    description="工具描述",
-    parameters={"param1": "参数说明"}
-)
+```bash
+pytest                 # 运行全部测试并生成覆盖率报告（htmlcov/）
 ```
 
-### 更换 LLM 模型
+## 设计取舍
 
-修改 `main.py` 中的模型参数：
-
-```python
-llm = LLMClient(model="qwen:7b")  # 更换为其他模型
-```
+- **文档菜单在聊天初始化之前**：Qdrant 本地模式独占锁，聊天运行时占用存储目录，动态添加需在锁空闲时进行
+- **记忆对象放菜单层**：退出聊天记忆保留；`BaseContextStrategy` 抽象基类预留磁盘持久化，换实现调用方零改动
+- **增量添加先写库成功、后写注册表**：任一环节失败不留脏数据，注册表始终是向量库的真实反映
+- **离线构建与动态添加双通道统一溯源**：两类文档的元数据格式不同，在检索格式化层统一提取"文档名 + 章节路径"
 
 ## License
 
