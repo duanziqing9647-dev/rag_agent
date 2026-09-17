@@ -1,0 +1,91 @@
+"""
+检索质量评估指标（纯函数，不依赖 LLM）
+
+输入：检索结果序列 + 官方标注的相关集合（均为"文档+章节"两级结构）
+输出：Precision@K / Recall@K / MRR / nDCG@K 四个 0-1 之间的分数
+
+两级命中定义：一个片段必须"归属的文档命中"并且"章节命中标注的关键章节"，
+才能真正算作一次命中——解决"找对文件但选错段落仍算满分"的盲区。
+"""
+from typing import List, Sequence
+from math import log2
+
+
+def _is_match(retrieved_doc: str, retrieved_section: str,
+              relevant: dict) -> bool:
+    """判定单个片段是否命中：
+
+    - 文档名必须完全等于标注的 doc
+    - key_sections 为空列表 → 只需文档对即可（兼容文件级标注）
+    - key_sections 非空 → 章节需包含任一标注关键章节（子串匹配）
+    """
+    if retrieved_doc != relevant["doc"]:
+        return False
+    key_sections = relevant["key_sections"]
+    if not key_sections:
+        return True
+    # 使用any函数，判断是否有一个关键章节在检索章节中，有一个就命中，返回True
+    return any(section in retrieved_section for section in key_sections)
+
+
+def _match_sequence(retrieved: Sequence[dict], relevant_docs: Sequence[dict]) -> List[bool]:
+    """把每个返回片段折算成命中/未命中，供四个指标共用"""
+    return [
+        # any：这个片段是否命中任一相关标注
+        any(_is_match(item["doc"], item["section"], rel) for rel in relevant_docs)
+        # 遍历每个检索片段
+        for item in retrieved
+    ]
+
+
+def precision_at_k(retrieved: Sequence[dict], relevant_docs: Sequence[dict], k: int) -> float:
+    """Precision@K：返回的 top_k 中命中占比（关心"回来的是否都有用"）"""
+    if k <= 0:
+        return 0.0
+    matched = _match_sequence(retrieved, relevant_docs)[:k]
+    return sum(matched) / k
+
+
+def recall_at_k(retrieved: Sequence[dict], relevant_docs: Sequence[dict],
+                k: int) -> float:
+    """Recall@K：官方相关文档中被 top_k 命中的占比（关心"该找的找到几个"）"""
+    if not relevant_docs:
+        return 0.0
+    matched = _match_sequence(retrieved, relevant_docs)[:k]
+    return sum(matched) / len(relevant_docs)
+
+
+def mrr(retrieved: Sequence[dict], relevant_docs: Sequence[dict]) -> float:
+    """MRR：第一个命中片段位置的倒数（关心"第一个是否就对"）"""
+    matched = _match_sequence(retrieved, relevant_docs)
+    for idx, is_hit in enumerate(matched, start=1):
+        if is_hit:
+            return 1.0 / idx
+    return 0.0
+
+
+def dcg_at_k(ranked: Sequence[dict], relevant_docs: Sequence[dict],
+             k: int) -> float:
+    """DCG@K：带排位折损的累计增益（命中=1，越靠后除以 log2(位置+1) 折损越多）"""
+    matched = _match_sequence(ranked, relevant_docs)[:k]
+    total = 0.0
+    for idx, is_hit in enumerate(matched, start=1):
+        if is_hit:
+            total += 1.0 / log2(idx + 1)
+    return total
+
+
+def ndcg_at_k(retrieved: Sequence[dict], relevant_docs: Sequence[dict],
+              k: int) -> float:
+    """nDCG@K：实际排序 DCG 归一化到理想排序 IDCG，值域 [0,1]，奖励好的结果排前面"""
+    if not relevant_docs:
+        return 0.0
+    # 理想序列：把命中的片段排最前、未命中的排后面（基于检索片段自身重排）
+    matched_flag = _match_sequence(retrieved, relevant_docs)
+    hit_items = [it for it, h in zip(retrieved, matched_flag) if h]
+    rest_items = [it for it, h in zip(retrieved, matched_flag) if not h]
+    ideal = hit_items + rest_items
+    idcg = dcg_at_k(ideal, relevant_docs, k)
+    if idcg == 0.0:
+        return 0.0
+    return dcg_at_k(retrieved, relevant_docs, k) / idcg
