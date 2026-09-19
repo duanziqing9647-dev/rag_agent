@@ -3,9 +3,10 @@ ReAct Agent 核心逻辑
 实现 Thought -> Action -> Observation 循环
 """
 import re
-from typing import Optional
+from typing import List, Optional
 from core.llm_client import BaseLLMClient
 from core.context_manager import BaseContextStrategy
+from core.query_processor import QueryProcessor
 from agent.tool_executor import ToolExecutor
 from utils.logger import get_logger
 
@@ -17,18 +18,21 @@ class ReActAgent:
     """ReAct 智能体"""
     
     def __init__(self, llm_client: BaseLLMClient, tool_executor: ToolExecutor,
-                 max_iterations: int = 5, context_manager: Optional[BaseContextStrategy] = None):
+                 max_iterations: int = 5, context_manager: Optional[BaseContextStrategy] = None,
+                 query_processor: Optional[QueryProcessor] = None):
         """
         初始化 ReAct Agent
         :param llm_client: LLM 客户端
         :param tool_executor: 工具执行器
         :param max_iterations: 最大迭代次数
         :param context_manager: 多轮对话记忆（不传则无记忆，默认行为不变）
+        :param query_processor: 查询处理器（不传则无意图分类/问题分解，默认行为不变）
         """
         self.llm = llm_client
         self.tools = tool_executor
         self.max_iterations = max_iterations
         self.context_manager = context_manager
+        self.query_processor = query_processor
         self.history = []  # 使用列表存储历史记录（单次 run 内的 ReAct 推理轨迹）
     
     def run(self, query: str) -> str:
@@ -46,9 +50,20 @@ class ReActAgent:
         # 每次运行重置历史
         self.history = []
         
+        # Query 预处理：意图分类 + 问题分解（未配置 query_processor 时行为与原来一致）
+        sub_queries = [query]
+        if self.query_processor:
+            intent = self.query_processor.classify(query)
+            logger.info(f"意图识别结果: {intent}")
+            if intent == "chitchat":
+                # 闲聊不触发检索，直接应答
+                logger.info("闲聊意图，跳过检索")
+                return self._reply_chitchat(query)
+            sub_queries = self.query_processor.decompose(query, intent)
+        
         # 构建初始 Prompt（注入多轮对话历史，无记忆模块时为空串）
         history = self.context_manager.get_context() if self.context_manager else ""
-        initial_prompt = self._build_initial_prompt(query, history)
+        initial_prompt = self._build_initial_prompt(query, history, sub_queries)
         
         for iteration in range(1, self.max_iterations + 1):
             logger.debug(f"开始第 {iteration} 轮迭代")
@@ -128,12 +143,33 @@ class ReActAgent:
         if self.context_manager:
             self.context_manager.add(question, answer)
     
-    def _build_initial_prompt(self, query: str, history: str = "") -> str:
-        """构建初始 Prompt（history 为多轮对话历史，无历史时为空串）"""
+    def _reply_chitchat(self, query: str) -> str:
+        """闲聊应答：不触发检索，简短寒暄并引导用户询问技术问题"""
+        prompt = f"""你是一个专业的技术文档问答 Agent。用户发来一句闲聊，请简短友好地回应，并引导用户询问技术文档相关的问题。
+
+用户说：{query}
+
+回应："""
+        try:
+            reply = self.llm.generate(prompt, stream=True, temperature=0.7)
+        except (TimeoutError, ConnectionError, ValueError) as e:
+            logger.error(f"闲聊应答 LLM 调用失败: {e}")
+            return "你好！我是技术文档问答助手，可以问我关于 RAG、向量数据库等技术问题。"
+        self._remember(query, reply)
+        return reply
+    
+    def _build_initial_prompt(self, query: str, history: str = "", sub_queries: Optional[List[str]] = None) -> str:
+        """构建初始 Prompt（history 为多轮对话历史，无历史时为空串；sub_queries 为拆分后的子问题）"""
         tool_descriptions = self.tools.get_tool_descriptions()
 
         # 有历史才插入【对话历史】块；无历史时 prompt 与原来一字不差
         history_block = f"\n{history}\n" if history else ""
+
+        # 拆分成多个子问题时，注入【需覆盖的子问题】引导 Agent 逐一检索作答；单点问题不注入
+        sub_queries_block = ""
+        if sub_queries and len(sub_queries) > 1:
+            items = "\n".join(f"{i}. {q}" for i, q in enumerate(sub_queries, 1))
+            sub_queries_block = f"\n【需覆盖的子问题】\n{items}\n"
 
         prompt = f"""你是一个专业的技术文档问答 Agent，基于 ReAct 范式工作。
 
@@ -160,6 +196,10 @@ Final Answer: [完整答案，需包含：1) 基于知识库的主要内容 2) �
 4. 对于技术问题，必须先使用 knowledge_base 工具查询
 5. Action Input 必须是合法的 JSON 格式
 6. Final Answer 必须基于检索结果，并明确说明信息来源
+7. 如果 Observation 显示"知识库中没有找到相关信息"，说明知识库没有相关内容：
+   - 不得编造知识库内容
+   - 先明确告知用户"知识库中没有找到相关内容"
+   - 之后可以用你自身知识回答，但必须标注"（以下内容来自我自身知识，非知识库来源，仅供参考）"
 
 【完整工作流示例】
 第1次输出：
@@ -173,7 +213,7 @@ Thought: 知识库返回了详细信息，我现在可以基于这些内容回�
 Final Answer: 根据知识库文档，RAG（Retrieval-Augmented Generation，检索增强生成）是一种结合信息检索和文本生成的技术。它的核心思想是先从知识库中检索相关文档，再基于这些文档生成答案，从而提高答案的准确性和可靠性。简单来说，就是"先查资料，再作答"。（信息来源：知识库文档）
 
 {history_block}
-用户问题: {query}
+{sub_queries_block}用户问题: {query}
 
 开始工作:
 
