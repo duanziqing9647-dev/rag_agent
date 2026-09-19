@@ -14,6 +14,7 @@ from utils.logger import get_logger
 from utils.exceptions import AgentRAGException, InvalidQueryError, ValidationException
 from core.document_manager import DocumentManager
 from core.context_manager import SlidingWindowContext
+from core.query_processor import QueryProcessor
 
 # 获取日志记录器
 logger = get_logger(__name__)
@@ -139,9 +140,18 @@ def run_chat(config, context_manager):
             parameters={"query": "查询问题（字符串）"}
         )
         
-        # 4. 创建 ReAct Agent（从配置读取参数，注入菜单层的记忆对象）
+        # 4. 创建 Query 处理器（意图分类 + 问题分解，复用同一个 LLM，开关从配置读取）
+        query_processor = QueryProcessor(
+            llm,
+            max_sub_questions=config.query.max_sub_questions,
+            intent_enabled=config.query.intent_enabled,
+            decomposition_enabled=config.query.decomposition_enabled,
+        )
+
+        # 5. 创建 ReAct Agent（从配置读取参数，注入菜单层的记忆对象）
         agent = ReActAgent(llm, executor, max_iterations=config.agent.max_iterations,
-                           context_manager=context_manager)
+                           context_manager=context_manager,
+                           query_processor=query_processor)
         
     except ValueError as e:
         logger.error(f"配置错误: {e}")

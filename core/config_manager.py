@@ -43,6 +43,13 @@ class AgentConfig(BaseModel):
     enable_tools: List[str] = Field(default_factory=lambda: ["knowledge_base"])
 
 
+class QueryConfig(BaseModel):
+    """Query 处理配置"""
+    intent_enabled: bool = True
+    decomposition_enabled: bool = True
+    max_sub_questions: int = 3
+
+
 class LoggingConfig(BaseModel):
     """日志配置"""
     level: str = "INFO"
@@ -77,6 +84,7 @@ class AppConfig(BaseModel):
     llm: LLMConfig
     rag: RAGConfig
     agent: AgentConfig
+    query: QueryConfig
     logging: LoggingConfig
     performance: PerformanceConfig
     retry: RetryConfig

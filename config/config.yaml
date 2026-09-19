@@ -28,6 +28,12 @@ agent:
   enable_tools:                        # 启用的工具列表
     - "knowledge_base"
 
+# ============ Query 处理配置 ============
+query:
+  intent_enabled: true                 # 是否启用意图分类（关闭则不做分类，直接走检索流程）
+  decomposition_enabled: true          # 是否启用问题分解（关闭则复杂问题不拆分子问题）
+  max_sub_questions: 3                 # 复合问题最多拆解的子问题数
+
 # ============ 日志配置 ============
 logging:
   level: "INFO"                        # 日志级别：DEBUG | INFO | WARNING | ERROR

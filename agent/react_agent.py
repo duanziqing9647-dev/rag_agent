@@ -50,16 +50,19 @@ class ReActAgent:
         # 每次运行重置历史
         self.history = []
         
-        # Query 预处理：意图分类 + 问题分解（未配置 query_processor 时行为与原来一致）
+        # Query 预处理：意图分类 + 问题分解（未配置 query_processor 或开关关闭时行为与原来一致）
         sub_queries = [query]
         if self.query_processor:
-            intent = self.query_processor.classify(query)
-            logger.info(f"意图识别结果: {intent}")
-            if intent == "chitchat":
-                # 闲聊不触发检索，直接应答
-                logger.info("闲聊意图，跳过检索")
-                return self._reply_chitchat(query)
-            sub_queries = self.query_processor.decompose(query, intent)
+            intent = None
+            if self.query_processor.intent_enabled:
+                intent = self.query_processor.classify(query)
+                logger.info(f"意图识别结果: {intent}")
+                if intent == "chitchat":
+                    # 闲聊不触发检索，直接应答
+                    logger.info("闲聊意图，跳过检索")
+                    return self._reply_chitchat(query)
+            if self.query_processor.decomposition_enabled:
+                sub_queries = self.query_processor.decompose(query, intent or "factual_query")
         
         # 构建初始 Prompt（注入多轮对话历史，无记忆模块时为空串）
         history = self.context_manager.get_context() if self.context_manager else ""
