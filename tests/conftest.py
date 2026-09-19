@@ -58,6 +58,11 @@ def temp_config_file(temp_dir):
             "max_iterations": 5,
             "enable_tools": ["knowledge_base"]
         },
+        "query": {
+            "intent_enabled": True,
+            "decomposition_enabled": True,
+            "max_sub_questions": 3
+        },
         "logging": {
             "level": "INFO",
             "file_path": f"{temp_dir}/test.log",
