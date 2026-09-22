@@ -47,6 +47,7 @@ class QueryConfig(BaseModel):
     """Query 处理配置"""
     intent_enabled: bool = True
     decomposition_enabled: bool = True
+    rewrite_enabled: bool = True
     max_sub_questions: int = 3
 
 

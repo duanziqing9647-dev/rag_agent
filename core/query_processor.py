@@ -21,11 +21,13 @@ class QueryProcessor:
     """意图分类 + 问题分解"""
 
     def __init__(self, llm_client: BaseLLMClient, max_sub_questions: int = 3,
-                 intent_enabled: bool = True, decomposition_enabled: bool = True):
+                 intent_enabled: bool = True, decomposition_enabled: bool = True,
+                 rewrite_enabled: bool = True):
         self.llm = llm_client
         self.max_sub_questions = max_sub_questions
         self.intent_enabled = intent_enabled
         self.decomposition_enabled = decomposition_enabled
+        self.rewrite_enabled = rewrite_enabled
 
     def classify(self, query: str) -> str:
         """判断查询意图，返回 4 类之一（失败兜底 factual_query）"""
@@ -85,6 +87,38 @@ class QueryProcessor:
             return sub_queries
         except Exception as e:
             logger.warning(f"问题分解失败，退回原问题: {e}")
+            return [query]
+
+    def rewrite(self, query: str, intent: str) -> List[str]:
+        """把用户问题改写成语义相同的专业检索词（单点问题也改写）；失败退回原句"""
+        # 闲聊不改写
+        if intent == "chitchat":
+            return [query]
+        prompt = f"""你是一个查询改写专家。把用户的问题改写成语义相同、更利于知识库检索的专业查询词。
+
+规则：
+- 最多改写为 {self.max_sub_questions} 个专业查询词
+- 即使用户问题是单点问题，也要改写成更专业、更明确的检索表述（口语转术语）
+- 不要改变问题的核心语义
+- 只输出 JSON 数组，不要任何额外文字
+
+示例：
+问题：rag是什么  → ["RAG 的定义","RAG 的工作原理"]
+问题：向量数据库是啥  → ["向量数据库的概念","向量数据库的核心特性"]
+问题：怎么把文档弄进知识库  → ["向知识库添加文档的方法"]
+
+问题：{query}"""
+        try:
+            raw = self.llm.chat(
+                [{"role": "user", "content": prompt}],
+                stream=False,
+                temperature=0,
+            ).strip()
+            rewritten = self._parse_json_list(raw)
+            logger.info(f"查询改写: {query[:20]}... -> {rewritten}")
+            return rewritten
+        except Exception as e:
+            logger.warning(f"查询改写失败，退回原问题: {e}")
             return [query]
 
     # ---------- 解析辅助 ----------
