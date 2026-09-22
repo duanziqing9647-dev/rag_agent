@@ -10,24 +10,24 @@ from utils.exceptions import LLMConnectionError, LLMRateLimitError
 class TestOllamaClient:
     @patch("core.llm_client.ollama", create=True)
     def test_generate_returns_response(self, mock_ollama):
+        mock_ollama.Client.return_value = mock_ollama  # self.client 也是同一个 mock
         mock_ollama.generate.return_value = {"response": "生成结果"}
         client = OllamaClient("test-model")
-        client.ollama = mock_ollama
         assert client.generate("问题", temperature=0.2) == "生成结果"
         mock_ollama.generate.assert_called_once_with(model="test-model", prompt="问题", stream=False, options={"temperature": 0.2})
 
     @patch("core.llm_client.ollama", create=True)
     def test_generate_stream_concatenates_chunks(self, mock_ollama):
+        mock_ollama.Client.return_value = mock_ollama
         mock_ollama.generate.return_value = [{"response": "第一段"}, {"response": "第二段"}]
         client = OllamaClient("test-model")
-        client.ollama = mock_ollama
         assert client.generate("问题", stream=True) == "第一段第二段"
 
     @patch("core.llm_client.ollama", create=True)
     def test_chat_returns_message_content(self, mock_ollama):
+        mock_ollama.Client.return_value = mock_ollama
         mock_ollama.chat.return_value = {"message": {"content": "聊天结果"}}
         client = OllamaClient("test-model")
-        client.ollama = mock_ollama
         assert client.chat([{"role": "user", "content": "你好"}]) == "聊天结果"
 
 @pytest.mark.unit

@@ -29,6 +29,12 @@ except ImportError:
     APIConnectionError = None
     APIStatusError = None
 
+# 模块级导入 ollama（便于测试时 patch，用法与上方 openai 一致）
+try:
+    import ollama
+except ImportError:
+    ollama = None
+
 
 # ============ 抽象基类 ============
 class BaseLLMClient(ABC):
@@ -226,42 +232,56 @@ class OllamaClient(BaseLLMClient):
         """
         :param model: Ollama 模型名称
         """
-        # 绕过代理访问本地 Ollama
-        os.environ.setdefault("NO_PROXY", "127.0.0.1,localhost")
+        # 绕过代理访问本地 Ollama：无条件把本地地址追加进 NO_PROXY，
+        # 避免 .env 中已有的 NO_PROXY（如 api.deepseek.com）不含 localhost 导致本地请求被系统代理拦截
+        existing_no_proxy = os.environ.get("NO_PROXY", "")
+        os.environ["NO_PROXY"] = (existing_no_proxy + ",127.0.0.1,localhost").strip(",")
         
-        try:
-            import ollama
-            self.ollama = ollama
-        except ImportError:
+        if ollama is None:
             raise ImportError("请安装 ollama: pip install ollama")
-        
+        self.ollama = ollama
         self.model = model
+        # 创建带超时的客户端（超时时间从配置读取），防止模型无响应时程序无声卡死
+        self.config = get_config()
+        self.client = ollama.Client(timeout=self.config.llm.timeout)
     
     def generate(self, prompt: str, stream: bool = False, temperature: float = 0) -> str:
         """生成回答"""
         if stream:
             return self._generate_stream(prompt, temperature)
-        
-        resp = self.ollama.generate(
-            model=self.model, 
-            prompt=prompt, 
-            stream=False,
-            options={"temperature": temperature}
-        )
-        return resp["response"]
+        try:
+            resp = self.client.generate(
+                model=self.model,
+                prompt=prompt,
+                stream=False,
+                options={"temperature": temperature}
+            )
+            return resp["response"]
+        except Exception as e:
+            raise LLMConnectionError(
+                f"Ollama 生成调用失败: {e}",
+                context={"model": self.model, "error_type": type(e).__name__}
+            ) from e
     
     def _generate_stream(self, prompt: str, temperature: float = 0) -> str:
         """流式生成"""
         full_response = ""
-        for chunk in self.ollama.generate(
-            model=self.model, 
-            prompt=prompt, 
-            stream=True,
-            options={"temperature": temperature}
-        ):
-            content = chunk.get("response", "")
-            print(content, end="", flush=True)
-            full_response += content
+        try:
+            for chunk in self.client.generate(
+                model=self.model,
+                prompt=prompt,
+                stream=True,
+                options={"temperature": temperature}
+            ):
+                content = chunk.get("response", "")
+                print(content, end="", flush=True)
+                full_response += content
+        except Exception as e:
+            print()
+            raise LLMConnectionError(
+                f"Ollama 流式生成失败: {e}",
+                context={"model": self.model, "error_type": type(e).__name__}
+            ) from e
         print()
         return full_response
     
@@ -269,27 +289,39 @@ class OllamaClient(BaseLLMClient):
         """Chat API 调用"""
         if stream:
             return self._chat_stream(messages, temperature)
-        
-        resp = self.ollama.chat(
-            model=self.model, 
-            messages=messages, 
-            stream=False,
-            options={"temperature": temperature}
-        )
-        return resp["message"]["content"]
+        try:
+            resp = self.client.chat(
+                model=self.model,
+                messages=messages,
+                stream=False,
+                options={"temperature": temperature}
+            )
+            return resp["message"]["content"]
+        except Exception as e:
+            raise LLMConnectionError(
+                f"Ollama 调用失败: {e}",
+                context={"model": self.model, "error_type": type(e).__name__}
+            ) from e
     
     def _chat_stream(self, messages: list, temperature: float = 0) -> str:
         """流式 Chat"""
         full_response = ""
-        for chunk in self.ollama.chat(
-            model=self.model, 
-            messages=messages, 
-            stream=True,
-            options={"temperature": temperature}
-        ):
-            content = chunk["message"]["content"]
-            print(content, end="", flush=True)
-            full_response += content
+        try:
+            for chunk in self.client.chat(
+                model=self.model,
+                messages=messages,
+                stream=True,
+                options={"temperature": temperature}
+            ):
+                content = chunk["message"]["content"]
+                print(content, end="", flush=True)
+                full_response += content
+        except Exception as e:
+            print()
+            raise LLMConnectionError(
+                f"Ollama 流式调用失败: {e}",
+                context={"model": self.model, "error_type": type(e).__name__}
+            ) from e
         print()
         return full_response
 
