@@ -2,6 +2,7 @@
 ReAct Agent 核心逻辑
 实现 Thought -> Action -> Observation 循环
 """
+import json
 import re
 from typing import List, Optional
 from core.llm_client import BaseLLMClient
@@ -26,7 +27,7 @@ class ReActAgent:
         :param tool_executor: 工具执行器
         :param max_iterations: 最大迭代次数
         :param context_manager: 多轮对话记忆（不传则无记忆，默认行为不变）
-        :param query_processor: 查询处理器（不传则无意图分类/问题分解，默认行为不变）
+        :param query_processor: 查询处理器（不传则无意图分类/问题分解/查询改写，默认行为不变）
         """
         self.llm = llm_client
         self.tools = tool_executor
@@ -50,8 +51,9 @@ class ReActAgent:
         # 每次运行重置历史
         self.history = []
         
-        # Query 预处理：意图分类 + 问题分解（未配置 query_processor 或开关关闭时行为与原来一致）
+        # Query 预处理：意图分类 + 问题分解 + 查询改写（未配置 query_processor 或开关关闭时行为与原来一致）
         sub_queries = [query]
+        rewritten_queries = None
         if self.query_processor:
             intent = None
             if self.query_processor.intent_enabled:
@@ -63,10 +65,12 @@ class ReActAgent:
                     return self._reply_chitchat(query)
             if self.query_processor.decomposition_enabled:
                 sub_queries = self.query_processor.decompose(query, intent or "factual_query")
+            if self.query_processor.rewrite_enabled:
+                rewritten_queries = self.query_processor.rewrite(query, intent or "factual_query")
         
         # 构建初始 Prompt（注入多轮对话历史，无记忆模块时为空串）
         history = self.context_manager.get_context() if self.context_manager else ""
-        initial_prompt = self._build_initial_prompt(query, history, sub_queries)
+        initial_prompt = self._build_initial_prompt(query, history, sub_queries, rewritten_queries)
         
         for iteration in range(1, self.max_iterations + 1):
             logger.debug(f"开始第 {iteration} 轮迭代")
@@ -108,16 +112,20 @@ class ReActAgent:
             
             # 检查是否有JSON解析错误、处理下层json格式错误抛出的异常
             if "error" in action:
+                # 只保留 Action Input 之前的干净部分（Thought + Action），
+                # 避免把解析失败的污染输出回灌上下文，造成模型模仿错误格式的滚雪球效应
+                clean_prefix = response.split("Action Input:", 1)[0].strip()
                 error_msg = (
                     f"❌ {action['error']}\n"
                     f"请检查 Action Input 的 JSON 格式：\n"
                     f"- 使用双引号（不是单引号）\n"
                     f"- 键和值都要用双引号包围\n"
-                    f"- 检查逗号、冒号、括号是否匹配\n"
+                    f"- 不要使用 ```json 围栏，直接输出 JSON 对象\n"
+                    f"- 不要复制示例内容或 Observation 文本\n"
                     f"正确示例: {{\"query\": \"RAG技术\"}}"
                 )
                 logger.warning(f"输出解析错误: {action['error']}")
-                self.history.append(response)
+                self.history.append(clean_prefix)
                 self.history.append(f"Observation: {error_msg}\n")
                 continue
             
@@ -161,8 +169,9 @@ class ReActAgent:
         self._remember(query, reply)
         return reply
     
-    def _build_initial_prompt(self, query: str, history: str = "", sub_queries: Optional[List[str]] = None) -> str:
-        """构建初始 Prompt（history 为多轮对话历史，无历史时为空串；sub_queries 为拆分后的子问题）"""
+    def _build_initial_prompt(self, query: str, history: str = "", sub_queries: Optional[List[str]] = None,
+                              rewritten_queries: Optional[List[str]] = None) -> str:
+        """构建初始 Prompt（history 为多轮对话历史；sub_queries 为拆分后的子问题；rewritten_queries 为改写后的专业检索词）"""
         tool_descriptions = self.tools.get_tool_descriptions()
 
         # 有历史才插入【对话历史】块；无历史时 prompt 与原来一字不差
@@ -173,6 +182,12 @@ class ReActAgent:
         if sub_queries and len(sub_queries) > 1:
             items = "\n".join(f"{i}. {q}" for i, q in enumerate(sub_queries, 1))
             sub_queries_block = f"\n【需覆盖的子问题】\n{items}\n"
+
+        # 有改写结果时注入【推荐检索查询】，强制 Agent 用专业表述检索；否则不注入
+        rewrite_block = ""
+        if rewritten_queries:
+            items = "；".join(rewritten_queries)
+            rewrite_block = f"\n【推荐检索查询】检索时必须优先使用以下专业表述作为 knowledge_base 的查询词：{items}\n"
 
         prompt = f"""你是一个专业的技术文档问答 Agent，基于 ReAct 范式工作。
 
@@ -203,6 +218,7 @@ Final Answer: [完整答案，需包含：1) 基于知识库的主要内容 2) �
    - 不得编造知识库内容
    - 先明确告知用户"知识库中没有找到相关内容"
    - 之后可以用你自身知识回答，但必须标注"（以下内容来自我自身知识，非知识库来源，仅供参考）"
+8. 如果存在【推荐检索查询】，knowledge_base 的 Action Input 必须使用其中的专业表述，而不是直接使用用户的原始口语
 
 【完整工作流示例】
 第1次输出：
@@ -216,7 +232,7 @@ Thought: 知识库返回了详细信息，我现在可以基于这些内容回�
 Final Answer: 根据知识库文档，RAG（Retrieval-Augmented Generation，检索增强生成）是一种结合信息检索和文本生成的技术。它的核心思想是先从知识库中检索相关文档，再基于这些文档生成答案，从而提高答案的准确性和可靠性。简单来说，就是"先查资料，再作答"。（信息来源：知识库文档）
 
 {history_block}
-{sub_queries_block}用户问题: {query}
+{sub_queries_block}{rewrite_block}用户问题: {query}
 
 开始工作:
 
@@ -231,29 +247,54 @@ Thought: """
         """
         # 匹配 Action 和 Action Input
         action_match = re.search(r'Action:\s*(.+?)(?:\n|$)', text, re.IGNORECASE)
-        input_match = re.search(r'Action Input:\s*(\{.+\})', text, re.DOTALL | re.IGNORECASE)
         
         if not action_match:
             return None
         
         tool_name = action_match.group(1).strip()
         
-        # 解析参数
-        if input_match:
-            try:
-                import json
-                args = json.loads(input_match.group(1))
-            except json.JSONDecodeError as e:
-                # JSON解析失败，返回错误信息
-                return {
-                    "tool": tool_name,
-                    "args": None,
-                    "error": f"JSON格式错误: {str(e)}"
-                }
-        else:
-            args = {}
+        # 容错解析 Action Input（支持 ```json 围栏、逐字符找完整 JSON）
+        args = self._extract_action_input(text)
+        if args is None:
+            return {
+                "tool": tool_name,
+                "args": None,
+                "error": "JSON格式错误: Action Input 不是合法的 JSON 对象，请检查引号与括号是否匹配"
+            }
+        # 容错：模型偶发输出 {"Action":..., "Action Input": {...}} 套层结构，提取内层参数
+        if isinstance(args, dict) and "Action Input" in args and isinstance(args["Action Input"], dict):
+            args = args["Action Input"]
         
         return {"tool": tool_name, "args": args}
+    
+    def _extract_action_input(self, text: str) -> Optional[dict]:
+        """
+        从 "Action Input:" 之后提取 JSON 对象
+        - 支持 ```json 围栏包裹
+        - 逐字符扫描定位完整 JSON，避免贪婪匹配把后续无关文本一并抓入
+        :return: 解析出的 dict；文本中没有 Action Input 时返回 {}；有但解析失败返回 None
+        """
+        idx = text.lower().find("action input:")
+        if idx == -1:
+            return {}
+        
+        chunk = text[idx + len("action input:"):].strip()
+        # 去掉 Markdown 围栏（```json / ```）
+        if chunk.startswith("```"):
+            chunk = chunk.strip("`").strip()
+            if chunk.lower().startswith("json"):
+                chunk = chunk[4:].strip()
+        
+        decoder = json.JSONDecoder()
+        for i in range(len(chunk)):
+            if chunk[i] != "{":
+                continue
+            try:
+                obj, _ = decoder.raw_decode(chunk[i:])
+                return obj
+            except json.JSONDecodeError:
+                continue
+        return None
     
     def _parse_final_answer(self, text: str) -> Optional[str]:
         """
