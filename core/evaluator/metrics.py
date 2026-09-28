@@ -11,21 +11,35 @@ from typing import List, Sequence
 from math import log2
 
 
-def _is_match(retrieved_doc: str, retrieved_section: str,
-              relevant: dict) -> bool:
+def _is_match(retrieved_doc, retrieved_section, relevant: dict) -> bool:
     """判定单个片段是否命中：
 
     - 文档名必须完全等于标注的 doc
     - key_sections 为空列表 → 只需文档对即可（兼容文件级标注）
-    - key_sections 非空 → 章节需包含任一标注关键章节（子串匹配）
+    - key_sections 非空 → 任一标注关键章节，需包含在检索章节中（子串匹配）。
+
+    跨文档合并块的 doc/section 可能同为列表且一一对应（按下标配对，不可跨配）；
+    单文档块允许 doc 为标量、section 为列表（该 doc 对所有 section 广播）。
     """
-    if retrieved_doc != relevant["doc"]:
-        return False
+    docs = retrieved_doc if isinstance(retrieved_doc, list) else [retrieved_doc]
+    sections = retrieved_section if isinstance(retrieved_section, list) else [retrieved_section]
+
+    # 对齐成 (doc, section) 候选对：单 doc 多 section 时广播 doc，否则按下标配对
+    if len(docs) == 1:
+        pairs = [(docs[0], sec) for sec in sections]
+    else:
+        pairs = list(zip(docs, sections))
+
     key_sections = relevant["key_sections"]
-    if not key_sections:
-        return True
-    # 使用any函数，判断是否有一个关键章节在检索章节中，有一个就命中，返回True
-    return any(section in retrieved_section for section in key_sections)
+    for doc, section in pairs:
+        if doc != relevant["doc"]:
+            continue
+        if not key_sections:
+            return True
+        # 任一标注关键章节被该文档下的检索章节包含，即命中
+        if any(ks in section for ks in key_sections):
+            return True
+    return False
 
 
 def _match_sequence(retrieved: Sequence[dict], relevant_docs: Sequence[dict]) -> List[bool]:

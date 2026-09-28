@@ -208,8 +208,132 @@ def _flatten_sections(paths: List[str]) -> List[str]:
     return out
 
 
+# 句末标点与换行：滑动窗口优先在这些边界下刀，尽量不切断句子
+_SENTENCE_ENDINGS = "。！？；\n.!?;"
+
+
+def _split_oversized_paragraph(p: Dict, chunk_tokens: int, overlap_tokens: int,
+                               prefer_sentence: bool) -> List[Dict]:
+    """把单个"自身就超过预算"的段落，用 token 口径滑动窗口切成多个子段落。
+
+    约定：
+      - 子段落与父段落同构（content/heading_path/start/end）：heading_path 直接继承，
+        start/end 按父段落 start 加字符偏移换算，章节归属不丢；
+      - prefer_sentence=True 时，窗口到预算后在窗口内从后往前找最后一个句末标点或换行，
+        在边界字符之后下刀；找不到才按预算位置硬切；
+      - overlap_tokens 为相邻子段落的重叠 token 数；若回退重叠后窗口无法前进，则本轮放弃重叠，
+        杜绝死循环。
+
+    :param p: 父段落 {"content","heading_path","start","end"}
+    :param chunk_tokens: 窗口大小（token 预算）
+    :param overlap_tokens: 相邻子段落重叠 token 数
+    :param prefer_sentence: 是否优先在句末边界切
+    :return: 子段落列表
+    """
+    content = p["content"]
+    base_start = p.get("start", 0)
+    heading_path = p.get("heading_path")
+    text_len = len(content)
+
+    # 防御：重叠必须小于窗口，否则步进 <= 0 会无限循环
+    if overlap_tokens < 0 or overlap_tokens >= chunk_tokens:
+        overlap_tokens = 0
+
+    def window_end(begin: int, budget: int) -> int:
+        """从 begin 起累计约 budget 个 token，返回字符结束位置（非CJK单词整体包含，不劈单词）"""
+        tokens = 0
+        i = begin
+        in_word = False  #是否正"走在一个英文单词里面"，中文用不到
+        while i < text_len:
+            ch = content[i]
+            if _is_cjk(ch):
+                if tokens >= budget:
+                    break
+                tokens += 1
+                in_word = False
+            elif ch.isspace():
+                if tokens >= budget:
+                    break
+                in_word = False
+            else:
+                if not in_word:
+                    if tokens >= budget:
+                        break
+                    tokens += 1
+                    in_word = True
+            i += 1
+        return i
+
+    def backtrack(end: int, overlap: int) -> int:
+        """从 end 往回累计约 overlap 个 token，返回重叠区的字符起始位置（对齐单词边界）"""
+        tokens = 0
+        i = end
+        while i > 0 and tokens < overlap:
+            i -= 1
+            ch = content[i]
+            if _is_cjk(ch):
+                tokens += 1
+            elif ch.isspace():
+                continue
+            else:
+                tokens += 1
+                # 继续回到该单词的起始字符，保证下一个窗口从完整单词开始
+                while i > 0 and not content[i - 1].isspace() and not _is_cjk(content[i - 1]):
+                    i -= 1
+        return i
+
+    sub_paragraphs: List[Dict] = []
+    start = 0
+    while start < text_len:
+        hard_end = window_end(start, chunk_tokens)
+
+        cut_end = hard_end
+        if prefer_sentence:
+            # 在窗口 [start, hard_end) 内从后往前找最后一个句末边界，切点放在边界字符之后
+            boundary = -1
+            for idx in range(hard_end - 1, start - 1, -1):
+                if content[idx] in _SENTENCE_ENDINGS:
+                    boundary = idx
+                    break
+            if boundary >= start and boundary + 1 > start:
+                cut_end = boundary + 1
+
+        sub_paragraphs.append({
+            "content": content[start:cut_end],
+            "heading_path": heading_path,
+            "start": base_start + start,
+            "end": base_start + cut_end,
+        })
+
+        if cut_end >= text_len:
+            break
+
+        if overlap_tokens > 0:
+            next_start = backtrack(cut_end, overlap_tokens)
+            # 回退重叠后必须保证窗口前进，否则本轮放弃重叠
+            start = next_start if next_start > start else cut_end
+        else:
+            start = cut_end
+
+    return sub_paragraphs
+
+
 def chunk_by_tokens(paragraphs: List[Dict], chunk_tokens: int, overlap_tokens: int) -> List[Dict]:
     """按 Token 数量合并段落为 Chunk"""
+    # 兜底预处理：单个段落自身就超过预算时，先用滑动窗口切成子段落，避免一个 chunk 过大。
+    # 关闭开关时 paragraphs 原样使用，完全保持旧行为。
+    fallback_cfg = get_config().rag.split_fallback
+    if fallback_cfg.enabled:
+        normalized: List[Dict] = []
+        for para in paragraphs:
+            if _approx_token_len(para["content"]) > chunk_tokens:
+                normalized.extend(_split_oversized_paragraph(
+                    para, chunk_tokens, overlap_tokens,
+                    fallback_cfg.prefer_sentence_boundary))
+            else:
+                normalized.append(para)
+        paragraphs = normalized
+
     chunks: List[Dict] = []
     cur: List[Dict] = []
     cur_tokens: int = 0
