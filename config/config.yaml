@@ -17,10 +17,16 @@ rag:
   embedding_model: "nomic-embed-text"  # Embedding 模型
   storage_path: "./qdrant_storage"     # 向量库存储路径
   collection_name: "rag_collection"    # 向量库集合名称
-  chunk_size: 512                      # 文档分块大小（tokens）
-  chunk_overlap: 50                    # 分块重叠大小（tokens）
+  chunk_size: 300                      # 文档分块大小（tokens），同时是兜底滑动窗口的大小
+  chunk_overlap: 50                    # 分块重叠大小（tokens），同时是滑动窗口的步进重叠
   top_k: 3                             # 检索返回的文档数量
   min_score: 0.5                       # 最低相似度阈值
+  hybrid_enabled: true                 # 混合召回开关：true=向量+BM25 经 RRF 融合（默认）；false=纯向量
+  hybrid_recall_n: 10                  # 混合模式下每路初召回候选数（融合池大小）
+  # 超大段落兜底切分：单个段落自身超过 chunk_size 时生效
+  split_fallback:
+    enabled: true                      # 总开关；false 则保持"只合并不拆"的旧行为
+    prefer_sentence_boundary: true     # true=切点优先回退到句末标点；false=到点纯硬切
 
 # ============ Agent 配置 ============
 agent:

@@ -26,15 +26,24 @@ class LLMConfig(BaseModel):
     retry_attempts: int = 3
 
 
+class ChunkFallbackConfig(BaseModel):
+    """超大段落兜底切分配置（单个段落自身超过 chunk_size 时，用滑动窗口切开）"""
+    enabled: bool = True                      # 总开关；false 则保持"只合并不拆"的旧行为
+    prefer_sentence_boundary: bool = True     # true=切点优先回退到句末标点；false=纯硬切
+
+
 class RAGConfig(BaseModel):
     """RAG 配置"""
     embedding_model: str = "nomic-embed-text"
     storage_path: str = "./qdrant_storage"
     collection_name: str = "rag_collection"
-    chunk_size: int = 512
+    chunk_size: int = 300
     chunk_overlap: int = 50
     top_k: int = 3
     min_score: float = 0.5
+    hybrid_enabled: bool = True         # 混合召回总开关；true=向量+BM25 经 RRF 融合（默认），false=纯向量
+    hybrid_recall_n: int = 10           # 混合模式下每路初召回候选数（融合池大小）
+    split_fallback: ChunkFallbackConfig = Field(default_factory=ChunkFallbackConfig)
 
 
 class AgentConfig(BaseModel):
