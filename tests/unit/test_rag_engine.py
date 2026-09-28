@@ -59,9 +59,10 @@ class TestEmbedding:
         result = get_embedding("测试文本")
         assert result == [0.1, 0.2, 0.3]
     
+    @patch('time.sleep')
     @patch('core.rag_engine.ollama.embed')
     @patch('core.rag_engine.get_config')
-    def test_get_embedding_connection_error(self, mock_get_config, mock_embed):
+    def test_get_embedding_connection_error(self, mock_get_config, mock_embed, mock_sleep):
         """测试Ollama连接失败"""
         mock_config = Mock()
         mock_config.rag.embedding_model = "nomic-embed-text"
@@ -73,9 +74,10 @@ class TestEmbedding:
             get_embedding("测试文本")
         assert "无法连接到 Ollama 服务" in str(exc_info.value)
     
+    @patch('time.sleep')
     @patch('core.rag_engine.ollama.embed')
     @patch('core.rag_engine.get_config')
-    def test_get_embedding_model_not_found(self, mock_get_config, mock_embed):
+    def test_get_embedding_model_not_found(self, mock_get_config, mock_embed, mock_sleep):
         """测试模型未找到"""
         mock_config = Mock()
         mock_config.rag.embedding_model = "unknown-model"
@@ -105,9 +107,10 @@ class TestVectorStore:
         client = get_qdrant_client()
         assert client is not None
     
+    @patch('time.sleep')
     @patch('core.rag_engine.QdrantClient')
     @patch('core.rag_engine.get_config')
-    def test_get_client_permission_error(self, mock_get_config, mock_qdrant):
+    def test_get_client_permission_error(self, mock_get_config, mock_qdrant, mock_sleep):
         """测试权限错误"""
         mock_config = Mock()
         mock_config.rag.storage_path = "./no_permission"
