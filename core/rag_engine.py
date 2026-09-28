@@ -69,12 +69,20 @@ def load_document(file_path: str) -> str:
 def split_by_headings(text: str) -> List[Dict]:
     """
     根据 Markdown 标题层次分割文档
+
+    关键约定（文档来源前缀作为持久根，不被同级标题覆盖）：
+      - `# 文档来源: xxx`（DOC_SOURCE_PREFIX）是文档边界根：遇到它时重置根与章节栈。
+        文档内部任何层级标题都只改变"章节栈"，绝不替换掉文档来源根。
+      - 真标题按 Markdown 规范识别：前导空格 <= 3 且不在代码围栏内。
+        缩进代码块（>=4 空格）里的 `#` 注释、``` 代码围栏内的 `#` 注释，都当普通内容处理。
     """
     lines = text.splitlines()
-    heading_stack: List[str] = []
+    doc_source: List[str] = []    # 当前文档来源根，固定的一个元素，如 ["文档来源: 01_RAG_introduction.md"]
+    section_stack: List[str] = [] # 本文档内的章节层级
     paragraphs: List[Dict] = []
     buf: List[str] = []
     char_pos = 0
+    in_fence = False  # 是否处于 ``` 代码围栏内
 
     def flush_buffer(end_pos: int):
         if not buf:
@@ -82,27 +90,68 @@ def split_by_headings(text: str) -> List[Dict]:
         content = "\n".join(buf).strip()
         if not content:
             return
+        # 组合路径：文档来源根 + 当前章节层级
+        stack = doc_source + section_stack
         paragraphs.append({
             "content": content,
-            "heading_path": " > ".join(heading_stack) if heading_stack else None,
+            "heading_path": " > ".join(stack) if stack else None,
             "start": max(0, end_pos - len(content)),
             "end": end_pos,
         })
 
     for line in lines:
-        if line.strip().startswith('#'):
-            flush_buffer(char_pos)
-            level = len(line) - len(line.lstrip('#'))
-            title = line.lstrip('#').strip()
-            if level <= 0:
-                level = 1
-            if level <= len(heading_stack):
-                heading_stack = heading_stack[:level-1]
-            heading_stack.append(title)
+        stripped = line.strip()
+        # 统计前导空格个数（Markdown 标题最多允许 3 个前导空格）
+        indent = len(line) - len(line.lstrip(' '))
+
+        # 代码围栏界线：以 ``` 开头的行翻转围栏状态，本身作为普通内容追加
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            buf.append(line)
             char_pos += len(line) + 1
             continue
-        
-        if line.strip() == "":
+
+        # 在代码围栏内：任何 # 都不是标题，一律当内容
+        if in_fence:
+            if stripped == "":
+                flush_buffer(char_pos)
+                buf = []
+            else:
+                buf.append(line)
+            char_pos += len(line) + 1
+            continue
+
+        # 缩进代码块（>=4 空格）内的 # 注释：不是标题，当内容
+        if indent >= 4:
+            if stripped == "":
+                flush_buffer(char_pos)
+                buf = []
+            else:
+                buf.append(line)
+            char_pos += len(line) + 1
+            continue
+
+        # 真标题（围栏外 + 前导空格 <= 3 的 # 行）
+        if stripped.startswith('#'):
+            flush_buffer(char_pos)
+            level = len(stripped) - len(stripped.lstrip('#'))
+            title = stripped.lstrip('#').strip()
+            if level <= 0:
+                level = 1
+            if title.startswith(DOC_SOURCE_PREFIX):
+                # 文档边界：重置根与章节栈
+                doc_source = [title]
+                section_stack = []
+            elif level <= 1:
+                # level-1 标题只重置章节栈，保留文档来源根
+                section_stack = [title]
+            else:
+                section_stack = section_stack[:level-1]
+                section_stack.append(title)
+            char_pos += len(line) + 1
+            continue
+
+        if stripped == "":
             flush_buffer(char_pos)
             buf = []
         else:
@@ -137,12 +186,46 @@ def _is_cjk(ch: str) -> bool:
             0xF900 <= code <= 0xFAFF)
 
 
+def _flatten_sections(paths: List[str]) -> List[str]:
+    """合并段落的所有章节路径 → 去重、并移除被更具体路径覆盖的祖先路径，保留出现顺序。
+
+    例如 ["文档:A", "文档:A > B", "文档:A > C"] → ["文档:A > B", "文档:A > C"]
+    （"文档:A" 是另外两条路径的祖先前缀，粒度更粗，已被其子路径覆盖，故移除）
+    """
+    # 去重并保序
+    order: List[str] = []
+    seen = set()
+    for p in paths:
+        if p and p not in seen:
+            seen.add(p)
+            order.append(p)
+    # 移除子路径：若某路径是另一路径的"严格前缀 +  > "，则它是子路径被丢弃
+    out = []
+    for p in order:
+        is_sub = any(q != p and q.startswith(p + " > ") for q in order)
+        if not is_sub:
+            out.append(p)
+    return out
+
+
 def chunk_by_tokens(paragraphs: List[Dict], chunk_tokens: int, overlap_tokens: int) -> List[Dict]:
     """按 Token 数量合并段落为 Chunk"""
     chunks: List[Dict] = []
     cur: List[Dict] = []
     cur_tokens: int = 0
     i = 0
+
+    def emit(c: List[Dict]):
+        """把当前段落列表合成一个 chunk"""
+        content = "\n\n".join(x["content"] for x in c)
+        start = c[0]["start"]
+        end = c[-1]["end"]
+        # 取最后一段的完整路径作为主 heading_path（回溯依赖保持原行为）
+        heading_path = next((x["heading_path"] for x in reversed(c) if x.get("heading_path")), None)
+        # 收集本 chunk 覆盖的所有章节路径（合并块中间章节不再丢失）
+        sections = _flatten_sections([x["heading_path"] for x in c if x.get("heading_path")])
+        return {"content": content, "start": start, "end": end,
+                "heading_path": heading_path, "sections": sections}
     
     while i < len(paragraphs):
         p = paragraphs[i]
@@ -153,12 +236,7 @@ def chunk_by_tokens(paragraphs: List[Dict], chunk_tokens: int, overlap_tokens: i
             cur_tokens += p_tokens
             i += 1
         else:
-            content = "\n\n".join(x["content"] for x in cur)
-            start = cur[0]["start"]
-            end = cur[-1]["end"]
-            heading_path = next((x["heading_path"] for x in reversed(cur) if x.get("heading_path")), None)
-            
-            chunks.append({"content": content, "start": start, "end": end, "heading_path": heading_path})
+            chunks.append(emit(cur))
 
             if overlap_tokens > 0 and cur:
                 kept: List[Dict] = []
@@ -176,11 +254,7 @@ def chunk_by_tokens(paragraphs: List[Dict], chunk_tokens: int, overlap_tokens: i
                 cur_tokens = 0
     
     if cur:
-        content = "\n\n".join(x["content"] for x in cur)
-        start = cur[0]["start"]
-        end = cur[-1]["end"]
-        heading_path = next((x["heading_path"] for x in reversed(cur) if x.get("heading_path")), None)
-        chunks.append({"content": content, "start": start, "end": end, "heading_path": heading_path})
+        chunks.append(emit(cur))
     
     return chunks
 
@@ -194,7 +268,8 @@ def prepare_for_embedding(chunks: List[Dict]) -> List[Dict]:
             embed_text = f"【章节：{c['heading_path']}】\n{content}"
         else:
             embed_text = content
-        meta = {"heading_path": c.get("heading_path"), "start": c["start"], "end": c["end"]}
+        meta = {"heading_path": c.get("heading_path"), "start": c["start"], "end": c["end"],
+                "sections": c.get("sections", [])}
         out.append({"text": embed_text, "meta": meta})
     return out
 
@@ -304,7 +379,8 @@ def build_vector_store(chunks: List[Dict], collection_name: Optional[str] = None
         meta = item["meta"]
         points.append(PointStruct(id=idx, vector=vec, payload={
             "content": text, "heading_path": meta["heading_path"],
-            "start": meta["start"], "end": meta["end"]}))
+            "start": meta["start"], "end": meta["end"],
+            "sections": meta.get("sections", [])}))
     
     client.upsert(collection_name=collection_name, points=points)
     logger.info(f"向量库构建完成，存入 {len(chunks)} 个 chunk，存储路径: {storage_path}")

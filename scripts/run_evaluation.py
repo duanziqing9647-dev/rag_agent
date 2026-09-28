@@ -23,7 +23,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from core.config_manager import get_config
 from core.llm_client import create_llm_client
-from tools.rag_tool import RAGTool, _extract_source
+from tools.rag_tool import RAGTool, _extract_source, normalize_results
 from core.evaluator import metrics
 from core.evaluator.content_judge import content_precision_at_k
 from core.evaluator.judge import faithfulness, relevance
@@ -79,11 +79,8 @@ def evaluate_one(item: dict, rag_tool: RAGTool, llm, k: int) -> dict:
     results = rag_tool.query(question, top_k=k)
 
     # 2. 归一化成 metrics 输入：只要 {"doc", "section"}（不含 content）
-    retrieved = [
-        {"doc": doc, "section": section}
-        for r in results
-        for doc, section in [_extract_source(r["heading_path"], r.get("source_file"))]
-    ]
+    #    节选优先用合并块的 sections 列表，解决中间章节命中判断遗漏
+    retrieved = normalize_results(results)
 
     # 3. 检索定位指标（纯函数）
     record = {
