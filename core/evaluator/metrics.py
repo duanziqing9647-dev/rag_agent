@@ -62,11 +62,19 @@ def precision_at_k(retrieved: Sequence[dict], relevant_docs: Sequence[dict], k: 
 
 def recall_at_k(retrieved: Sequence[dict], relevant_docs: Sequence[dict],
                 k: int) -> float:
-    """Recall@K：官方相关文档中被 top_k 命中的占比（关心"该找的找到几个"）"""
-    if not relevant_docs:
+    """Recall@K：官方标注中被 top_k 覆盖到的条数占比（关心"该找的找到几个"）
+
+    以"标注条"为单位去重计数：每条标注最多贡献 1（top_k 中任一片段命中即算覆盖），
+    因此多个片段命中同一条标注不会重复累加，值域恒为 [0,1]。
+    """
+    if not relevant_docs or k <= 0:
         return 0.0
-    matched = _match_sequence(retrieved, relevant_docs)[:k]
-    return sum(matched) / len(relevant_docs)
+    topk = list(retrieved)[:k]
+    covered = sum(
+        1 for rel in relevant_docs
+        if any(_is_match(item["doc"], item["section"], rel) for item in topk)
+    )
+    return covered / len(relevant_docs)
 
 
 def mrr(retrieved: Sequence[dict], relevant_docs: Sequence[dict]) -> float:
