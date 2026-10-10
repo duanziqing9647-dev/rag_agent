@@ -493,8 +493,13 @@ def build_vector_store(chunks: List[Dict], collection_name: Optional[str] = None
         pass
     
     # 创建新集合
+    # 维度不再硬编码：先用实际使用的 embedding 模型嵌入一句探测文本，
+    # 以返回向量的真实长度建集合（nomic-embed-text=768，bge-m3=1024，换模型无需改代码）
+    probe_vec = get_embedding("维度探测", model=embed_model)
+    embed_dim = len(probe_vec)
+    logger.info(f"Embedding 维度探测: 模型={embed_model or config.rag.embedding_model}，维度={embed_dim}")
     client.create_collection(collection_name=collection_name,
-                           vectors_config=VectorParams(size=768, distance=Distance.COSINE))
+                           vectors_config=VectorParams(size=embed_dim, distance=Distance.COSINE))
     
     points = []
     for idx, item in enumerate(chunks):

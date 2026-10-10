@@ -37,8 +37,9 @@ class TestRAGToolInit:
         # 使用 conftest 中的 fixture
         mock_get_client.return_value = mock_qdrant_client
         
-        # 创建实例
-        rag = RAGTool(storage_path="./test_storage", collection_name="test_collection")
+        # 创建实例（门面逻辑单测：显式关闭混合/重排，与检索模式解耦、不触网）
+        rag = RAGTool(storage_path="./test_storage", collection_name="test_collection",
+                      hybrid_enabled=False, rerank_enabled=False)
         
         # 验证属性
         assert rag.storage_path == "./test_storage"
@@ -68,7 +69,7 @@ class TestRAGToolQuery:
         mock_get_client.return_value = mock_qdrant_client
         
         # 执行查询
-        rag = RAGTool()
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
         results = rag.query("什么是Python?", top_k=2)
         
         # 验证结果
@@ -90,7 +91,7 @@ class TestRAGToolQuery:
         mock_exists.return_value = True
         mock_get_client.return_value = mock_qdrant_client
         
-        rag = RAGTool()
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
         
         with pytest.raises(InvalidQueryError):
             rag.query("")
@@ -102,7 +103,7 @@ class TestRAGToolQuery:
         mock_exists.return_value = True
         mock_get_client.return_value = mock_qdrant_client
         
-        rag = RAGTool()
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
         
         # top_k < 1
         with pytest.raises(ValidationException) as exc_info:
@@ -131,7 +132,7 @@ class TestRAGToolQuery:
         mock_qdrant_client.query_points.side_effect = ValueError("Collection not found")
         mock_get_client.return_value = mock_qdrant_client
         
-        rag = RAGTool()
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
         
         with pytest.raises(RetrievalError) as exc_info:
             rag.query("测试查询")
@@ -152,7 +153,7 @@ class TestRAGToolQuery:
         mock_qdrant_client.query_points.side_effect = ValueError("Vector dimension mismatch")
         mock_get_client.return_value = mock_qdrant_client
         
-        rag = RAGTool()
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
         
         with pytest.raises(RetrievalError) as exc_info:
             rag.query("测试查询")
@@ -171,7 +172,7 @@ class TestRAGToolFormatResults:
         mock_exists.return_value = True
         mock_get_client.return_value = mock_qdrant_client
         
-        rag = RAGTool()
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
         formatted = rag.format_results([])
         
         assert "没有找到" in formatted
@@ -183,7 +184,7 @@ class TestRAGToolFormatResults:
         mock_exists.return_value = True
         mock_get_client.return_value = mock_qdrant_client
         
-        rag = RAGTool()
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
         results = [
             {
                 "content": "Python是编程语言",
@@ -216,7 +217,7 @@ class TestRAGToolFormatResults:
         mock_exists.return_value = True
         mock_get_client.return_value = mock_qdrant_client
         
-        rag = RAGTool()
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
         results = [
             {
                 "content": "测试内容",

@@ -19,8 +19,10 @@ class TestRAGPipeline:
         """测试从查询到结果的完整流程"""
         from tools.rag_tool import RAGTool
         
-        # 1. 初始化
-        rag = RAGTool(storage_path="./qdrant_storage")
+        # 1. 初始化（走本地混合召回；重排需付费 API，不在常规测试中触发——
+        #    重排链路由单测 fake-LLM 与 scripts/ 下的 20 题真实评估覆盖）
+        rag = RAGTool(storage_path="./qdrant_storage",
+                      hybrid_enabled=True, rerank_enabled=False)
         
         # 2. 查询
         results = rag.query("什么是RAG?", top_k=3)
@@ -78,7 +80,8 @@ class TestRAGPipelineWithMocks:
         mock_client.query_points.side_effect = Exception("向量库不可用")
         mock_embed.return_value = [0.1] * 768
         
-        rag = RAGTool(storage_path=":memory:")
+        rag = RAGTool(storage_path=":memory:",
+                      hybrid_enabled=False, rerank_enabled=False)
         
         with pytest.raises(RetrievalError):
             rag.query("测试查询")
@@ -99,7 +102,8 @@ class TestRAGPipelineWithMocks:
         mock_client.query_points.return_value = mock_result
         mock_embed.return_value = [0.1] * 768
         
-        rag = RAGTool(storage_path=":memory:")
+        rag = RAGTool(storage_path=":memory:",
+                      hybrid_enabled=False, rerank_enabled=False)
         results = rag.query("测试查询")
         
         # 空结果应该返回空列表，不应该崩溃

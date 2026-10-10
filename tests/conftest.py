@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 from core.config_manager import reset_config
 from core import document_manager as dm
 from core.document_manager import DocumentManager
+from agent.react_agent import ReActAgent
 
 
 @pytest.fixture(autouse=True)
@@ -61,6 +62,7 @@ def temp_config_file(temp_dir):
         "query": {
             "intent_enabled": True,
             "decomposition_enabled": True,
+            "rewrite_enabled": True,
             "max_sub_questions": 3
         },
         "logging": {
@@ -111,14 +113,15 @@ def mock_qdrant_client():
     client = MagicMock()
     
     # 设置默认返回值（模拟查询成功）
+    # 召回阶段 query_points 给出带 id 的点；取数阶段 client.retrieve 按 id 回查同一批记录
     mock_points = [
-        Mock(payload={
+        Mock(id=0, payload={
             "content": "Python是一种编程语言",
             "heading_path": "第1章 > Python简介",
             "start": 0,
             "end": 100
         }),
-        Mock(payload={
+        Mock(id=1, payload={
             "content": "Python语法简洁",
             "heading_path": "第2章 > Python特点",
             "start": 100,
@@ -127,6 +130,7 @@ def mock_qdrant_client():
     ]
     
     client.query_points.return_value.points = mock_points
+    client.retrieve.return_value = mock_points
     return client
 
 
@@ -157,6 +161,27 @@ def sample_invalid_queries():
         "a" * 10001,                  # 超长
         "<script>alert()</script>",   # XSS攻击
     ]
+
+
+@pytest.fixture
+def mock_query_processor():
+    """意图分类/问题分解/查询改写 Mock（三个开关默认开启）"""
+    qp = Mock()
+    qp.intent_enabled = True
+    qp.decomposition_enabled = True
+    qp.rewrite_enabled = True
+    return qp
+
+
+@pytest.fixture
+def make_react_agent():
+    """工厂函数：构造注入了 query_processor 的 ReActAgent"""
+    def _make(llm, query_processor, max_iterations=2):
+        agent = ReActAgent(llm, Mock(), max_iterations=max_iterations,
+                           query_processor=query_processor)
+        agent.tools.get_tool_descriptions.return_value = "知识库检索工具"
+        return agent
+    return _make
 
 
 @pytest.fixture

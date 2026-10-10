@@ -202,9 +202,10 @@ class DocumentManager:
         if not text.strip():
             raise DocumentManagerError(f"文档内容为空: {file_path}")
 
-        # ④ 分块（300/50 与 build_knowledge_base.py 保持一致，新旧 chunk 粒度统一）
+        # ④ 分块（参数从 config 读取，与 build_knowledge_base.py 共用同一配置，新旧 chunk 粒度统一）
+        config = get_config()
         paragraphs = split_by_headings(text)
-        chunks = chunk_by_tokens(paragraphs, 300, 50)
+        chunks = chunk_by_tokens(paragraphs, config.rag.chunk_size, config.rag.chunk_overlap)
         prepared = prepare_for_embedding(chunks)
 
         # ⑤ 向量化：每个 chunk 一个 point
