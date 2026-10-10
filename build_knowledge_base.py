@@ -5,10 +5,12 @@
 """
 import os
 from pathlib import Path
+from typing import Optional
 from core.rag_engine import (
     load_document, split_by_headings, chunk_by_tokens,
     prepare_for_embedding, build_vector_store, DOC_SOURCE_PREFIX
 )
+from core.config_manager import get_config
 from utils.logger import get_logger
 
 # 获取日志记录器
@@ -86,8 +88,7 @@ def build_vector_index(
     knowledge_file: str,
     storage_path: str = "./qdrant_storage",
     collection_name: str = "rag_collection",
-    chunk_tokens: int = 300,
-    overlap_tokens: int = 50
+    embed_model: Optional[str] = None,
 ):
     """
     构建向量索引（离线）
@@ -96,11 +97,16 @@ def build_vector_index(
         knowledge_file: 知识库文件路径
         storage_path: Qdrant 存储路径
         collection_name: 集合名称
-        chunk_tokens: 每个 Chunk 的 Token 数
-        overlap_tokens: Chunk 重叠的 Token 数
+        embed_model: Embedding 模型名（None=用 config.yaml 配置的模型）。
+                     不同模型向量维度不同，必须建到不同 collection，不能混写
     """
     logger.info("开始构建向量索引")
-    
+
+    # 分块参数从 config 读取（不再硬编码）
+    config = get_config()
+    chunk_tokens = config.rag.chunk_size
+    overlap_tokens = config.rag.chunk_overlap
+
     # 1. 加载文档
     logger.info(f"加载文档: {knowledge_file}")
     text = load_document(knowledge_file)
@@ -124,7 +130,8 @@ def build_vector_index(
     client = build_vector_store(
         prepared,
         collection_name=collection_name,
-        storage_path=storage_path
+        storage_path=storage_path,
+        embed_model=embed_model,
     )
     
     logger.info("向量索引构建完成")
@@ -132,6 +139,17 @@ def build_vector_index(
 
 def main():
     """主函数"""
+    import argparse
+    # 默认值取 config.yaml：不带参数运行时行为与以前完全一致
+    cfg = get_config().rag
+    parser = argparse.ArgumentParser(description="构建知识库向量索引")
+    parser.add_argument("--collection", default=cfg.collection_name,
+                        help=f"Qdrant 集合名（默认 {cfg.collection_name}）")
+    parser.add_argument("--embed-model", default=cfg.embedding_model,
+                        help=f"Embedding 模型名（默认 {cfg.embedding_model}）。"
+                             f"换模型必须同时换 --collection，向量维度不同不能混用")
+    args = parser.parse_args()
+
     script_dir = Path(__file__).parent
     docs_dir = script_dir / "data" / "docs"
     knowledge_file = script_dir / "data" / "knowledge.txt"
@@ -143,7 +161,9 @@ def main():
     print("="*80)
     print(f"\n📂 文档目录: {docs_dir}")
     print(f"📄 合并文件: {knowledge_file}")
-    print(f"💾 向量存储: {storage_path}\n")
+    print(f"💾 向量存储: {storage_path}")
+    print(f"📦 集合名称: {args.collection}")
+    print(f"🧮 Embedding 模型: {args.embed_model}\n")
     
     try:
         # 步骤 1：合并文档
@@ -155,9 +175,8 @@ def main():
         build_vector_index(
             knowledge_file=str(knowledge_file),
             storage_path=str(storage_path),
-            collection_name="rag_collection",
-            chunk_tokens=300,
-            overlap_tokens=50
+            collection_name=args.collection,
+            embed_model=args.embed_model,
         )
         
         logger.info("知识库构建完成")

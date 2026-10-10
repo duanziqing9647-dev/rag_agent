@@ -34,8 +34,9 @@ class ChunkFallbackConfig(BaseModel):
 
 class RAGConfig(BaseModel):
     """RAG 配置"""
-    embedding_model: str = "nomic-embed-text"
+    embedding_model: str = "bge-m3"
     storage_path: str = "./qdrant_storage"
+    # 集合名默认值保持通用名；实际线上集合由 config.yaml 指定（当前 rag_collection_bgem3）
     collection_name: str = "rag_collection"
     chunk_size: int = 300
     chunk_overlap: int = 50
@@ -43,6 +44,10 @@ class RAGConfig(BaseModel):
     min_score: float = 0.5
     hybrid_enabled: bool = True         # 混合召回总开关；true=向量+BM25 经 RRF 融合（默认），false=纯向量
     hybrid_recall_n: int = 10           # 混合模式下每路初召回候选数（融合池大小）
+    rerank_enabled: bool = True         # LLM 重排序开关；实测 MRR 0.517→0.867、未命中 8/20→1/20，默认开
+    rerank_model: str = "deepseek-chat" # 重排专用模型：高频结构化判断，须用非推理快模型（推理模型单题可达 125s 必超时）
+    rerank_candidate_n: int = 10        # 重排前先召回多少候选送 LLM
+    rerank_max_chunk_chars: int = 300   # 每个候选片段送入 LLM 时的最大字符数（控制上下文与费用）
     split_fallback: ChunkFallbackConfig = Field(default_factory=ChunkFallbackConfig)
 
 

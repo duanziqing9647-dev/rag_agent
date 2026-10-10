@@ -7,6 +7,9 @@ ollama
 # 向量数据库
 qdrant-client
 
+# 中文分词（BM25 混合召回用，纯 Python 无需下载模型）
+jieba>=0.42.1
+
 # 文档处理
 markitdown
 
