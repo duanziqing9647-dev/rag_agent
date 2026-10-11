@@ -31,6 +31,12 @@ rag:
   split_fallback:
     enabled: true                      # 总开关；false 则保持"只合并不拆"的旧行为
     prefer_sentence_boundary: true     # true=切点优先回退到句末标点；false=到点纯硬切
+  # ============ 长期记忆（第三层记忆）配置 ============
+  long_term_memory_enabled: true       # 长期记忆总开关；false=不入库也不检索
+  memory_collection_name: rag_memory   # 长期记忆独立集合名（与知识库隔离）
+  memory_quality_threshold: 4.0        # LLM 质量评分达到此值才入库（1-5，默认4）
+  memory_similarity_threshold: 0.85    # 去重相似度阈值，超过视为重复问题并更新
+  memory_top_k: 3                      # 检索历史记忆时返回的条数
 
 # ============ Agent 配置 ============
 agent:

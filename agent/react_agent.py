@@ -20,7 +20,8 @@ class ReActAgent:
     
     def __init__(self, llm_client: BaseLLMClient, tool_executor: ToolExecutor,
                  max_iterations: int = 5, context_manager: Optional[BaseContextStrategy] = None,
-                 query_processor: Optional[QueryProcessor] = None):
+                 query_processor: Optional[QueryProcessor] = None,
+                 long_term_memory=None):
         """
         初始化 ReAct Agent
         :param llm_client: LLM 客户端
@@ -28,12 +29,14 @@ class ReActAgent:
         :param max_iterations: 最大迭代次数
         :param context_manager: 多轮对话记忆（不传则无记忆，默认行为不变）
         :param query_processor: 查询处理器（不传则无意图分类/问题分解/查询改写，默认行为不变）
+        :param long_term_memory: 长期记忆（第三层，Qdrant 持久化；不传则不启用）
         """
         self.llm = llm_client
         self.tools = tool_executor
         self.max_iterations = max_iterations
         self.context_manager = context_manager
         self.query_processor = query_processor
+        self.long_term_memory = long_term_memory
         self.history = []  # 使用列表存储历史记录（单次 run 内的 ReAct 推理轨迹）
     
     def run(self, query: str) -> str:
@@ -70,7 +73,20 @@ class ReActAgent:
         
         # 构建初始 Prompt（注入多轮对话历史，无记忆模块时为空串）
         history = self.context_manager.get_context() if self.context_manager else ""
-        initial_prompt = self._build_initial_prompt(query, history, sub_queries, rewritten_queries)
+
+        # 长期记忆（第三层）：每轮自动检索历史高质量问答并注入 prompt
+        # 不交给 LLM 决策，由代码确定性执行；无长期记忆模块时为空串
+        memory_block = ""
+        if self.long_term_memory:
+            try:
+                mem_results = self.long_term_memory.retrieve(query)
+                if mem_results:
+                    memory_block = self.long_term_memory.format_results(mem_results)
+                    logger.info(f"长期记忆命中 {len(mem_results)} 条，已注入 prompt")
+            except Exception as e:
+                logger.warning(f"长期记忆检索失败（已降级，不影响回答）: {e}")
+
+        initial_prompt = self._build_initial_prompt(query, history, memory_block, sub_queries, rewritten_queries)
         
         for iteration in range(1, self.max_iterations + 1):
             logger.debug(f"开始第 {iteration} 轮迭代")
@@ -150,9 +166,20 @@ class ReActAgent:
         return fallback
 
     def _remember(self, question: str, answer: str) -> None:
-        """记录一轮问答（无记忆模块时静默跳过）"""
+        """记录一轮问答。
+
+        - 短期记忆：存入 context_manager（滑动窗口，内存，会话级）
+        - 长期记忆：存入 long_term_memory（Qdrant 持久化，跨会话）。
+          内部会先经 LLM 质量评分，未达阈值的回答（含兜底/闲聊）自动不入库。
+          评分失败/异常时静默降级，不影响回答主流程。
+        """
         if self.context_manager:
             self.context_manager.add(question, answer)
+        if self.long_term_memory:
+            try:
+                self.long_term_memory.maybe_store(question, answer)
+            except Exception as e:
+                logger.warning(f"长期记忆写入失败（已降级，不影响回答）: {e}")
     
     def _reply_chitchat(self, query: str) -> str:
         """闲聊应答：不触发检索，简短寒暄并引导用户询问技术问题"""
@@ -169,13 +196,23 @@ class ReActAgent:
         self._remember(query, reply)
         return reply
     
-    def _build_initial_prompt(self, query: str, history: str = "", sub_queries: Optional[List[str]] = None,
+    def _build_initial_prompt(self, query: str, history: str = "", memory_block: str = "",
+                              sub_queries: Optional[List[str]] = None,
                               rewritten_queries: Optional[List[str]] = None) -> str:
-        """构建初始 Prompt（history 为多轮对话历史；sub_queries 为拆分后的子问题；rewritten_queries 为改写后的专业检索词）"""
+        """构建初始 Prompt。
+
+        :param history: 多轮对话历史（短期记忆）
+        :param memory_block: 历史高质量问答（长期记忆，已格式化）；空串表示无命中
+        :param sub_queries: 拆分后的子问题
+        :param rewritten_queries: 改写后的专业检索词
+        """
         tool_descriptions = self.tools.get_tool_descriptions()
 
         # 有历史才插入【对话历史】块；无历史时 prompt 与原来一字不差
         history_block = f"\n{history}\n" if history else ""
+
+        # 有长期记忆才插入【历史记忆】块，引导 Agent 参考复用
+        memory_section = f"\n【历史记忆】\n{memory_block}\n" if memory_block else ""
 
         # 拆分成多个子问题时，注入【需覆盖的子问题】引导 Agent 逐一检索作答；单点问题不注入
         sub_queries_block = ""
@@ -232,6 +269,7 @@ Thought: 知识库返回了详细信息，我现在可以基于这些内容回�
 Final Answer: 根据知识库文档，RAG（Retrieval-Augmented Generation，检索增强生成）是一种结合信息检索和文本生成的技术。它的核心思想是先从知识库中检索相关文档，再基于这些文档生成答案，从而提高答案的准确性和可靠性。简单来说，就是"先查资料，再作答"。（信息来源：知识库文档）
 
 {history_block}
+{memory_section}
 {sub_queries_block}{rewrite_block}用户问题: {query}
 
 开始工作:

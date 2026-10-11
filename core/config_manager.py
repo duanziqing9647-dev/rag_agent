@@ -49,6 +49,12 @@ class RAGConfig(BaseModel):
     rerank_candidate_n: int = 10        # 重排前先召回多少候选送 LLM
     rerank_max_chunk_chars: int = 300   # 每个候选片段送入 LLM 时的最大字符数（控制上下文与费用）
     split_fallback: ChunkFallbackConfig = Field(default_factory=ChunkFallbackConfig)
+    # ============ 长期记忆（第三层记忆）配置 ============
+    long_term_memory_enabled: bool = True       # 长期记忆总开关；false=不入库也不检索
+    memory_collection_name: str = "rag_memory"  # 长期记忆独立集合名（与知识库隔离）
+    memory_quality_threshold: float = 4.0        # LLM 质量评分达到此值才入库（1-5，默认4）
+    memory_similarity_threshold: float = 0.85    # 去重相似度阈值，超过视为重复问题并更新
+    memory_top_k: int = 3                         # 检索历史记忆时返回的条数
 
 
 class AgentConfig(BaseModel):

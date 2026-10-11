@@ -384,7 +384,12 @@ def chunk_by_tokens(paragraphs: List[Dict], chunk_tokens: int, overlap_tokens: i
 
 
 def prepare_for_embedding(chunks: List[Dict]) -> List[Dict]:
-    """准备用于 Embedding 的文本（拼接章节标题）"""
+    """准备用于 Embedding 的文本（拼接章节标题）
+
+    历史尝试（2026-10-10 A/B，已否决）：曾把合并块 sections 的全部小节短标题拼进前缀，
+    20 题实测有 7 题（8/10/13/14/15/16/19）目标块掉出 hybrid top10 候选池——多标题会稀释
+    块的主题区分度，得不偿失；且目标题 3/12 在原方案下本就排第 1。故维持只拼主标题。
+    """
     out = []
     for c in chunks:
         content = c["content"]

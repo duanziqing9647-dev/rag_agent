@@ -15,6 +15,7 @@ from utils.exceptions import AgentRAGException, InvalidQueryError, ValidationExc
 from core.document_manager import DocumentManager
 from core.context_manager import SlidingWindowContext
 from core.query_processor import QueryProcessor
+from core.long_term_memory import LongTermMemory
 
 # 获取日志记录器
 logger = get_logger(__name__)
@@ -139,7 +140,21 @@ def run_chat(config, context_manager):
             description="从本地知识库中检索信息",
             parameters={"query": "查询问题（字符串）"}
         )
-        
+
+        # 3.5 长期记忆（第三层）：复用 RAGTool 的 Qdrant client，避免同进程双 client 文件锁
+        # 不再注册为工具；改为每轮自动检索注入 prompt（确定性生效，不依赖 LLM 决策）
+        long_term_memory = None
+        if rag_config.long_term_memory_enabled:
+            long_term_memory = LongTermMemory(
+                client=rag_tool.client,
+                collection_name=rag_config.memory_collection_name,
+                llm_client=llm,
+                quality_threshold=rag_config.memory_quality_threshold,
+                similarity_threshold=rag_config.memory_similarity_threshold,
+                top_k=rag_config.memory_top_k,
+            )
+            logger.info(f"长期记忆已启用: collection={rag_config.memory_collection_name}")
+
         # 4. 创建 Query 处理器（意图分类 + 问题分解 + 查询改写，复用同一个 LLM，开关从配置读取）
         query_processor = QueryProcessor(
             llm,
@@ -152,7 +167,8 @@ def run_chat(config, context_manager):
         # 5. 创建 ReAct Agent（从配置读取参数，注入菜单层的记忆对象）
         agent = ReActAgent(llm, executor, max_iterations=config.agent.max_iterations,
                            context_manager=context_manager,
-                           query_processor=query_processor)
+                           query_processor=query_processor,
+                           long_term_memory=long_term_memory)
         
     except ValueError as e:
         logger.error(f"配置错误: {e}")
