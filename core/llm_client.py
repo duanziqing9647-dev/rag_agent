@@ -228,7 +228,7 @@ class OpenAIClient(BaseLLMClient):
 class OllamaClient(BaseLLMClient):
     """Ollama 本地模型客户端"""
     
-    def __init__(self, model: str = "deepseek-r1:7b"):
+    def __init__(self, model: str = "qwen2.5:7b"):
         """
         :param model: Ollama 模型名称
         """
@@ -254,7 +254,7 @@ class OllamaClient(BaseLLMClient):
                 model=self.model,
                 prompt=prompt,
                 stream=False,
-                options={"temperature": temperature}
+                options={"temperature": temperature, "num_ctx": 8192}
             )
             return resp["response"]
         except Exception as e:
@@ -271,7 +271,7 @@ class OllamaClient(BaseLLMClient):
                 model=self.model,
                 prompt=prompt,
                 stream=True,
-                options={"temperature": temperature}
+                options={"temperature": temperature, "num_ctx": 8192}
             ):
                 content = chunk.get("response", "")
                 print(content, end="", flush=True)
@@ -294,7 +294,7 @@ class OllamaClient(BaseLLMClient):
                 model=self.model,
                 messages=messages,
                 stream=False,
-                options={"temperature": temperature}
+                options={"temperature": temperature, "num_ctx": 8192}
             )
             return resp["message"]["content"]
         except Exception as e:
@@ -311,7 +311,7 @@ class OllamaClient(BaseLLMClient):
                 model=self.model,
                 messages=messages,
                 stream=True,
-                options={"temperature": temperature}
+                options={"temperature": temperature, "num_ctx": 8192}
             ):
                 content = chunk["message"]["content"]
                 print(content, end="", flush=True)
@@ -363,7 +363,7 @@ def create_llm_client(
         return OpenAIClient(model=model, api_key=api_key, base_url=base_url)
     
     elif provider == "ollama":
-        model = model or "deepseek-r1:7b"
+        model = model or "qwen2.5:7b"
         return OllamaClient(model=model)
     
     else:

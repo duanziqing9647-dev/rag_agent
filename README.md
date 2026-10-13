@@ -77,23 +77,65 @@ pytest                 # 运行全部测试并生成覆盖率报告（htmlcov/�
 
 ## 评估体系
 
-三层评估回答"检索 + 生成到底行不行"，输出一份 Markdown 报告：
+项目配备**三套测试集 + 统一评估脚本**，量化覆盖 Agent 的检索、生成、记忆三大能力。
+
+### 测试集（708 题，全部项目自带，无需联网下载）
+
+| 测试集 | 题数 | 数据来源 | 考察能力 |
+|--------|:---:|---------|---------|
+| 自建测试集 | 38 | `data/docs/` 10 篇技术文档 | 端到端：检索+生成+工具调用+拒答+模糊处理 |
+| CRUD-RAG | 200 | 中文新闻问答基准 | 纯检索质量（MRR/Recall/nDCG） |
+| LongMemEval | 470 | 中文跨会话记忆基准 | 长期记忆检索（recall_any@K） |
+
+原始 benchmark 数据存放在 `data/eval/benchmarks/`（CRUD-RAG 26M + LongMemEval 压缩版 75M），均为项目固定资产。
+
+### 一键使用
+
+```bash
+# 1. 准备评估数据（把项目自带的 benchmark 数据导入向量库）
+./setup_eval.sh
+
+# 2. 运行统一评估（708 题，输出 0-100 总分）
+./run_eval.sh --full
+```
+
+首次使用只需运行 `./setup_eval.sh` 一次（约 15 分钟，索引到本地 Qdrant），之后直接 `./run_eval.sh --full` 即可。
+
+> 如需重新从网上下载 benchmark 原始数据：`./setup_eval.sh --download`
+
+### 总分构成（0-100）
+
+| 维度 | 权重 | 指标 |
+|------|:---:|------|
+| 检索质量 | 40% | CRUD-RAG 的 MRR(15%) + nDCG(10%) + Recall(10%) + 自建集检索(5%) |
+| 端到端能力 | 30% | Faithfulness(12%) + Relevance(12%) + 工具成功率(3%) + 效率(3%) |
+| 长期记忆 | 30% | LongMemEval 的 recall_any@K(30%) |
+
+评估结果输出到 `data/eval/full_eval_时间戳.md`（报告）和 `.json`（明细）。
+
+### 评估脚本说明
+
+| 脚本 | 作用 |
+|------|------|
+| `setup_eval.sh` | 一键准备：索引 CRUD-RAG + LongMemEval 到向量库，合并测试集 |
+| `run_eval.sh` | 评估入口：`--full` 统一评估，`--crud` 只跑检索，默认只跑端到端 |
+| `scripts/run_full_evaluation.py` | 统一评估主脚本，分流三类测试集并加权汇总 |
+| `scripts/load_crud_rag.py` | CRUD-RAG 数据导入（默认读本地，`--download` 联网） |
+| `scripts/load_longmemeval.py` | LongMemEval 数据导入（默认读本地 .gz，`--download` 联网） |
+| `scripts/merge_eval_sets.py` | 合并三个测试集为 `full_eval_set.json` |
+
+### 旧版评估脚本（保留）
+
+- `scripts/run_agent_evaluation.py`：端到端评估（只跑自建集，38 题）
+- `scripts/run_retrieval_comparison.py`：检索模式对比（vector / hybrid / rerank）
+
+### 三层评估指标（`core/evaluator/`）
 
 | 层 | 回答的问题 | 指标 | 方式 |
 |----|-----------|------|------|
 | ① 检索定位 | 有没有找对文档/章节 | P@K / R@K / MRR / nDCG | 纯函数，文档名相等 + 章节子串两级命中 |
 | ② 检索内容 | 片段内容是否真的包含答案 | Content@K | LLM 判相关度 0/1/2 |
 | ③ 生成质量 | 答案是否忠实、是否答到点上 | Faithfulness / Relevance | LLM-as-Judge |
-
-运行评估（需先构建知识库）：
-
-```bash
-python scripts/run_evaluation.py
-```
-
-报告生成到 `data/eval/report_时间戳.md`，包含逐条明细、汇总均值、失败案例分析。
-
-**测试集**：`data/eval/test_set.json` 中每条含 `question`、`relevant_docs`（`doc` + `key_sections` 两级标注）与 `reference_answer`。**更换知识库时无需改动任何评估代码**，只需重新构建向量库、并按新文档的实际标题重写 test_set.json 即可。
 
 ## 设计取舍
 

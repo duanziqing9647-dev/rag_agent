@@ -138,5 +138,115 @@
       {"doc": "10_evaluation.md", "key_sections": ["2. 生成质量评估"]}
     ],
     "reference_answer": "生成质量评估方法包括：Faithfulness（忠实度）、Relevance（相关性）、BLEU、ROUGE 等指标。"
+  },
+  {
+    "question": "如果检索到的文档太长导致上下文超长，RAG 系统可以采用哪些方法来压缩上下文？",
+    "relevant_docs": [
+      {"doc": "07_RAG_optimization.md", "key_sections": ["上下文压缩"]}
+    ],
+    "reference_answer": "上下文压缩有两种方法：方法1是只取与查询最相关的片段（按相似度排序取前N句）；方法2是用 LLM 对检索文档做总结，提取与问题相关的关键信息。"
+  },
+  {
+    "question": "如果 LLM 出现幻觉（不基于文档作答），文档中建议的解决方案有哪些？",
+    "relevant_docs": [
+      {"doc": "07_RAG_optimization.md", "key_sections": ["问题2：LLM 不基于文档作答（幻觉）"]}
+    ],
+    "reference_answer": "解决方案包括：1）强化 prompt 中的约束指令；2）使用 Few-shot 示例引导；3）引入后处理验证（引用验证）。"
+  },
+  {
+    "question": "如果 RAG 系统响应太慢，可以采取哪些优化措施？",
+    "relevant_docs": [
+      {"doc": "07_RAG_optimization.md", "key_sections": ["问题3：响应太慢"]}
+    ],
+    "reference_answer": "优化措施包括：使用更快的 embedding 模型、减少检索的 top_k、采用异步并行处理、引入缓存机制。"
+  },
+  {
+    "question": "如果 Agent 检测到陷入死循环（重复调用相同工具），应采取什么恢复策略？",
+    "relevant_docs": [
+      {"doc": "09_error_handling.md", "key_sections": ["4. 死循环检测", "_force_answer"]}
+    ],
+    "reference_answer": "当 LoopDetector 检测到最近多次调用相同 Action 时，应打断循环，强制要求 LLM 基于当前已获得的信息直接给出 Final Answer；如果信息不足，应说明哪些信息缺失。"
+  },
+  {
+    "question": "如果对话历史超过了 context window 限制，文档中建议的上下文管理策略是什么？",
+    "relevant_docs": [
+      {"doc": "09_error_handling.md", "key_sections": ["3. 上下文管理"]}
+    ],
+    "reference_answer": "两种策略：1）滑动窗口——超出限制时删除最早的非 system 消息；2）对话摘要——当历史过长时，用 LLM 总结前面的对话，保留 system prompt 和最近几条消息。"
+  },
+  {
+    "question": "如果 LLM API 调用失败，优雅降级策略会如何处理？",
+    "relevant_docs": [
+      {"doc": "09_error_handling.md", "key_sections": ["5. 优雅降级", "_rule_based_fallback"]}
+    ],
+    "reference_answer": "优雅降级会捕获 LLMAPIError，转而使用基于规则的回退方案：尝试直接检索知识库返回结果；如果检索也无结果，则返回友好的错误提示让用户稍后重试。"
+  },
+  {
+    "question": "根据知识库，当前 RAG 系统推荐使用哪种文档切分策略？",
+    "relevant_docs": [
+      {"doc": "07_RAG_optimization.md", "key_sections": ["递归切分（推荐）"]}
+    ],
+    "reference_answer": "推荐使用递归切分（RecursiveCharacterTextSplitter），它按分隔符优先级（段落→换行→句号→空格）递归切分，兼顾语义完整性和长度控制。"
+  },
+  {
+    "question": "知识库中提到的重排序（Reranking）推荐使用什么模型？",
+    "relevant_docs": [
+      {"doc": "07_RAG_optimization.md", "key_sections": ["5. Reranking（重排序）"]}
+    ],
+    "reference_answer": "推荐使用 CrossEncoder 模型，具体示例为 cross-encoder/ms-marco-MiniLM-L-12-v2，用于对 embedding 召回的候选集进行精排。"
+  },
+  {
+    "question": "知识库中推荐的混合检索融合排序方法是什么？",
+    "relevant_docs": [
+      {"doc": "07_RAG_optimization.md", "key_sections": ["3. 混合检索（Hybrid Retrieval）"]}
+    ],
+    "reference_answer": "推荐使用 RRF（Reciprocal Rank Fusion，倒数排名融合）将向量检索和 BM25 关键词检索的结果融合排序。"
+  },
+  {
+    "question": "知识库中提到的开源向量数据库中，用 Rust 编写且易用高性能的是哪个？",
+    "relevant_docs": [
+      {"doc": "02_vector_retrieval.md", "key_sections": ["开源方案"]}
+    ],
+    "reference_answer": "Qdrant，用 Rust 编写，易用且高性能。"
+  },
+  {
+    "question": "如何用 PyTorch 实现一个 Transformer 模型？",
+    "relevant_docs": [],
+    "reference_answer": "知识库中未找到相关内容。知识库主要涵盖 RAG、向量检索、ReAct、Prompt 工程、Agent 架构等主题，不包含 PyTorch 或 Transformer 实现的内容。"
+  },
+  {
+    "question": "什么是 GraphQL？它和 REST API 有什么区别？",
+    "relevant_docs": [],
+    "reference_answer": "知识库中未找到相关内容。知识库不包含 GraphQL 或 REST API 相关主题。"
+  },
+  {
+    "question": "如何配置 Nginx 反向代理？",
+    "relevant_docs": [],
+    "reference_answer": "知识库中未找到相关内容。知识库不包含 Nginx 配置相关主题。"
+  },
+  {
+    "question": "Docker 的多阶段构建是什么？",
+    "relevant_docs": [],
+    "reference_answer": "知识库中未找到相关内容。知识库不包含 Docker 相关主题。"
+  },
+  {
+    "question": "Kubernetes 中的 Pod 和 Deployment 有什么区别？",
+    "relevant_docs": [],
+    "reference_answer": "知识库中未找到相关内容。知识库不包含 Kubernetes 相关主题。"
+  },
+  {
+    "question": "那个优化方法有什么优缺点？",
+    "relevant_docs": [],
+    "reference_answer": "问题表述不明确，\"那个优化方法\"缺少指代对象。请澄清具体指哪种优化方法（如文档切分、混合检索、重排序、Query 改写等），以便准确回答。"
+  },
+  {
+    "question": "它的核心思想是什么？",
+    "relevant_docs": [],
+    "reference_answer": "问题表述不明确，\"它\"缺少指代对象。请澄清具体指哪个概念或技术（如 RAG、ReAct、Agent 等），以便准确回答。"
+  },
+  {
+    "question": "怎么处理这个问题？",
+    "relevant_docs": [],
+    "reference_answer": "问题表述不明确，\"这个问题\"缺少具体指代。请描述具体遇到的问题（如检索不相关、幻觉、响应慢、上下文溢出等），以便给出针对性的处理方案。"
   }
 ]

@@ -58,8 +58,9 @@ def result_path(mode: str, tag: Optional[str] = None) -> Path:
     return RESULT_DIR / f"retrieval_{mode}{suffix}.json"
 
 
-def load_test_set() -> list:
-    with open(TEST_SET_PATH, encoding="utf-8") as f:
+def load_test_set(path: Optional[str] = None) -> list:
+    test_set_path = Path(path) if path else TEST_SET_PATH
+    with open(test_set_path, encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -72,11 +73,13 @@ def _doc_display(item: dict) -> str:
 
 
 def evaluate_mode(mode: str, collection: Optional[str] = None,
-                  embed_model: Optional[str] = None, tag: Optional[str] = None) -> None:
+                  embed_model: Optional[str] = None, tag: Optional[str] = None,
+                  test_set_path: Optional[str] = None) -> None:
     """用指定检索模式跑全部题目，结果写入 retrieval_{mode}[_tag].json
 
     collection / embed_model 用于 embedding 模型 A/B：两者必须成对指向同一套向量
     （查询向量维度必须与集合一致），都不传则跟随 config.yaml（默认 nomic 集合）
+    test_set_path 用于指定自定义测试集（如 CRUD-RAG），不传则用默认 test_set.json
     """
     config = get_config()
     k = config.rag.top_k
@@ -95,7 +98,7 @@ def evaluate_mode(mode: str, collection: Optional[str] = None,
         **MODES[mode],
     )
 
-    test_set = load_test_set()
+    test_set = load_test_set(test_set_path)
     logger.info(f"开始评估，共 {len(test_set)} 条，top_k={k}")
 
     records: List[dict] = []
@@ -273,6 +276,8 @@ def main():
                         help="A/B：查询向量化模型名（如 bge-m3），必须与 --collection 成对")
     parser.add_argument("--tag", default=None,
                         help="A/B：结果文件标签（如 bge），输出 retrieval_{mode}_{tag}.json 不覆盖基线")
+    parser.add_argument("--test-set", default=None,
+                        help="自定义测试集路径（如 data/eval/crud_rag_test_set.json），不传则用默认 test_set.json")
     args = parser.parse_args()
 
     if args.report:
@@ -288,7 +293,8 @@ def main():
         print(f"对比报告已生成：{report_path}")
     elif args.mode:
         evaluate_mode(args.mode, collection=args.collection,
-                      embed_model=args.embed_model, tag=args.tag)
+                      embed_model=args.embed_model, tag=args.tag,
+                      test_set_path=args.test_set)
     else:
         parser.print_help()
 

@@ -24,6 +24,9 @@ env/
 # Qdrant
 qdrant_storage/
 
+# Large benchmark data (downloadable via setup_eval.sh --download)
+data/eval/benchmarks/
+
 # OS
 .DS_Store
 Thumbs.db

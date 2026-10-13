@@ -164,11 +164,13 @@ class RAGTool:
         if rerank_enabled:
             try:
                 llm_cfg = get_config().llm
+                # 重排模型按 provider 自适应：
+                # - API 模式（openai）：用独立快模型 deepseek-chat，避免推理模型超时
+                # - 本地模式（ollama）：直接复用主模型，本地通常只部署一个模型
+                rerank_model = rag_cfg.rerank_model if llm_cfg.provider == "openai" else llm_cfg.model
                 llm = create_llm_client(
                     provider=llm_cfg.provider,
-                    # 重排用独立快模型（rerank_model），而非主生成模型 llm_cfg.model：
-                    # 重排高频且结构化，推理模型单题约 125s 会撞上 30s 超时导致必然降级
-                    model=rag_cfg.rerank_model,
+                    model=rerank_model,
                     api_key=llm_cfg.api_key,
                     base_url=llm_cfg.base_url,
                 )
@@ -177,7 +179,7 @@ class RAGTool:
                     candidate_n=rerank_candidate_n,
                     max_chunk_chars=rerank_max_chunk_chars,
                 )
-                logger.info(f"已启用 LLM 重排序，候选池 {rerank_candidate_n} 个，每段最多 {rerank_max_chunk_chars} 字")
+                logger.info(f"已启用 LLM 重排序（模型: {rerank_model}），候选池 {rerank_candidate_n} 个，每段最多 {rerank_max_chunk_chars} 字")
             except Exception as e:
                 logger.warning(f"LLM 重排器初始化失败，沿用普通召回: {e}")
 

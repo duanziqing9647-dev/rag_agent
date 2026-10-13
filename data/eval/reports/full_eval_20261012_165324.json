@@ -1,0 +1,42 @@
+{
+  "timestamp": "2026-10-12 16:53:24",
+  "breakdown": {
+    "检索质量": 34.755052453693786,
+    "端到端能力": 22.231578947368423,
+    "长期记忆": 29.297872340425528,
+    "总分": 86.28
+  },
+  "e2e_summary": {
+    "count": 38,
+    "mrr": 0.6403508771929824,
+    "ndcg_at_k": 0.6665866476491725,
+    "recall_at_k": 0.7368421052631579,
+    "precision_at_k": 0.3684210526315789,
+    "faithfulness": 0.5394736842105263,
+    "relevance": 0.9605263157894737,
+    "tool_success_rate": 0.9210526315789473,
+    "avg_latency": 68.18936842105263,
+    "avg_iterations": 0.10526315789473684,
+    "efficiency_score": 0.48947368421052634
+  },
+  "retrieval_summary": {
+    "count": 200,
+    "mrr": 0.9083333333333333,
+    "ndcg_at_k": 0.916996473439554,
+    "recall_at_k": 0.8758333333333332,
+    "precision_at_k": 0.48166666666666663,
+    "miss_count": 9
+  },
+  "memory_summary": {
+    "count": 470,
+    "recall_any_at_k": 0.9765957446808511,
+    "by_type": {
+      "single-session-user": 1.0,
+      "multi-session": 0.9834710743801653,
+      "single-session-preference": 0.9333333333333333,
+      "temporal-reasoning": 0.9606299212598425,
+      "knowledge-update": 1.0,
+      "single-session-assistant": 0.9642857142857143
+    }
+  }
+}
