@@ -17,8 +17,12 @@ from core.long_term_memory import LongTermMemory
 # ---------- 假依赖 ----------
 
 def _fake_embed(text: str):
-    """基于文本哈希生成定长向量，保证相同文本向量相同、不同文本向量有差异。"""
-    h = hash(text) & 0xFFFFFFFF
+    """基于文本生成定长向量，保证相同文本向量相同、不同文本向量有差异。
+
+    用 hashlib 而非内置 hash()，避免 PYTHONHASHSEED 随机化导致测试偶发失败。
+    """
+    import hashlib
+    h = int(hashlib.md5(text.encode("utf-8")).hexdigest(), 16)
     # 生成 8 维向量，不同文本向量夹角不同
     vec = [((h >> (i * 4)) & 0xFF) / 255.0 for i in range(8)]
     # 归一化为单位向量（余弦相似度直接做点积）

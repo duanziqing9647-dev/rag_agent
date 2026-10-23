@@ -1,0 +1,16 @@
+{
+  "v1v2_nomic_vector": {
+    "count": 200,
+    "mrr": 0.3658,
+    "ndcg": 0.3818,
+    "recall": 0.3592,
+    "miss": 113
+  },
+  "v3v4_bgem3_hybrid": {
+    "count": 200,
+    "mrr": 0.8817,
+    "ndcg": 0.8976,
+    "recall": 0.85,
+    "miss": 9
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "v1": {
+    "faithfulness": 0.4211,
+    "relevance": 0.3684,
+    "latency_avg": 16.22,
+    "count": 38,
+    "errors": 0
+  },
+  "v2": {
+    "faithfulness": 0.4868,
+    "relevance": 0.5,
+    "latency_avg": 44.45,
+    "count": 38,
+    "errors": 0
+  },
+  "v3": {
+    "faithfulness": 0.5658,
+    "relevance": 0.4474,
+    "latency_avg": 121.8,
+    "count": 38,
+    "errors": 0
+  },
+  "v4": {
+    "faithfulness": 0.7895,
+    "relevance": 0.7368,
+    "latency_avg": 19.47,
+    "count": 38,
+    "errors": 0
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "collection": "crud_rag_bench_nomic",
+  "count": 200,
+  "mrr": 0.3658,
+  "ndcg": 0.3818,
+  "recall": 0.3592,
+  "miss": 113
+}

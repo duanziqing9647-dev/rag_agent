@@ -14,7 +14,7 @@ class TestOllamaClient:
         mock_ollama.generate.return_value = {"response": "生成结果"}
         client = OllamaClient("test-model")
         assert client.generate("问题", temperature=0.2) == "生成结果"
-        mock_ollama.generate.assert_called_once_with(model="test-model", prompt="问题", stream=False, options={"temperature": 0.2})
+        mock_ollama.generate.assert_called_once_with(model="test-model", prompt="问题", stream=False, options={"temperature": 0.2, "num_ctx": 8192})
 
     @patch("core.llm_client.ollama", create=True)
     def test_generate_stream_concatenates_chunks(self, mock_ollama):
