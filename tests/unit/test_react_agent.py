@@ -57,6 +57,14 @@ class TestReActAgent:
     def test_parse_final_answer(self, agent):
         assert agent._parse_final_answer("Thought: 总结\nFinal Answer:  最终结果  ") == "最终结果"
 
+    def test_prompt_requires_numbered_citations(self, agent):
+        """Prompt 需要明确要求答案使用 Observation 里的 [n] 编号"""
+        agent.tools.get_tool_descriptions.return_value = "工具名称: knowledge_base"
+        prompt = agent._build_initial_prompt("什么是 RAG")
+        assert "来源编号" in prompt
+        assert "[1]" in prompt
+        assert "不得自造编号" in prompt
+
     @patch("agent.react_agent.logger")
     def test_run_returns_final_answer_without_tool_call(self, logger, agent):
         agent.llm.generate.return_value = "Thought: 已知答案\nFinal Answer: 这是答案"

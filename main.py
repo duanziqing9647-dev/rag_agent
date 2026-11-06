@@ -39,46 +39,119 @@ def main():
     context_manager = SlidingWindowContext(window_size=config.context.window_size)
 
     # 主菜单：文档管理与聊天分离
-    # 放在聊天初始化之前的原因：RAGTool 持有向量库独占锁，初始化后无法再添加文档
+    # 放在聊天初始化之前的原因：RAGTool 持有向量库独占锁，初始化后无法再操作文档
     while True:
         print(f"\n{'='*60}")
         print("📋 Agent RAG 系统")
         print("  1. 添加文档到知识库")
-        print("  2. 进入聊天")
-        print("  3. 退出")
+        print("  2. 管理已添加文档（查看 / 更新 / 移除）")
+        print("  3. 进入聊天")
+        print("  4. 退出")
         print(f"{'='*60}")
         try:
-            choice = input("请选择 (1/2/3): ").strip()
+            choice = input("请选择 (1/2/3/4): ").strip()
         # 处理 Ctrl+C 中断
         except KeyboardInterrupt:
             print("\n👋 再见!")
             break
 
         if choice == "1":
-            # 添加文档：此时 RAGTool 未初始化，向量库锁空闲
-            while True:
-                try:
-                    path = input("📄 文档路径（PDF/Markdown/TXT/Word，回车返回菜单）: ").strip()
-                except KeyboardInterrupt:
-                    print()
-                    break
-                if not path:
-                    break
-                try:
-                    result = DocumentManager().add(path)
-                except AgentRAGException as e:
-                    # 事件走 logger（上屏 + 留痕）；DocumentManager 内部抛异常时未记日志，这里补记
-                    logger.warning(f"文档添加失败: {path} - {e}")
+            add_document_interactive()
 
         elif choice == "2":
-            run_chat(config, context_manager)
+            manage_documents_interactive()
 
         elif choice == "3":
+            run_chat(config, context_manager)
+
+        elif choice == "4":
             print("👋 再见!")
             break
 
         else:
-            print("⚠️ 无效选择，请输入 1/2/3")
+            print("⚠️ 无效选择，请输入 1/2/3/4")
+
+
+def add_document_interactive():
+    """交互式添加文档（此时 RAGTool 未初始化，向量库锁空闲）"""
+    while True:
+        try:
+            path = input("📄 文档路径（PDF/Markdown/TXT/Word，回车返回菜单）: ").strip()
+        except KeyboardInterrupt:
+            print()
+            break
+        if not path:
+            break
+        try:
+            result = DocumentManager().add(path)
+            print(f"✅ 已添加: {result['file']}（{result['chunk_count']} 个分块）")
+        except AgentRAGException as e:
+            # 事件走 logger（上屏 + 留痕）；DocumentManager 内部抛异常时未记日志，这里补记
+            logger.warning(f"文档添加失败: {path} - {e}")
+
+
+def manage_documents_interactive():
+    """查看 / 更新 / 移除已添加文档（更新为整篇替换）"""
+    while True:
+        print(f"\n{'='*60}")
+        print("📂 文档管理")
+        print("  1. 查看已添加文档")
+        print("  2. 更新文档（整篇替换）")
+        print("  3. 移除文档")
+        print("  4. 返回")
+        print(f"{'='*60}")
+        try:
+            choice = input("请选择 (1/2/3/4): ").strip()
+        except KeyboardInterrupt:
+            print()
+            return
+
+        if choice == "1":
+            docs = DocumentManager().list()
+            if not docs:
+                print("📭 暂无已登记文档")
+                continue
+            print(f"📚 共 {len(docs)} 篇：")
+            for idx, doc in enumerate(docs, 1):
+                origin_label = "离线" if doc.get("origin") == "offline" else "动态"
+                print(f"  {idx}. [{origin_label}] {doc['path']}"
+                      f"（{doc['chunk_count']} 个分块，添加于 {doc['added_at']}）")
+
+        elif choice == "2":
+            path = _prompt_document_path("🔄 要更新的文档路径（回车返回）: ")
+            if not path:
+                continue
+            try:
+                result = DocumentManager().update(path)
+                print(f"✅ 已更新: {result['file']}"
+                      f"（{result['previous_chunk_count']} → {result['chunk_count']} 个分块）")
+            except AgentRAGException as e:
+                logger.warning(f"文档更新失败: {path} - {e}")
+
+        elif choice == "3":
+            path = _prompt_document_path("🗑️ 要移除的文档路径（回车返回）: ")
+            if not path:
+                continue
+            try:
+                result = DocumentManager().remove(path)
+                print(f"✅ 已移除: {result['file']}（{result['chunk_count']} 个分块）")
+            except AgentRAGException as e:
+                logger.warning(f"文档移除失败: {path} - {e}")
+
+        elif choice == "4":
+            return
+
+        else:
+            print("⚠️ 无效选择，请输入 1/2/3/4")
+
+
+def _prompt_document_path(prompt: str) -> str:
+    """读取文档路径，Ctrl+C 视为返回"""
+    try:
+        return input(prompt).strip()
+    except KeyboardInterrupt:
+        print()
+        return ""
 
 
 def run_chat(config, context_manager):
@@ -196,10 +269,10 @@ def run_chat(config, context_manager):
     print(f"\n{'='*60}\n")
     
     # 交互式问答
-    chat_loop(agent)
+    chat_loop(agent, rag_tool)
 
 
-def chat_loop(agent):
+def chat_loop(agent, rag_tool):
     """交互式问答循环（exit / Ctrl+C / 系统错误时返回主菜单）"""
     while True:
         try:
@@ -218,13 +291,23 @@ def chat_loop(agent):
             logger.info(f"用户提问: {user_input}")
             agent_start = time.perf_counter()
 
+            # 每轮开始重置来源编号，保证答案里的 [n] 与本轮来源清单一一对应
+            rag_tool.reset_citations()
             answer = agent.run(user_input)
 
             agent_elapsed = time.perf_counter() - agent_start
 
             logger.info(f"Agent推理耗时: {agent_elapsed:.2f}秒")
+            sources = rag_tool.get_citations()
             print(f"\n{'='*60}")
             print(f"🎯 最终答案:\n{answer}")
+            if sources:
+                print(f"\n📚 参考来源:")
+                for source in sources:
+                    label = source["doc"]
+                    if source["section"]:
+                        label += f" > {source['section']}"
+                    print(f"  [{source['index']}] {label}")
             print(f"{'='*60}\n")
 
         except KeyboardInterrupt:

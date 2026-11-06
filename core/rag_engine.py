@@ -7,7 +7,7 @@ os.environ.setdefault("NO_PROXY", "127.0.0.1,localhost")
 import ollama  # 仅用于 Embedding
 from markitdown import MarkItDown
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, VectorParams, PointStruct
+from qdrant_client.models import Distance, VectorParams
 from typing import List, Dict, TYPE_CHECKING, Optional
 from .config_manager import get_config
 from utils.logger import get_logger
@@ -473,52 +473,36 @@ def get_qdrant_client(storage_path: Optional[str] = None) -> QdrantClient:
         )
 
 
-def build_vector_store(chunks: List[Dict], collection_name: Optional[str] = None, 
-                      storage_path: Optional[str] = None, embed_model: Optional[str] = None) -> QdrantClient:
-    """构建向量数据库（本地文件持久化）
-    
-    :param chunks: 文档分块列表
-    :param collection_name: 集合名称（不指定则从配置读取）
+def ensure_collection(storage_path: Optional[str] = None,
+                      collection_name: Optional[str] = None,
+                      embed_model: Optional[str] = None) -> bool:
+    """确保集合存在（不删除已有数据）；不存在时探测向量维度并创建
+
     :param storage_path: 存储路径（不指定则从配置读取）
+    :param collection_name: 集合名称（不指定则从配置读取）
     :param embed_model: Embedding 模型名称（不指定则从配置读取）
-    :return: Qdrant 客户端
+    :return: True=本次新建集合，False=集合已存在
     """
-    # 从配置文件获取默认值
     config = get_config()
     collection_name = collection_name or config.rag.collection_name
     storage_path = storage_path or config.rag.storage_path
-    
+
     client = get_qdrant_client(storage_path)
-    
-    # 如果集合已存在，先删除（重建模式）
     try:
-        client.delete_collection(collection_name=collection_name)
-        logger.info(f"删除旧集合: {collection_name}")
-    except Exception:
-        pass
-    
-    # 创建新集合
-    # 维度不再硬编码：先用实际使用的 embedding 模型嵌入一句探测文本，
-    # 以返回向量的真实长度建集合（nomic-embed-text=768，bge-m3=1024，换模型无需改代码）
-    probe_vec = get_embedding("维度探测", model=embed_model)
-    embed_dim = len(probe_vec)
-    logger.info(f"Embedding 维度探测: 模型={embed_model or config.rag.embedding_model}，维度={embed_dim}")
-    client.create_collection(collection_name=collection_name,
-                           vectors_config=VectorParams(size=embed_dim, distance=Distance.COSINE))
-    
-    points = []
-    for idx, item in enumerate(chunks):
-        text = item["text"]
-        vec = get_embedding(text, model=embed_model)
-        meta = item["meta"]
-        points.append(PointStruct(id=idx, vector=vec, payload={
-            "content": text, "heading_path": meta["heading_path"],
-            "start": meta["start"], "end": meta["end"],
-            "sections": meta.get("sections", [])}))
-    
-    client.upsert(collection_name=collection_name, points=points)
-    logger.info(f"向量库构建完成，存入 {len(chunks)} 个 chunk，存储路径: {storage_path}")
-    return client
+        if client.collection_exists(collection_name):
+            logger.info(f"集合已存在，保留现有向量: {collection_name}")
+            return False
+
+        # 维度不硬编码：用实际使用的 embedding 模型嵌入一句探测文本，
+        # 以返回向量的真实长度建集合（nomic-embed-text=768，bge-m3=1024，换模型无需改代码）
+        probe_vec = get_embedding("维度探测", model=embed_model)
+        embed_dim = len(probe_vec)
+        client.create_collection(collection_name=collection_name,
+                                 vectors_config=VectorParams(size=embed_dim, distance=Distance.COSINE))
+        logger.info(f"创建集合: {collection_name}，模型={embed_model or config.rag.embedding_model}，维度={embed_dim}")
+        return True
+    finally:
+        client.close()
 
 
 # ============ Prompt 与生成 ============

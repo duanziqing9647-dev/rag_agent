@@ -202,12 +202,10 @@ class TestRAGToolFormatResults:
         
         formatted = rag.format_results(results)
         
-        # 验证格式化内容
-        assert "片段 1" in formatted
-        assert "第1章 > Python简介" in formatted
+        # 验证格式化内容：来源编号 + 文档/章节 + 正文
+        assert "[1] 文档: 未知文档 | 章节: 第1章 > Python简介" in formatted
         assert "Python是编程语言" in formatted
-        assert "片段 2" in formatted
-        assert "第2章 > Python特点" in formatted
+        assert "[2] 文档: 未知文档 | 章节: 第2章 > Python特点" in formatted
         assert "Python语法简洁" in formatted
     
     @patch('tools.rag_tool.get_qdrant_client')
@@ -228,5 +226,37 @@ class TestRAGToolFormatResults:
         
         formatted = rag.format_results(results)
         
+        assert "[1]" in formatted
         assert "未知章节" in formatted
         assert "测试内容" in formatted
+
+    @patch('tools.rag_tool.get_qdrant_client')
+    @patch('os.path.exists')
+    def test_citations_register_and_reuse_numbers(self, mock_exists, mock_get_client, mock_qdrant_client):
+        """离线/动态文档都能解析来源；重复检索复用编号，重置后从 [1] 重新开始"""
+        mock_exists.return_value = True
+        mock_get_client.return_value = mock_qdrant_client
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
+
+        results = [
+            {"content": "离线内容", "heading_path": "文档来源: 离线.md > 第1章"},
+            {"content": "动态内容", "heading_path": "第2节", "source_file": "/tmp/dynamic/动态.md"},
+        ]
+
+        formatted = rag.format_results(results)
+        assert "[1] 文档: 离线.md | 章节: 第1章" in formatted
+        assert "[2] 文档: 动态.md | 章节: 第2节" in formatted
+        assert rag.get_citations() == [
+            {"index": 1, "doc": "离线.md", "section": "第1章"},
+            {"index": 2, "doc": "动态.md", "section": "第2节"},
+        ]
+
+        # 同一来源再次检索：复用编号，不新增条目
+        rag.format_results(results)
+        assert len(rag.get_citations()) == 2
+        assert rag.get_citations()[0]["index"] == 1
+
+        # 新一轮问答重置后从 [1] 重新编号
+        rag.reset_citations()
+        assert rag.get_citations() == []
+        assert "[1] 文档: 离线.md | 章节: 第1章" in rag.format_results(results)

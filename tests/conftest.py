@@ -220,6 +220,10 @@ def doc_env(tmp_path, monkeypatch):
     monkeypatch.setattr(dm, "get_embedding", fake_embed)
 
     client = MagicMock()
+    # sync_directory 会先查集合是否存在；默认按"集合已存在"走增量分支
+    collection = Mock()
+    collection.name = "test_col"
+    client.get_collections.return_value.collections = [collection]
     monkeypatch.setattr(dm, "get_qdrant_client", lambda *a, **k: client)
 
     def fake_load(path):
@@ -242,11 +246,13 @@ def sample_doc(tmp_path):
 @pytest.fixture
 def seed_registry():
     """返回一个往注册表预置记录的辅助函数（模拟"已添加过"的状态）"""
-    def _seed(file_path, content_hash="abc123", chunk_count=3):
-        dm._save_registry({dm._hash_path(file_path): {
+    def _seed(file_path, content_hash="abc123", chunk_count=3, **extra):
+        entry = {
             "path": os.path.abspath(file_path),
             "content_hash": content_hash,
             "chunk_count": chunk_count,
             "added_at": "2026-09-14T10:00:00",
-        }})
+        }
+        entry.update(extra)
+        dm._save_registry({dm._hash_path(file_path): entry})
     return _seed

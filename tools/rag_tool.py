@@ -24,17 +24,19 @@ logger = get_logger(__name__)
 def _extract_source(heading: str, source_file: str = None) -> Tuple[str, str]:
     """从检索结果中提取 (文档名, 章节路径)
 
-    两条路径：
-    - source_file 存在（动态添加的文档）→ 取文件名的 basename（绝对路径不外泄）
-    - heading_path 第一级是"文档来源: xxx"（离线构建的文档）→ 取 xxx
+    优先级：
+    - heading_path 第一级是"文档来源: xxx"（离线文档）→ 取 xxx，并剥离文档名前缀
+      （离线与动态文档现在都带 source_file，不能因为 source_file 存在就跳此前缀，
+       否则章节里会混入"文档来源: xxx > "，导致章节命中判断失效）
+    - 否则 source_file 存在（动态添加的文档）→ 取文件名 basename（绝对路径不外泄）
     """
-    if source_file:
-        return os.path.basename(source_file), heading
-    if heading.startswith(DOC_SOURCE_PREFIX):
+    if heading and heading.startswith(DOC_SOURCE_PREFIX):
         parts = heading.split(" > ")
-        name = parts[0][len(DOC_SOURCE_PREFIX):]
+        name = parts[0][len(DOC_SOURCE_PREFIX):].strip()
         section = " > ".join(parts[1:])
         return name, section
+    if source_file:
+        return os.path.basename(source_file), heading
     return "未知文档", heading
 
 
@@ -183,8 +185,32 @@ class RAGTool:
             except Exception as e:
                 logger.warning(f"LLM 重排器初始化失败，沿用普通召回: {e}")
 
+        # 引用编号表：同一次问答内同一 (文档, 章节) 复用同一编号，
+        # Observation 里的 [n] 与展示层的「参考来源」按同一编号对齐
+        self._citation_sources: List[Dict] = []
+        self._citation_index: Dict[Tuple[str, str], int] = {}
+
         logger.info(f"RAG工具初始化完成（只读模式），存储路径: {storage_path}, 集合: {collection_name}")
-    
+
+    def reset_citations(self) -> None:
+        """开始新一轮问答前重置来源编号，保证 [1] 始终指向本轮第一个来源"""
+        self._citation_sources = []
+        self._citation_index = {}
+
+    def get_citations(self) -> List[Dict]:
+        """返回本轮已登记的来源（按编号升序），供展示层打印参考来源"""
+        return [dict(item) for item in self._citation_sources]
+
+    def _register_citation(self, doc: str, section: str) -> int:
+        """登记来源并返回编号；同一 (文档, 章节) 多次检索命中时复用原编号"""
+        key = (doc, section)
+        index = self._citation_index.get(key)
+        if index is None:
+            index = len(self._citation_sources) + 1
+            self._citation_index[key] = index
+            self._citation_sources.append({"index": index, "doc": doc, "section": section})
+        return index
+
     def query(self, question: str, top_k: int = 3) -> List[Dict]:
         """
         查询知识库
@@ -264,11 +290,12 @@ class RAGTool:
             return "知识库中没有找到相关信息"
         
         formatted = []
-        for idx, result in enumerate(results, 1):
+        for result in results:
             heading = result.get("heading_path", "未知章节")
             # 溯源：文档名 + 章节路径，LLM 才能可靠地在答案里标注来源
             doc_name, section = _extract_source(heading, result.get("source_file"))
             content = result["content"]
-            formatted.append(f"[片段 {idx} - 文档: {doc_name} | 章节: {section}]\n{content}")
+            citation_id = self._register_citation(doc_name, section)
+            formatted.append(f"[{citation_id}] 文档: {doc_name} | 章节: {section}\n{content}")
 
         return "\n\n".join(formatted)
