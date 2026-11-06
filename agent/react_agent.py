@@ -54,6 +54,9 @@ class ReActAgent:
         # 每次运行重置历史
         self.history = []
         
+        # 先取多轮对话历史：改写/分解需要靠它补全追问中的指代与省略，必须在预处理之前拿到
+        history = self.context_manager.get_context() if self.context_manager else ""
+
         # Query 预处理：意图分类 + 问题分解 + 查询改写（未配置 query_processor 或开关关闭时行为与原来一致）
         sub_queries = [query]
         rewritten_queries = None
@@ -67,12 +70,11 @@ class ReActAgent:
                     logger.info("闲聊意图，跳过检索")
                     return self._reply_chitchat(query)
             if self.query_processor.decomposition_enabled:
-                sub_queries = self.query_processor.decompose(query, intent or "factual_query")
+                sub_queries = self.query_processor.decompose(query, intent or "factual_query", history)
             if self.query_processor.rewrite_enabled:
-                rewritten_queries = self.query_processor.rewrite(query, intent or "factual_query")
-        
+                rewritten_queries = self.query_processor.rewrite(query, intent or "factual_query", history)
+
         # 构建初始 Prompt（注入多轮对话历史，无记忆模块时为空串）
-        history = self.context_manager.get_context() if self.context_manager else ""
 
         # 长期记忆（第三层）：每轮自动检索历史高质量问答并注入 prompt
         # 不交给 LLM 决策，由代码确定性执行；无长期记忆模块时为空串
@@ -220,11 +222,11 @@ class ReActAgent:
             items = "\n".join(f"{i}. {q}" for i, q in enumerate(sub_queries, 1))
             sub_queries_block = f"\n【需覆盖的子问题】\n{items}\n"
 
-        # 有改写结果时注入【推荐检索查询】，强制 Agent 用专业表述检索；否则不注入
+        # 有改写结果时注入【推荐检索查询】，引导 Agent 用专业表述检索；否则不注入
         rewrite_block = ""
         if rewritten_queries:
             items = "；".join(rewritten_queries)
-            rewrite_block = f"\n【推荐检索查询】检索时必须优先使用以下专业表述作为 knowledge_base 的查询词：{items}\n"
+            rewrite_block = f"\n【推荐检索查询】检索时优先使用以下专业表述作为 knowledge_base 的查询词：{items}\n"
 
         prompt = f"""你是一个专业的技术文档问答 Agent，基于 ReAct 范式工作。
 
@@ -255,7 +257,7 @@ Final Answer: [完整答案，需包含：1) 基于知识库的主要内容 2) �
    - 不得编造知识库内容
    - 先明确告知用户"知识库中没有找到相关内容"
    - 之后可以用你自身知识回答，但必须标注"（以下内容来自我自身知识，非知识库来源，仅供参考）"
-8. 如果存在【推荐检索查询】，knowledge_base 的 Action Input 必须使用其中的专业表述，而不是直接使用用户的原始口语
+8. 如果存在【推荐检索查询】，knowledge_base 的 Action Input 优先使用其中的专业表述，而不是直接使用用户的原始口语；若当前问题包含指代或省略（如"它""这个""第二个"），必须结合【对话历史】补全具体对象后再检索，不能直接使用指代不明的改写词
 
 【完整工作流示例】
 第1次输出：

@@ -59,14 +59,19 @@ class QueryProcessor:
             logger.warning(f"意图分类失败，兜底为 {_DEFAULT_INTENT}: {e}")
             return _DEFAULT_INTENT
 
-    def decompose(self, query: str, intent: str) -> List[str]:
-        """把复合问题拆成多个子问题；单点问题返回含原句的单元素列表"""
+    def decompose(self, query: str, intent: str, history: str = "") -> List[str]:
+        """把复合问题拆成多个子问题；单点问题返回含原句的单元素列表
+
+        :param history: 最近几轮对话历史，用于补全追问中的指代与省略；空串表示首轮
+        """
         # 仅对需要检索的意图做分解；闲聊不进入
         if intent == "chitchat":
             return [query]
+        history_block = self._history_block(history)
         prompt = f"""你是一个问题分解器。判断下面的问题是否能拆成多个独立检索的子问题。
 
 规则：
+- 如果当前问题包含代词（它/这个/那个/第二个等）或省略了主语，先结合【对话历史】还原具体对象，再拆解。
 - 如果问题包含多个方面/需要回答多个要点，最多拆成 {self.max_sub_questions} 个子问题。
 - 如果问题本身是单点问题，原样返回（结果只有一个元素）。
 - 只输出 JSON 数组，不要任何额外文字。
@@ -75,7 +80,7 @@ class QueryProcessor:
 问题：RAG 的优缺点是什么？  → ["RAG 的优点","RAG 的缺点"]
 问题：什么是 RAG？  → ["什么是 RAG"]
 
-问题：{query}"""
+{history_block}问题：{query}"""
         try:
             raw = self.llm.chat(
                 [{"role": "user", "content": prompt}],
@@ -89,14 +94,19 @@ class QueryProcessor:
             logger.warning(f"问题分解失败，退回原问题: {e}")
             return [query]
 
-    def rewrite(self, query: str, intent: str) -> List[str]:
-        """把用户问题改写成语义相同的专业检索词（单点问题也改写）；失败退回原句"""
+    def rewrite(self, query: str, intent: str, history: str = "") -> List[str]:
+        """把用户问题改写成语义相同的专业检索词（单点问题也改写）；失败退回原句
+
+        :param history: 最近几轮对话历史，用于补全追问中的指代与省略；空串表示首轮
+        """
         # 闲聊不改写
         if intent == "chitchat":
             return [query]
+        history_block = self._history_block(history)
         prompt = f"""你是一个查询改写专家。把用户的问题改写成语义相同、更利于知识库检索的专业查询词。
 
 规则：
+- 如果当前问题包含代词（它/这个/那个/第二个等）或省略了主语，必须先结合【对话历史】还原具体对象再改写，禁止输出"它的缺点"这类指代不明的查询词。
 - 最多改写为 {self.max_sub_questions} 个专业查询词
 - 即使用户问题是单点问题，也要改写成更专业、更明确的检索表述（口语转术语）
 - 不要改变问题的核心语义
@@ -107,7 +117,7 @@ class QueryProcessor:
 问题：向量数据库是啥  → ["向量数据库的概念","向量数据库的核心特性"]
 问题：怎么把文档弄进知识库  → ["向知识库添加文档的方法"]
 
-问题：{query}"""
+{history_block}问题：{query}"""
         try:
             raw = self.llm.chat(
                 [{"role": "user", "content": prompt}],
@@ -120,6 +130,17 @@ class QueryProcessor:
         except Exception as e:
             logger.warning(f"查询改写失败，退回原问题: {e}")
             return [query]
+
+    # ---------- Prompt 辅助 ----------
+    @staticmethod
+    def _history_block(history: str) -> str:
+        """把对话历史包装成 prompt 片段；空串返回空串，保证首轮 prompt 与原来一致"""
+        if not history:
+            return ""
+        return f"""【对话历史】（仅用于补全当前问题的指代与省略，不要回答历史内容）
+{history}
+
+"""
 
     # ---------- 解析辅助 ----------
     def _match_intent(self, raw: str) -> str:
