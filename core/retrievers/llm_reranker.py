@@ -10,6 +10,7 @@
 绝不让重排拖垮整条检索。
 """
 import json
+import re
 from typing import List, Tuple
 
 from core.bm25_index import DocId
@@ -84,11 +85,16 @@ def _parse_ranking(text: str, n: int) -> List[int]:
         return fallback
 
 
+def _is_footer(text: str) -> bool:
+    """只排除独立新闻页脚，不按长度过滤正文。"""
+    return bool(re.fullmatch(r"\s*[（(]完[）)]\s*[【\[]编辑[^】\]]{0,80}[】\]]\s*", text or ""))
+
+
 class RerankingRetriever(BaseRetriever):
     """对内层召回器的候选做 LLM 精排。自身不连接向量库做粗排，只负责精排。"""
 
     def __init__(self, inner: BaseRetriever, client, collection_name: str, llm,
-                 candidate_n: int = 10, max_chunk_chars: int = 300):
+                 candidate_n: int = 10, max_chunk_chars: int = 300, filter_footers: bool = False):
         """
         :param inner: 被包装的内层召回器（VectorRetriever 或 HybridRetriever）
         :param client: 已构造好的 QdrantClient（注入复用，回库取候选正文）
@@ -103,6 +109,8 @@ class RerankingRetriever(BaseRetriever):
         self._llm = llm
         self._candidate_n = candidate_n
         self._max_chunk_chars = max_chunk_chars
+        self._filter_footers = filter_footers
+        self.filtered_contents = []
 
     def retrieve(self, query: str, top_n: int) -> List[DocId]:
         # 1. 内层先粗排，多捞一些候选（不少于 top_n）
@@ -110,7 +118,7 @@ class RerankingRetriever(BaseRetriever):
         ids = self._inner.retrieve(query, max(top_n, self._candidate_n))
 
         # 候选本就不多（<=top_n），重排不会改变返回集合，没必要花钱调 LLM
-        if len(ids) <= top_n:
+        if not ids or (len(ids) <= top_n and not self._filter_footers):
             return ids[:top_n]
 
         # 2~4. 取正文 + LLM 精排；任何环节失败都退回内层原序（优雅降级）
@@ -130,13 +138,24 @@ class RerankingRetriever(BaseRetriever):
                 content = (record.payload or {}).get("content", "") if record is not None else ""
                 candidates.append((pos, chunk_id, content))
 
+            if self._filter_footers:
+                kept = []
+                for _, chunk_id, content in candidates:
+                    if _is_footer(content):
+                        self.filtered_contents.append(content)
+                    else:
+                        kept.append((len(kept) + 1, chunk_id, content))
+                candidates = kept
+                if len(candidates) <= top_n:
+                    return [item[1] for item in candidates]
+
             prompt = _build_prompt(query, candidates, self._max_chunk_chars)
             resp = self._llm.chat(
                 [{"role": "user", "content": prompt}], temperature=0)
 
             # 编号(1-based) -> 内层 id(0-based 下标)，截到 top_n
             order = _parse_ranking(resp, len(candidates))
-            return [ids[pos - 1] for pos in order][:top_n]
+            return [candidates[pos - 1][1] for pos in order][:top_n]
         except Exception as e:
             logger.warning(f"LLM 重排序失败，沿用召回原序: {e}")
             return ids[:top_n]

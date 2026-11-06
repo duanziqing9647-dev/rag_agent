@@ -36,7 +36,7 @@ def main():
 
     # 记忆对象放菜单层：跨"退出聊天"存活（聊天退出只结束 run_chat，此对象不销毁），
     # 程序关闭才消失。将来换磁盘持久化策略，这里只改实现类名
-    context_manager = SlidingWindowContext(window_size=5)
+    context_manager = SlidingWindowContext(window_size=config.context.window_size)
 
     # 主菜单：文档管理与聊天分离
     # 放在聊天初始化之前的原因：RAGTool 持有向量库独占锁，初始化后无法再添加文档

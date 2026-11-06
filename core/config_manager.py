@@ -57,6 +57,11 @@ class RAGConfig(BaseModel):
     memory_top_k: int = 3                         # 检索历史记忆时返回的条数
 
 
+class ContextConfig(BaseModel):
+    """上下文（短期记忆）配置"""
+    window_size: int = 5    # 滑动窗口保留的最近问答轮数
+
+
 class AgentConfig(BaseModel):
     """Agent 配置"""
     max_iterations: int = 5
@@ -104,6 +109,7 @@ class AppConfig(BaseModel):
     """应用总配置"""
     llm: LLMConfig
     rag: RAGConfig
+    context: ContextConfig = Field(default_factory=ContextConfig)
     agent: AgentConfig
     query: QueryConfig
     logging: LoggingConfig

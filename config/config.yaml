@@ -26,17 +26,22 @@ rag:
   rerank_enabled: true                 # LLM 重排序开关：true=候选池再经 LLM 精排取 top_k（实测 MRR 0.517→0.867，默认开）
   rerank_model: deepseek-chat          # 重排专用模型：须用非推理快模型（deepseek-v4-pro 等推理模型单题约125s会超时降级）
   rerank_candidate_n: 10               # 重排前先召回多少候选送 LLM
-  rerank_max_chunk_chars: 300          # 每个候选片段送入 LLM 的最大字符数（控制上下文与费用）
+  rerank_max_chunk_chars: 300          # 每个候选片段送入 LLM 的最大字符数（实测 600 更差：MRR 0.882→0.848，故保留 300）
   # 超大段落兜底切分：单个段落自身超过 chunk_size 时生效
   split_fallback:
     enabled: true                      # 总开关；false 则保持"只合并不拆"的旧行为
     prefer_sentence_boundary: true     # true=切点优先回退到句末标点；false=到点纯硬切
+    
   # ============ 长期记忆（第三层记忆）配置 ============
   long_term_memory_enabled: true       # 长期记忆总开关；false=不入库也不检索
   memory_collection_name: rag_memory   # 长期记忆独立集合名（与知识库隔离）
   memory_quality_threshold: 4.0        # LLM 质量评分达到此值才入库（1-5，默认4）
   memory_similarity_threshold: 0.85    # 去重相似度阈值，超过视为重复问题并更新
   memory_top_k: 3                      # 检索历史记忆时返回的条数
+
+# ============ 上下文（短期记忆）配置 ============
+context:
+  window_size: 5                       # 滑动窗口保留的最近问答轮数（deque maxlen，超出自动丢弃最旧一轮）
 
 # ============ Agent 配置 ============
 agent:

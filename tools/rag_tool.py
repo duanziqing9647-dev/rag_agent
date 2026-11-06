@@ -87,7 +87,7 @@ class RAGTool:
                  hybrid_enabled: Optional[bool] = None, hybrid_recall_n: Optional[int] = None,
                  rerank_enabled: Optional[bool] = None, rerank_candidate_n: Optional[int] = None,
                  rerank_max_chunk_chars: Optional[int] = None,
-                 embedding_model: Optional[str] = None):
+                 embedding_model: Optional[str] = None, filter_footers: bool = False):
         """
         初始化 RAG 工具（只读模式）
         
@@ -177,7 +177,7 @@ class RAGTool:
                 self._retriever = RerankingRetriever(
                     self._retriever, self.client, collection_name, llm,
                     candidate_n=rerank_candidate_n,
-                    max_chunk_chars=rerank_max_chunk_chars,
+                    max_chunk_chars=rerank_max_chunk_chars, filter_footers=filter_footers,
                 )
                 logger.info(f"已启用 LLM 重排序（模型: {rerank_model}），候选池 {rerank_candidate_n} 个，每段最多 {rerank_max_chunk_chars} 字")
             except Exception as e:
