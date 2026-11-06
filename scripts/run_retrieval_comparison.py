@@ -20,6 +20,7 @@
 import argparse
 import json
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -74,7 +75,7 @@ def _doc_display(item: dict) -> str:
 
 def evaluate_mode(mode: str, collection: Optional[str] = None,
                   embed_model: Optional[str] = None, tag: Optional[str] = None,
-                  test_set_path: Optional[str] = None) -> None:
+                  test_set_path: Optional[str] = None, filter_footers: bool = False) -> None:
     """用指定检索模式跑全部题目，结果写入 retrieval_{mode}[_tag].json
 
     collection / embed_model 用于 embedding 模型 A/B：两者必须成对指向同一套向量
@@ -95,6 +96,7 @@ def evaluate_mode(mode: str, collection: Optional[str] = None,
         storage_path=storage_path,
         collection_name=collection,
         embedding_model=embed_model,
+        filter_footers=filter_footers,
         **MODES[mode],
     )
 
@@ -107,12 +109,16 @@ def evaluate_mode(mode: str, collection: Optional[str] = None,
         relevant_docs = item["relevant_docs"]
         logger.info(f"[{idx}/{len(test_set)}] {question}")
 
+        started = time.perf_counter()
         results = rag_tool.query(question, top_k=k)
+        elapsed = time.perf_counter() - started
         retrieved = normalize_results(results)
 
         mrr_val = metrics.mrr(retrieved, relevant_docs)
         record = {
             "question": question,
+            "category": item.get("category"),
+            "latency_seconds": elapsed,
             "precision_at_k": metrics.precision_at_k(retrieved, relevant_docs, k),
             "recall_at_k": metrics.recall_at_k(retrieved, relevant_docs, k),
             "mrr": mrr_val,
@@ -131,9 +137,12 @@ def evaluate_mode(mode: str, collection: Optional[str] = None,
     summary = {field: sum(rec[field] for rec in records) / size
                for field in _METRIC_FIELDS}
     # 未命中题数也是直观的体感指标
+    summary["avg_latency_seconds"] = sum(r["latency_seconds"] for r in records) / size
     summary["miss_count"] = sum(1 for rec in records if rec["mrr"] == 0)
 
     payload = {
+        "filter_footers": filter_footers,
+        "filtered_contents": getattr(rag_tool._retriever, "filtered_contents", []),
         "mode": mode,
         "mode_label": MODE_LABELS[mode],
         "k": k,
@@ -278,6 +287,7 @@ def main():
                         help="A/B：结果文件标签（如 bge），输出 retrieval_{mode}_{tag}.json 不覆盖基线")
     parser.add_argument("--test-set", default=None,
                         help="自定义测试集路径（如 data/eval/crud_rag_test_set.json），不传则用默认 test_set.json")
+    parser.add_argument("--filter-footers", action="store_true", help="实验：过滤独立新闻页脚")
     args = parser.parse_args()
 
     if args.report:
@@ -294,7 +304,7 @@ def main():
     elif args.mode:
         evaluate_mode(args.mode, collection=args.collection,
                       embed_model=args.embed_model, tag=args.tag,
-                      test_set_path=args.test_set)
+                      test_set_path=args.test_set, filter_footers=args.filter_footers)
     else:
         parser.print_help()
 

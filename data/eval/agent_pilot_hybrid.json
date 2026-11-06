@@ -1,0 +1,1547 @@
+{
+  "mode": "hybrid",
+  "records": [
+    {
+      "question": "RAG 能解决大语言模型的哪些问题？",
+      "reference_answer": "RAG 主要解决两个问题：知识过时（模型训练后无法获取最新信息）和幻觉问题（模型可能生成看似合理但实际错误的内容）。通过先检索外部知识库相关文档、再基于真实文档生成答案的方式来解决。",
+      "answer": "RAG 技术通过\"先检索，再生成\"的方式解决了大语言模型的知识局限性和幻觉问题。具体来说，RAG 可以：\n1. **知识可更新**：无需重新训练模型，可以随时向知识库添加新文档。\n2. **减少幻觉**：答案基于真实文档，而非模型臆造。\n3. **可追溯性**：可以明确指出答案来源于哪些文档。\n4. **成本效益**：不需要微调大模型，只需维护知识库。\n\n这些优势使得 RAG 能够提供更准确、可靠和及时的答案。信息来源：知识库文档。",
+      "error": null,
+      "category": "single_document",
+      "latency_seconds": 7.789828259999922,
+      "retrieved": [
+        {
+          "doc": "01_RAG_introduction.md",
+          "section": [
+            "RAG 技术概述 > 什么是 RAG",
+            "RAG 技术概述 > RAG 的核心思想",
+            "RAG 技术概述 > RAG 的核心优势"
+          ]
+        },
+        {
+          "doc": [
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md"
+          ],
+          "section": [
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度",
+            "Prompt Engineering 最佳实践 > 常见陷阱",
+            "大语言模型（LLM）基础 > LLM 是什么",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > GPT 系列（OpenAI）",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）"
+          ]
+        },
+        {
+          "doc": "07_RAG_optimization.md",
+          "section": [
+            "RAG 系统优化技巧 > 系统级优化 > 2. 异步处理",
+            "RAG 系统优化技巧 > 系统级优化 > 3. 批量处理",
+            "RAG 系统优化技巧 > 评估指标 > 检索质量",
+            "RAG 系统优化技巧 > 评估指标 > 生成质量",
+            "RAG 系统优化技巧 > 评估指标 > 系统性能",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题1：检索到的文档不相关",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题2：LLM 不基于文档作答（幻觉）",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题3：响应太慢"
+          ]
+        },
+        {
+          "doc": "01_RAG_introduction.md",
+          "section": [
+            "RAG 技术概述 > 什么是 RAG",
+            "RAG 技术概述 > RAG 的核心思想",
+            "RAG 技术概述 > RAG 的核心优势"
+          ]
+        },
+        {
+          "doc": [
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md"
+          ],
+          "section": [
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度",
+            "Prompt Engineering 最佳实践 > 常见陷阱",
+            "大语言模型（LLM）基础 > LLM 是什么",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > GPT 系列（OpenAI）",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）"
+          ]
+        },
+        {
+          "doc": "07_RAG_optimization.md",
+          "section": [
+            "RAG 系统优化技巧 > 系统级优化 > 2. 异步处理",
+            "RAG 系统优化技巧 > 系统级优化 > 3. 批量处理",
+            "RAG 系统优化技巧 > 评估指标 > 检索质量",
+            "RAG 系统优化技巧 > 评估指标 > 生成质量",
+            "RAG 系统优化技巧 > 评估指标 > 系统性能",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题1：检索到的文档不相关",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题2：LLM 不基于文档作答（幻觉）",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题3：响应太慢"
+          ]
+        }
+      ],
+      "evidence": [
+        "【章节：文档来源: 01_RAG_introduction.md > RAG 技术概述 > RAG 的核心优势】\nRAG（Retrieval-Augmented Generation，检索增强生成）是一种结合了信息检索和文本生成的 AI 技术架构。它由 Facebook AI Research 在 2020 年提出，旨在解决大语言模型（LLM）的知识局限性和幻觉问题。\n\n传统的大语言模型完全依赖其预训练阶段学到的知识，这带来两个问题：\n1. **知识过时**：模型训练后无法获取最新信息\n2. **幻觉问题**：模型可能生成看似合理但实际错误的内容\n\nRAG 通过\"先检索，再生成\"的方式解决这些问题：\n1. 用户提出问题\n2. 系统从外部知识库检索相关文档\n3. 将检索到的文档作为上下文，输入给 LLM\n4. LLM 基于真实文档生成答案\n\n- **知识可更新**：可以随时向知识库添加新文档，无需重新训练模型\n- **减少幻觉**：答案基于真实文档，而非模型臆造\n- **可追溯性**：可以明确指出答案来源于哪些文档\n- **成本效益**：不需要微调大模型，只需维护知识库",
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）】\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```\n\n1. **过于模糊**：\"帮我处理这个数据\" → 要明确\"处理\"是什么意思\n2. **假设太多**：LLM 不知道你的业务上下文，需要明确说明\n3. **格式不清**：期望 JSON 输出却没有给出格式示例\n4. **指令冲突**：前后矛盾的要求会让 LLM 困惑\n\n================================================================================\n\n大语言模型（Large Language Model，LLM）是基于 Transformer 架构的深度学习模型，通过在海量文本数据上进行预训练，学习语言的统计规律和语义理解能力。\n\n- **GPT-3.5-turbo**：快速且经济，适合大多数应用\n- **GPT-4**：推理能力更强，支持更长上下文\n- **GPT-4-turbo**：性价比提升，128K 上下文窗口\n- **GPT-4o**：多模态，支持图片、音频输入\n\n- **Claude 3 Haiku**：快速响应，适合简单任务\n- **Claude 3 Sonnet**：平衡性能和成本\n- **Claude 3 Opus**：最强推理能力\n- **特点**：200K 上下文窗口，更安全的输出",
+        "【章节：文档来源: 07_RAG_optimization.md > RAG 系统优化技巧 > 常见问题与解决方案 > 问题3：响应太慢】\nall_docs = merge_and_dedup(docs, additional_docs)\n    answer = await generate_answer(query, all_docs)\n    return answer\n```\n\n```python\n# 批量 embedding\ntexts = [chunk.content for chunk in chunks]\nembeddings = embedding_model.encode(texts, batch_size=32)\n\n# 批量插入向量库\nvector_db.upsert_batch(\n    ids=[chunk.id for chunk in chunks],\n    embeddings=embeddings,\n    metadatas=[chunk.metadata for chunk in chunks]\n)\n```\n\n- **Recall@K**：前 K 个结果中包含正确文档的比例\n- **MRR（Mean Reciprocal Rank）**：正确文档出现位置的倒数平均值\n- **NDCG（Normalized Discounted Cumulative Gain）**：考虑排序位置的综合指标\n\n- **BLEU / ROUGE**：与参考答案的重叠度\n- **Faithfulness**：答案是否忠于文档（避免幻觉）\n- **Relevance**：答案是否回答了用户问题\n\n- **Latency**：端到端响应时间\n- **Throughput**：每秒处理请求数\n- **Cost**：单次查询的成本（API 调用 + 向量存储）\n\n**原因**：Query 和文档的 embedding 空间不匹配\n**解决**：\n- 使用更好的 embedding 模型\n- 微调 embedding 模型\n- 引入 Query 改写\n\n**原因**：Prompt 指令不够强\n**解决**：\n- 强化 prompt 中的约束\n- 使用 Few-shot 示例\n- 引入后处理验证\n\n**原因**：检索 + 生成串行执行\n**解决**：\n- 使用更快的 embedding 模型\n- 减少检索的 top_k\n- 异步并行处理\n- 引入缓存",
+        "【章节：文档来源: 01_RAG_introduction.md > RAG 技术概述 > RAG 的核心优势】\nRAG（Retrieval-Augmented Generation，检索增强生成）是一种结合了信息检索和文本生成的 AI 技术架构。它由 Facebook AI Research 在 2020 年提出，旨在解决大语言模型（LLM）的知识局限性和幻觉问题。\n\n传统的大语言模型完全依赖其预训练阶段学到的知识，这带来两个问题：\n1. **知识过时**：模型训练后无法获取最新信息\n2. **幻觉问题**：模型可能生成看似合理但实际错误的内容\n\nRAG 通过\"先检索，再生成\"的方式解决这些问题：\n1. 用户提出问题\n2. 系统从外部知识库检索相关文档\n3. 将检索到的文档作为上下文，输入给 LLM\n4. LLM 基于真实文档生成答案\n\n- **知识可更新**：可以随时向知识库添加新文档，无需重新训练模型\n- **减少幻觉**：答案基于真实文档，而非模型臆造\n- **可追溯性**：可以明确指出答案来源于哪些文档\n- **成本效益**：不需要微调大模型，只需维护知识库",
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）】\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```\n\n1. **过于模糊**：\"帮我处理这个数据\" → 要明确\"处理\"是什么意思\n2. **假设太多**：LLM 不知道你的业务上下文，需要明确说明\n3. **格式不清**：期望 JSON 输出却没有给出格式示例\n4. **指令冲突**：前后矛盾的要求会让 LLM 困惑\n\n================================================================================\n\n大语言模型（Large Language Model，LLM）是基于 Transformer 架构的深度学习模型，通过在海量文本数据上进行预训练，学习语言的统计规律和语义理解能力。\n\n- **GPT-3.5-turbo**：快速且经济，适合大多数应用\n- **GPT-4**：推理能力更强，支持更长上下文\n- **GPT-4-turbo**：性价比提升，128K 上下文窗口\n- **GPT-4o**：多模态，支持图片、音频输入\n\n- **Claude 3 Haiku**：快速响应，适合简单任务\n- **Claude 3 Sonnet**：平衡性能和成本\n- **Claude 3 Opus**：最强推理能力\n- **特点**：200K 上下文窗口，更安全的输出",
+        "【章节：文档来源: 07_RAG_optimization.md > RAG 系统优化技巧 > 常见问题与解决方案 > 问题3：响应太慢】\nall_docs = merge_and_dedup(docs, additional_docs)\n    answer = await generate_answer(query, all_docs)\n    return answer\n```\n\n```python\n# 批量 embedding\ntexts = [chunk.content for chunk in chunks]\nembeddings = embedding_model.encode(texts, batch_size=32)\n\n# 批量插入向量库\nvector_db.upsert_batch(\n    ids=[chunk.id for chunk in chunks],\n    embeddings=embeddings,\n    metadatas=[chunk.metadata for chunk in chunks]\n)\n```\n\n- **Recall@K**：前 K 个结果中包含正确文档的比例\n- **MRR（Mean Reciprocal Rank）**：正确文档出现位置的倒数平均值\n- **NDCG（Normalized Discounted Cumulative Gain）**：考虑排序位置的综合指标\n\n- **BLEU / ROUGE**：与参考答案的重叠度\n- **Faithfulness**：答案是否忠于文档（避免幻觉）\n- **Relevance**：答案是否回答了用户问题\n\n- **Latency**：端到端响应时间\n- **Throughput**：每秒处理请求数\n- **Cost**：单次查询的成本（API 调用 + 向量存储）\n\n**原因**：Query 和文档的 embedding 空间不匹配\n**解决**：\n- 使用更好的 embedding 模型\n- 微调 embedding 模型\n- 引入 Query 改写\n\n**原因**：Prompt 指令不够强\n**解决**：\n- 强化 prompt 中的约束\n- 使用 Few-shot 示例\n- 引入后处理验证\n\n**原因**：检索 + 生成串行执行\n**解决**：\n- 使用更快的 embedding 模型\n- 减少检索的 top_k\n- 异步并行处理\n- 引入缓存"
+      ],
+      "evidence_recall": 1.0,
+      "faithfulness": 1.0,
+      "relevance": 1.0
+    },
+    {
+      "question": "余弦相似度和欧氏距离有什么区别，分别适用于什么场景？",
+      "reference_answer": "余弦相似度关注向量方向，值域在 -1 到 1，适合文本语义检索等对幅度不敏感的场景；欧氏距离关注向量的绝对距离，适合对向量大小敏感的场景。",
+      "answer": "余弦相似度和欧氏距离是衡量向量之间相似度的两种不同方法。余弦相似度计算两个向量之间的夹角余弦值，适用于衡量高维空间中向量的方向相似性，而不考虑它们的长度。而欧氏距离则计算向量之间的直线距离，适用于衡量向量之间的绝对差异。余弦相似度常用于文本相似度计算、推荐系统等领域；欧氏距离则适用于图像处理、机器学习中的聚类分析等场景。（信息来源：知识库文档）",
+      "error": null,
+      "category": "single_document",
+      "latency_seconds": 5.237905089998094,
+      "retrieved": [
+        {
+          "doc": [
+            "01_RAG_introduction.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md"
+          ],
+          "section": [
+            "RAG 技术概述 > RAG 的典型应用场景",
+            "向量检索技术 > 向量嵌入（Embedding） > 常用的 Embedding 模型",
+            "向量检索技术 > 向量相似度计算 > 余弦相似度（Cosine Similarity）",
+            "向量检索技术 > 向量相似度计算 > 欧氏距离（Euclidean Distance）",
+            "向量检索技术 > 向量相似度计算 > 点积（Dot Product）",
+            "向量检索技术 > 向量数据库"
+          ]
+        },
+        {
+          "doc": [
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md"
+          ],
+          "section": [
+            "向量检索技术 > 向量相似度计算 > 点积（Dot Product）",
+            "向量检索技术 > 向量数据库 > 开源方案",
+            "向量检索技术 > 向量数据库 > 云服务",
+            "向量检索技术 > 检索策略优化 > 1. 混合检索（Hybrid Search）",
+            "向量检索技术 > 检索策略优化 > 2. 重排序（Reranking）",
+            "向量检索技术 > 检索策略优化 > 3. 查询扩展（Query Expansion）",
+            "向量检索技术 > 检索策略优化 > 4. 上下文窗口",
+            "ReAct 范式详解 > ReAct 是什么",
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）"
+          ]
+        },
+        {
+          "doc": [
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md"
+          ],
+          "section": [
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度",
+            "Prompt Engineering 最佳实践 > 常见陷阱",
+            "大语言模型（LLM）基础 > LLM 是什么",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > GPT 系列（OpenAI）",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）"
+          ]
+        }
+      ],
+      "evidence": [
+        "【章节：文档来源: 02_vector_retrieval.md > 向量检索技术 > 向量数据库】\n- 企业内部知识问答系统\n- 技术文档智能助手\n- 客户服务机器人\n- 法律文档检索与分析\n- 医疗知识咨询系统\n\n================================================================================\n\n向量嵌入是将文本转换为高维向量的过程。每个文本片段被转换为一个固定长度的数字向量，语义相似的文本在向量空间中距离更近。\n\n- **OpenAI text-embedding-ada-002**：1536 维，性能优秀但需付费\n- **sentence-transformers**：开源模型系列，如 `all-MiniLM-L6-v2`\n- **BGE 系列**：智源研究院开源的中文 Embedding 模型\n- **m3e-base**：Moka 开源的中文 Embedding 模型\n\n常见的向量相似度度量方法：\n\n最常用的方法，计算两个向量夹角的余弦值：\n```\nsimilarity = (A · B) / (||A|| × ||B||)\n```\n值域 [-1, 1]，越接近 1 表示越相似\n\n计算向量空间中两点的直线距离：\n```\ndistance = sqrt(Σ(ai - bi)²)\n```\n距离越小表示越相似\n\n如果向量已归一化，点积等价于余弦相似度\n\n专门用于存储和检索向量的数据库系统：",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）】\n如果向量已归一化，点积等价于余弦相似度\n\n专门用于存储和检索向量的数据库系统：\n\n- **FAISS**：Facebook 开源，高性能但仅支持内存\n- **Milvus**：云原生向量数据库，支持分布式\n- **Qdrant**：Rust 编写，易用且高性能\n- **Chroma**：Python 原生，轻量级\n\n- **Pinecone**：托管服务，开箱即用\n- **Weaviate**：开源且有云服务\n- **Zilliz Cloud**：Milvus 的云服务版本\n\n结合向量检索和关键词检索（BM25），取长补短\n\n先用向量检索召回候选集，再用精细模型重新排序\n\n通过同义词、相关词扩展用户查询，提升召回率\n\n检索到目标 chunk 后，包含其前后的 chunk，提供更完整的上下文\n\n================================================================================\n\nReAct（Reasoning and Acting）是 2022 年由 Yao 等人提出的 Agent 推理框架，核心思想是让 LLM 交替进行**推理（Reasoning）**和**行动（Acting）**。\n\n论文：*ReAct: Synergizing Reasoning and Acting in Language Models*\n\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数",
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）】\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```\n\n1. **过于模糊**：\"帮我处理这个数据\" → 要明确\"处理\"是什么意思\n2. **假设太多**：LLM 不知道你的业务上下文，需要明确说明\n3. **格式不清**：期望 JSON 输出却没有给出格式示例\n4. **指令冲突**：前后矛盾的要求会让 LLM 困惑\n\n================================================================================\n\n大语言模型（Large Language Model，LLM）是基于 Transformer 架构的深度学习模型，通过在海量文本数据上进行预训练，学习语言的统计规律和语义理解能力。\n\n- **GPT-3.5-turbo**：快速且经济，适合大多数应用\n- **GPT-4**：推理能力更强，支持更长上下文\n- **GPT-4-turbo**：性价比提升，128K 上下文窗口\n- **GPT-4o**：多模态，支持图片、音频输入\n\n- **Claude 3 Haiku**：快速响应，适合简单任务\n- **Claude 3 Sonnet**：平衡性能和成本\n- **Claude 3 Opus**：最强推理能力\n- **特点**：200K 上下文窗口，更安全的输出"
+      ],
+      "evidence_recall": 1.0,
+      "faithfulness": 0.0,
+      "relevance": 1.0
+    },
+    {
+      "question": "ReAct 的核心循环包含哪几个阶段？",
+      "reference_answer": "ReAct 核心循环包括：Thought（思考）、Action（行动）、Observation（观察）三个阶段，循环执行直到得到最终答案。",
+      "answer": "抱歉，我无法在限定步骤内完成任务。",
+      "error": null,
+      "category": "single_document",
+      "latency_seconds": 9.580728626002383,
+      "retrieved": [
+        {
+          "doc": [
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md"
+          ],
+          "section": [
+            "向量检索技术 > 向量相似度计算 > 点积（Dot Product）",
+            "向量检索技术 > 向量数据库 > 开源方案",
+            "向量检索技术 > 向量数据库 > 云服务",
+            "向量检索技术 > 检索策略优化 > 1. 混合检索（Hybrid Search）",
+            "向量检索技术 > 检索策略优化 > 2. 重排序（Reranking）",
+            "向量检索技术 > 检索策略优化 > 3. 查询扩展（Query Expansion）",
+            "向量检索技术 > 检索策略优化 > 4. 上下文窗口",
+            "ReAct 范式详解 > ReAct 是什么",
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）"
+          ]
+        },
+        {
+          "doc": "09_error_handling.md",
+          "section": [
+            "Agent 系统错误处理与容错 > 错误处理策略 > 4. 死循环检测",
+            "Agent 系统错误处理与容错 > 错误处理策略 > 5. 优雅降级"
+          ]
+        },
+        {
+          "doc": "03_ReAct_paradigm.md",
+          "section": [
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 3. Observation（观察）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 4. 循环迭代",
+            "ReAct 范式详解 > ReAct vs Chain-of-Thought (CoT)",
+            "ReAct 范式详解 > ReAct 的优势",
+            "ReAct 范式详解 > ReAct 示例"
+          ]
+        },
+        {
+          "doc": [
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md"
+          ],
+          "section": [
+            "向量检索技术 > 向量相似度计算 > 点积（Dot Product）",
+            "向量检索技术 > 向量数据库 > 开源方案",
+            "向量检索技术 > 向量数据库 > 云服务",
+            "向量检索技术 > 检索策略优化 > 1. 混合检索（Hybrid Search）",
+            "向量检索技术 > 检索策略优化 > 2. 重排序（Reranking）",
+            "向量检索技术 > 检索策略优化 > 3. 查询扩展（Query Expansion）",
+            "向量检索技术 > 检索策略优化 > 4. 上下文窗口",
+            "ReAct 范式详解 > ReAct 是什么",
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）"
+          ]
+        },
+        {
+          "doc": "09_error_handling.md",
+          "section": [
+            "Agent 系统错误处理与容错 > 错误处理策略 > 4. 死循环检测",
+            "Agent 系统错误处理与容错 > 错误处理策略 > 5. 优雅降级"
+          ]
+        },
+        {
+          "doc": "03_ReAct_paradigm.md",
+          "section": [
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 3. Observation（观察）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 4. 循环迭代",
+            "ReAct 范式详解 > ReAct vs Chain-of-Thought (CoT)",
+            "ReAct 范式详解 > ReAct 的优势",
+            "ReAct 范式详解 > ReAct 示例"
+          ]
+        },
+        {
+          "doc": "03_ReAct_paradigm.md",
+          "section": [
+            "ReAct 范式详解 > ReAct 示例",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 1. Prompt 设计",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册"
+          ]
+        },
+        {
+          "doc": "03_ReAct_paradigm.md",
+          "section": [
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 3. Observation（观察）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 4. 循环迭代",
+            "ReAct 范式详解 > ReAct vs Chain-of-Thought (CoT)",
+            "ReAct 范式详解 > ReAct 的优势",
+            "ReAct 范式详解 > ReAct 示例"
+          ]
+        },
+        {
+          "doc": [
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md"
+          ],
+          "section": [
+            "向量检索技术 > 向量相似度计算 > 点积（Dot Product）",
+            "向量检索技术 > 向量数据库 > 开源方案",
+            "向量检索技术 > 向量数据库 > 云服务",
+            "向量检索技术 > 检索策略优化 > 1. 混合检索（Hybrid Search）",
+            "向量检索技术 > 检索策略优化 > 2. 重排序（Reranking）",
+            "向量检索技术 > 检索策略优化 > 3. 查询扩展（Query Expansion）",
+            "向量检索技术 > 检索策略优化 > 4. 上下文窗口",
+            "ReAct 范式详解 > ReAct 是什么",
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）"
+          ]
+        },
+        {
+          "doc": "03_ReAct_paradigm.md",
+          "section": [
+            "ReAct 范式详解 > ReAct 示例",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 1. Prompt 设计",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册"
+          ]
+        },
+        {
+          "doc": "03_ReAct_paradigm.md",
+          "section": [
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 3. Observation（观察）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 4. 循环迭代",
+            "ReAct 范式详解 > ReAct vs Chain-of-Thought (CoT)",
+            "ReAct 范式详解 > ReAct 的优势",
+            "ReAct 范式详解 > ReAct 示例"
+          ]
+        },
+        {
+          "doc": [
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md"
+          ],
+          "section": [
+            "向量检索技术 > 向量相似度计算 > 点积（Dot Product）",
+            "向量检索技术 > 向量数据库 > 开源方案",
+            "向量检索技术 > 向量数据库 > 云服务",
+            "向量检索技术 > 检索策略优化 > 1. 混合检索（Hybrid Search）",
+            "向量检索技术 > 检索策略优化 > 2. 重排序（Reranking）",
+            "向量检索技术 > 检索策略优化 > 3. 查询扩展（Query Expansion）",
+            "向量检索技术 > 检索策略优化 > 4. 上下文窗口",
+            "ReAct 范式详解 > ReAct 是什么",
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）"
+          ]
+        },
+        {
+          "doc": "03_ReAct_paradigm.md",
+          "section": [
+            "ReAct 范式详解 > ReAct 示例",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 1. Prompt 设计",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册"
+          ]
+        },
+        {
+          "doc": "03_ReAct_paradigm.md",
+          "section": [
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 3. Observation（观察）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 4. 循环迭代",
+            "ReAct 范式详解 > ReAct vs Chain-of-Thought (CoT)",
+            "ReAct 范式详解 > ReAct 的优势",
+            "ReAct 范式详解 > ReAct 示例"
+          ]
+        },
+        {
+          "doc": [
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md"
+          ],
+          "section": [
+            "向量检索技术 > 向量相似度计算 > 点积（Dot Product）",
+            "向量检索技术 > 向量数据库 > 开源方案",
+            "向量检索技术 > 向量数据库 > 云服务",
+            "向量检索技术 > 检索策略优化 > 1. 混合检索（Hybrid Search）",
+            "向量检索技术 > 检索策略优化 > 2. 重排序（Reranking）",
+            "向量检索技术 > 检索策略优化 > 3. 查询扩展（Query Expansion）",
+            "向量检索技术 > 检索策略优化 > 4. 上下文窗口",
+            "ReAct 范式详解 > ReAct 是什么",
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）"
+          ]
+        }
+      ],
+      "evidence": [
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）】\n如果向量已归一化，点积等价于余弦相似度\n\n专门用于存储和检索向量的数据库系统：\n\n- **FAISS**：Facebook 开源，高性能但仅支持内存\n- **Milvus**：云原生向量数据库，支持分布式\n- **Qdrant**：Rust 编写，易用且高性能\n- **Chroma**：Python 原生，轻量级\n\n- **Pinecone**：托管服务，开箱即用\n- **Weaviate**：开源且有云服务\n- **Zilliz Cloud**：Milvus 的云服务版本\n\n结合向量检索和关键词检索（BM25），取长补短\n\n先用向量检索召回候选集，再用精细模型重新排序\n\n通过同义词、相关词扩展用户查询，提升召回率\n\n检索到目标 chunk 后，包含其前后的 chunk，提供更完整的上下文\n\n================================================================================\n\nReAct（Reasoning and Acting）是 2022 年由 Yao 等人提出的 Agent 推理框架，核心思想是让 LLM 交替进行**推理（Reasoning）**和**行动（Acting）**。\n\n论文：*ReAct: Synergizing Reasoning and Acting in Language Models*\n\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数",
+        "【章节：文档来源: 09_error_handling.md > Agent 系统错误处理与容错 > 错误处理策略 > 5. 优雅降级】\ndef is_loop(self):\n        \"\"\"检测是否陷入循环\"\"\"\n        if len(self.action_history) < self.max_same_action:\n            return False\n\n# 检查最近 N 次是否都是相同的 action\n        recent = self.action_history[-self.max_same_action:]\n        first_action = recent[0][\"action\"]\n\nif all(a[\"action\"] == first_action for a in recent):\n            return True\n\n# 检查是否在两个 action 之间反复切换\n        if len(self.action_history) >= 4:\n            if (self.action_history[-1][\"action\"] == self.action_history[-3][\"action\"] and\n                self.action_history[-2][\"action\"] == self.action_history[-4][\"action\"]):\n                return True\n\nreturn False\n\ndef suggest_recovery(self):\n        \"\"\"建议恢复策略\"\"\"\n        if not self.action_history:\n            return \"继续执行\"\n\nlast_action = self.action_history[-1][\"action\"]\n        return f\"检测到循环：重复调用 {last_action}。建议：尝试其他工具或直接给出答案。\"\n```\n\n```python\nclass AgentWithFallback:\n    def __init__(self, llm, tools):\n        self.llm = llm\n        self.tools = tools\n        self.loop_detector = LoopDetector()\n\ndef run(self, query):\n        try:\n            # 正常 ReAct 流程\n            return self._react_loop(query)\n        except ContextOverflowError:\n            # 上下文溢出：总结历史\n            self._summarize_context()\n            return self._react_loop(query)\n        except LLMAPIError:\n            # LLM API 失败：使用简单的基于规则的回退\n            return self._rule_based_fallback(query)\n        except Exception as e:\n            # 其他错误：返回友好的错误信息\n            return f\"抱歉，系统遇到错误：{str(e)}。请稍后重试。\"\n\ndef _react_loop(self, query):\n        for i in range(self.max_iterations):\n            response = self.llm.chat(...)\n            parsed = parse_llm_output(response)\n\nif parsed[\"type\"] == \"error\":\n                # 解析失败：提示 LLM 重新输出\n                self._add_correction_prompt()\n                continue\n\nif parsed[\"type\"] == \"final_answer\":\n                return parsed[\"answer\"]\n\n# 检测循环\n            self.loop_detector.add_action(\n                parsed[\"action\"],\n                parsed[\"action_input\"]\n            )\n            if self.loop_detector.is_loop():\n                # 打断循环\n                return self._force_answer()\n\n# 执行工具\n            tool_result = safe_execute_tool(...)\n            ...",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 示例】\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数\n\n工具执行返回的结果，由系统生成，不是 LLM 生成\n\n基于 Observation，LLM 进行下一轮 Thought，直到得出 Final Answer\n\n| 特性 | Chain-of-Thought | ReAct |\n|------|------------------|-------|\n| 推理方式 | 纯思维链，内部推理 | 推理 + 外部工具调用 |\n| 信息来源 | 仅模型内部知识 | 可获取外部实时信息 |\n| 可验证性 | 难以验证推理正确性 | 通过工具结果验证 |\n| 适用场景 | 逻辑推理、数学问题 | 需要查询、操作外部资源 |\n\n1. **可解释性**：每一步的思考和行动都清晰可见\n2. **容错能力**：通过多轮迭代，可以纠正错误的推理路径\n3. **灵活性**：可以根据中间结果动态调整策略\n4. **工具集成**：天然支持调用外部工具和 API\n\n**问题**：2024 年图灵奖获得者是谁？他们的主要贡献是什么？",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）】\n如果向量已归一化，点积等价于余弦相似度\n\n专门用于存储和检索向量的数据库系统：\n\n- **FAISS**：Facebook 开源，高性能但仅支持内存\n- **Milvus**：云原生向量数据库，支持分布式\n- **Qdrant**：Rust 编写，易用且高性能\n- **Chroma**：Python 原生，轻量级\n\n- **Pinecone**：托管服务，开箱即用\n- **Weaviate**：开源且有云服务\n- **Zilliz Cloud**：Milvus 的云服务版本\n\n结合向量检索和关键词检索（BM25），取长补短\n\n先用向量检索召回候选集，再用精细模型重新排序\n\n通过同义词、相关词扩展用户查询，提升召回率\n\n检索到目标 chunk 后，包含其前后的 chunk，提供更完整的上下文\n\n================================================================================\n\nReAct（Reasoning and Acting）是 2022 年由 Yao 等人提出的 Agent 推理框架，核心思想是让 LLM 交替进行**推理（Reasoning）**和**行动（Acting）**。\n\n论文：*ReAct: Synergizing Reasoning and Acting in Language Models*\n\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数",
+        "【章节：文档来源: 09_error_handling.md > Agent 系统错误处理与容错 > 错误处理策略 > 5. 优雅降级】\ndef is_loop(self):\n        \"\"\"检测是否陷入循环\"\"\"\n        if len(self.action_history) < self.max_same_action:\n            return False\n\n# 检查最近 N 次是否都是相同的 action\n        recent = self.action_history[-self.max_same_action:]\n        first_action = recent[0][\"action\"]\n\nif all(a[\"action\"] == first_action for a in recent):\n            return True\n\n# 检查是否在两个 action 之间反复切换\n        if len(self.action_history) >= 4:\n            if (self.action_history[-1][\"action\"] == self.action_history[-3][\"action\"] and\n                self.action_history[-2][\"action\"] == self.action_history[-4][\"action\"]):\n                return True\n\nreturn False\n\ndef suggest_recovery(self):\n        \"\"\"建议恢复策略\"\"\"\n        if not self.action_history:\n            return \"继续执行\"\n\nlast_action = self.action_history[-1][\"action\"]\n        return f\"检测到循环：重复调用 {last_action}。建议：尝试其他工具或直接给出答案。\"\n```\n\n```python\nclass AgentWithFallback:\n    def __init__(self, llm, tools):\n        self.llm = llm\n        self.tools = tools\n        self.loop_detector = LoopDetector()\n\ndef run(self, query):\n        try:\n            # 正常 ReAct 流程\n            return self._react_loop(query)\n        except ContextOverflowError:\n            # 上下文溢出：总结历史\n            self._summarize_context()\n            return self._react_loop(query)\n        except LLMAPIError:\n            # LLM API 失败：使用简单的基于规则的回退\n            return self._rule_based_fallback(query)\n        except Exception as e:\n            # 其他错误：返回友好的错误信息\n            return f\"抱歉，系统遇到错误：{str(e)}。请稍后重试。\"\n\ndef _react_loop(self, query):\n        for i in range(self.max_iterations):\n            response = self.llm.chat(...)\n            parsed = parse_llm_output(response)\n\nif parsed[\"type\"] == \"error\":\n                # 解析失败：提示 LLM 重新输出\n                self._add_correction_prompt()\n                continue\n\nif parsed[\"type\"] == \"final_answer\":\n                return parsed[\"answer\"]\n\n# 检测循环\n            self.loop_detector.add_action(\n                parsed[\"action\"],\n                parsed[\"action_input\"]\n            )\n            if self.loop_detector.is_loop():\n                # 打断循环\n                return self._force_answer()\n\n# 执行工具\n            tool_result = safe_execute_tool(...)\n            ...",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 示例】\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数\n\n工具执行返回的结果，由系统生成，不是 LLM 生成\n\n基于 Observation，LLM 进行下一轮 Thought，直到得出 Final Answer\n\n| 特性 | Chain-of-Thought | ReAct |\n|------|------------------|-------|\n| 推理方式 | 纯思维链，内部推理 | 推理 + 外部工具调用 |\n| 信息来源 | 仅模型内部知识 | 可获取外部实时信息 |\n| 可验证性 | 难以验证推理正确性 | 通过工具结果验证 |\n| 适用场景 | 逻辑推理、数学问题 | 需要查询、操作外部资源 |\n\n1. **可解释性**：每一步的思考和行动都清晰可见\n2. **容错能力**：通过多轮迭代，可以纠正错误的推理路径\n3. **灵活性**：可以根据中间结果动态调整策略\n4. **工具集成**：天然支持调用外部工具和 API\n\n**问题**：2024 年图灵奖获得者是谁？他们的主要贡献是什么？",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册】\n**问题**：2024 年图灵奖获得者是谁？他们的主要贡献是什么？\n\n```\nThought 1: 我需要查询 2024 年图灵奖的相关信息\nAction 1: search_knowledge_base(\"2024 年图灵奖\")\nObservation 1: 未找到相关信息\n\nThought 2: 知识库中没有最新信息，我需要使用网络搜索\nAction 2: web_search(\"2024 Turing Award winner\")\nObservation 2: Avi Wigderson 获得 2024 年图灵奖\n\nThought 3: 我需要进一步了解 Avi Wigderson 的贡献\nAction 3: web_search(\"Avi Wigderson contributions computer science\")\nObservation 3: 他在计算复杂性理论、随机性和密码学等领域做出了重要贡献\n\nThought 4: 我已经获得了足够的信息\nFinal Answer: 2024 年图灵奖获得者是 Avi Wigderson。他的主要贡献...\n```\n\n清晰定义 Thought/Action/Observation 的格式，让 LLM 理解循环机制\n\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 示例】\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数\n\n工具执行返回的结果，由系统生成，不是 LLM 生成\n\n基于 Observation，LLM 进行下一轮 Thought，直到得出 Final Answer\n\n| 特性 | Chain-of-Thought | ReAct |\n|------|------------------|-------|\n| 推理方式 | 纯思维链，内部推理 | 推理 + 外部工具调用 |\n| 信息来源 | 仅模型内部知识 | 可获取外部实时信息 |\n| 可验证性 | 难以验证推理正确性 | 通过工具结果验证 |\n| 适用场景 | 逻辑推理、数学问题 | 需要查询、操作外部资源 |\n\n1. **可解释性**：每一步的思考和行动都清晰可见\n2. **容错能力**：通过多轮迭代，可以纠正错误的推理路径\n3. **灵活性**：可以根据中间结果动态调整策略\n4. **工具集成**：天然支持调用外部工具和 API\n\n**问题**：2024 年图灵奖获得者是谁？他们的主要贡献是什么？",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）】\n如果向量已归一化，点积等价于余弦相似度\n\n专门用于存储和检索向量的数据库系统：\n\n- **FAISS**：Facebook 开源，高性能但仅支持内存\n- **Milvus**：云原生向量数据库，支持分布式\n- **Qdrant**：Rust 编写，易用且高性能\n- **Chroma**：Python 原生，轻量级\n\n- **Pinecone**：托管服务，开箱即用\n- **Weaviate**：开源且有云服务\n- **Zilliz Cloud**：Milvus 的云服务版本\n\n结合向量检索和关键词检索（BM25），取长补短\n\n先用向量检索召回候选集，再用精细模型重新排序\n\n通过同义词、相关词扩展用户查询，提升召回率\n\n检索到目标 chunk 后，包含其前后的 chunk，提供更完整的上下文\n\n================================================================================\n\nReAct（Reasoning and Acting）是 2022 年由 Yao 等人提出的 Agent 推理框架，核心思想是让 LLM 交替进行**推理（Reasoning）**和**行动（Acting）**。\n\n论文：*ReAct: Synergizing Reasoning and Acting in Language Models*\n\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册】\n**问题**：2024 年图灵奖获得者是谁？他们的主要贡献是什么？\n\n```\nThought 1: 我需要查询 2024 年图灵奖的相关信息\nAction 1: search_knowledge_base(\"2024 年图灵奖\")\nObservation 1: 未找到相关信息\n\nThought 2: 知识库中没有最新信息，我需要使用网络搜索\nAction 2: web_search(\"2024 Turing Award winner\")\nObservation 2: Avi Wigderson 获得 2024 年图灵奖\n\nThought 3: 我需要进一步了解 Avi Wigderson 的贡献\nAction 3: web_search(\"Avi Wigderson contributions computer science\")\nObservation 3: 他在计算复杂性理论、随机性和密码学等领域做出了重要贡献\n\nThought 4: 我已经获得了足够的信息\nFinal Answer: 2024 年图灵奖获得者是 Avi Wigderson。他的主要贡献...\n```\n\n清晰定义 Thought/Action/Observation 的格式，让 LLM 理解循环机制\n\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 示例】\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数\n\n工具执行返回的结果，由系统生成，不是 LLM 生成\n\n基于 Observation，LLM 进行下一轮 Thought，直到得出 Final Answer\n\n| 特性 | Chain-of-Thought | ReAct |\n|------|------------------|-------|\n| 推理方式 | 纯思维链，内部推理 | 推理 + 外部工具调用 |\n| 信息来源 | 仅模型内部知识 | 可获取外部实时信息 |\n| 可验证性 | 难以验证推理正确性 | 通过工具结果验证 |\n| 适用场景 | 逻辑推理、数学问题 | 需要查询、操作外部资源 |\n\n1. **可解释性**：每一步的思考和行动都清晰可见\n2. **容错能力**：通过多轮迭代，可以纠正错误的推理路径\n3. **灵活性**：可以根据中间结果动态调整策略\n4. **工具集成**：天然支持调用外部工具和 API\n\n**问题**：2024 年图灵奖获得者是谁？他们的主要贡献是什么？",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）】\n如果向量已归一化，点积等价于余弦相似度\n\n专门用于存储和检索向量的数据库系统：\n\n- **FAISS**：Facebook 开源，高性能但仅支持内存\n- **Milvus**：云原生向量数据库，支持分布式\n- **Qdrant**：Rust 编写，易用且高性能\n- **Chroma**：Python 原生，轻量级\n\n- **Pinecone**：托管服务，开箱即用\n- **Weaviate**：开源且有云服务\n- **Zilliz Cloud**：Milvus 的云服务版本\n\n结合向量检索和关键词检索（BM25），取长补短\n\n先用向量检索召回候选集，再用精细模型重新排序\n\n通过同义词、相关词扩展用户查询，提升召回率\n\n检索到目标 chunk 后，包含其前后的 chunk，提供更完整的上下文\n\n================================================================================\n\nReAct（Reasoning and Acting）是 2022 年由 Yao 等人提出的 Agent 推理框架，核心思想是让 LLM 交替进行**推理（Reasoning）**和**行动（Acting）**。\n\n论文：*ReAct: Synergizing Reasoning and Acting in Language Models*\n\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册】\n**问题**：2024 年图灵奖获得者是谁？他们的主要贡献是什么？\n\n```\nThought 1: 我需要查询 2024 年图灵奖的相关信息\nAction 1: search_knowledge_base(\"2024 年图灵奖\")\nObservation 1: 未找到相关信息\n\nThought 2: 知识库中没有最新信息，我需要使用网络搜索\nAction 2: web_search(\"2024 Turing Award winner\")\nObservation 2: Avi Wigderson 获得 2024 年图灵奖\n\nThought 3: 我需要进一步了解 Avi Wigderson 的贡献\nAction 3: web_search(\"Avi Wigderson contributions computer science\")\nObservation 3: 他在计算复杂性理论、随机性和密码学等领域做出了重要贡献\n\nThought 4: 我已经获得了足够的信息\nFinal Answer: 2024 年图灵奖获得者是 Avi Wigderson。他的主要贡献...\n```\n\n清晰定义 Thought/Action/Observation 的格式，让 LLM 理解循环机制\n\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 示例】\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数\n\n工具执行返回的结果，由系统生成，不是 LLM 生成\n\n基于 Observation，LLM 进行下一轮 Thought，直到得出 Final Answer\n\n| 特性 | Chain-of-Thought | ReAct |\n|------|------------------|-------|\n| 推理方式 | 纯思维链，内部推理 | 推理 + 外部工具调用 |\n| 信息来源 | 仅模型内部知识 | 可获取外部实时信息 |\n| 可验证性 | 难以验证推理正确性 | 通过工具结果验证 |\n| 适用场景 | 逻辑推理、数学问题 | 需要查询、操作外部资源 |\n\n1. **可解释性**：每一步的思考和行动都清晰可见\n2. **容错能力**：通过多轮迭代，可以纠正错误的推理路径\n3. **灵活性**：可以根据中间结果动态调整策略\n4. **工具集成**：天然支持调用外部工具和 API\n\n**问题**：2024 年图灵奖获得者是谁？他们的主要贡献是什么？",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）】\n如果向量已归一化，点积等价于余弦相似度\n\n专门用于存储和检索向量的数据库系统：\n\n- **FAISS**：Facebook 开源，高性能但仅支持内存\n- **Milvus**：云原生向量数据库，支持分布式\n- **Qdrant**：Rust 编写，易用且高性能\n- **Chroma**：Python 原生，轻量级\n\n- **Pinecone**：托管服务，开箱即用\n- **Weaviate**：开源且有云服务\n- **Zilliz Cloud**：Milvus 的云服务版本\n\n结合向量检索和关键词检索（BM25），取长补短\n\n先用向量检索召回候选集，再用精细模型重新排序\n\n通过同义词、相关词扩展用户查询，提升召回率\n\n检索到目标 chunk 后，包含其前后的 chunk，提供更完整的上下文\n\n================================================================================\n\nReAct（Reasoning and Acting）是 2022 年由 Yao 等人提出的 Agent 推理框架，核心思想是让 LLM 交替进行**推理（Reasoning）**和**行动（Acting）**。\n\n论文：*ReAct: Synergizing Reasoning and Acting in Language Models*\n\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数"
+      ],
+      "evidence_recall": 1.0,
+      "faithfulness": 0.5,
+      "relevance": 0.0
+    },
+    {
+      "question": "Prompt 设计有哪些核心原则？",
+      "reference_answer": "Prompt 设计的核心原则包括：清晰明确、提供上下文、分步骤引导、Few-shot 示例、角色设定等。",
+      "answer": "抱歉，我无法在限定步骤内完成任务。",
+      "error": null,
+      "category": "single_document",
+      "latency_seconds": 6.083269529000972,
+      "retrieved": [
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 3. 错误处理指导",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 4. 优先级和策略",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > A/B 测试",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 迭代优化",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Chain-of-Thought (CoT)",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > ReAct Pattern",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Self-Consistency",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Tree-of-Thought",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 1. 工具描述要详细",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 3. 错误处理指导",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 4. 优先级和策略",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > A/B 测试",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 迭代优化",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Chain-of-Thought (CoT)",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > ReAct Pattern",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Self-Consistency",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Tree-of-Thought",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 1. 工具描述要详细",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 3. 错误处理指导",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 4. 优先级和策略",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > A/B 测试",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 迭代优化",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Chain-of-Thought (CoT)",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > ReAct Pattern",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Self-Consistency",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Tree-of-Thought",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 1. 工具描述要详细",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 3. 错误处理指导",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 4. 优先级和策略",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > A/B 测试",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 迭代优化",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Chain-of-Thought (CoT)",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > ReAct Pattern",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Self-Consistency",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Tree-of-Thought",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 1. 工具描述要详细",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 3. 错误处理指导",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 4. 优先级和策略",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > A/B 测试",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 迭代优化",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Chain-of-Thought (CoT)",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > ReAct Pattern",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Self-Consistency",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Tree-of-Thought",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 1. 工具描述要详细",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格"
+          ]
+        }
+      ],
+      "evidence": [
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度】\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```\n\n```\n如果工具调用失败或返回空结果：\n- 不要立即放弃\n- 尝试改写查询关键词\n- 或者尝试其他工具\n- 最多重试 3 次\n```\n\n```\n回答技术问题时的优先级：\n1. 优先使用 search_knowledge_base 搜索内部知识库\n2. 如果知识库没有相关信息，使用 web_search\n3. 基于检索到的信息作答，避免臆造\n4. 明确标注信息来源\n```\n\n准备测试集，对比不同 prompt 的效果\n\n1. 观察失败案例\n2. 分析失败原因\n3. 调整 prompt\n4. 重新测试\n\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格】\n请一步步思考：\n```\n\n```\n你有以下工具：\n- search_knowledge(query): 搜索知识库\n- calculate(expression): 计算数学表达式\n- get_date(): 获取当前日期\n\n对每个问题，按照这个格式回答：\nThought: [你的思考]\nAction: [工具名(参数)]\n\n用户问题：...\n```\n\n多次生成答案，然后投票选择最一致的结果\n\n```\n请用 3 种不同的方法解决这个问题，然后比较答案\n```\n\n```\n问题：[复杂问题]\n\n请采用树状探索：\n1. 列出 3 种可能的解决方向\n2. 对每个方向，评估可行性（1-10分）\n3. 选择最高分的方向，深入展开\n4. 如果遇到死路，回溯到其他方向\n```\n\n```python\ntools = [\n    {\n        \"name\": \"search_knowledge_base\",\n        \"description\": \"在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等\",\n        \"parameters\": {\n            \"query\": \"搜索关键词，建议使用专业术语\"\n        }\n    }\n]\n```\n\n```\n你必须严格按照以下格式输出，不要添加其他内容：\n\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度】\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```\n\n```\n如果工具调用失败或返回空结果：\n- 不要立即放弃\n- 尝试改写查询关键词\n- 或者尝试其他工具\n- 最多重试 3 次\n```\n\n```\n回答技术问题时的优先级：\n1. 优先使用 search_knowledge_base 搜索内部知识库\n2. 如果知识库没有相关信息，使用 web_search\n3. 基于检索到的信息作答，避免臆造\n4. 明确标注信息来源\n```\n\n准备测试集，对比不同 prompt 的效果\n\n1. 观察失败案例\n2. 分析失败原因\n3. 调整 prompt\n4. 重新测试\n\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格】\n请一步步思考：\n```\n\n```\n你有以下工具：\n- search_knowledge(query): 搜索知识库\n- calculate(expression): 计算数学表达式\n- get_date(): 获取当前日期\n\n对每个问题，按照这个格式回答：\nThought: [你的思考]\nAction: [工具名(参数)]\n\n用户问题：...\n```\n\n多次生成答案，然后投票选择最一致的结果\n\n```\n请用 3 种不同的方法解决这个问题，然后比较答案\n```\n\n```\n问题：[复杂问题]\n\n请采用树状探索：\n1. 列出 3 种可能的解决方向\n2. 对每个方向，评估可行性（1-10分）\n3. 选择最高分的方向，深入展开\n4. 如果遇到死路，回溯到其他方向\n```\n\n```python\ntools = [\n    {\n        \"name\": \"search_knowledge_base\",\n        \"description\": \"在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等\",\n        \"parameters\": {\n            \"query\": \"搜索关键词，建议使用专业术语\"\n        }\n    }\n]\n```\n\n```\n你必须严格按照以下格式输出，不要添加其他内容：\n\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度】\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```\n\n```\n如果工具调用失败或返回空结果：\n- 不要立即放弃\n- 尝试改写查询关键词\n- 或者尝试其他工具\n- 最多重试 3 次\n```\n\n```\n回答技术问题时的优先级：\n1. 优先使用 search_knowledge_base 搜索内部知识库\n2. 如果知识库没有相关信息，使用 web_search\n3. 基于检索到的信息作答，避免臆造\n4. 明确标注信息来源\n```\n\n准备测试集，对比不同 prompt 的效果\n\n1. 观察失败案例\n2. 分析失败原因\n3. 调整 prompt\n4. 重新测试\n\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格】\n请一步步思考：\n```\n\n```\n你有以下工具：\n- search_knowledge(query): 搜索知识库\n- calculate(expression): 计算数学表达式\n- get_date(): 获取当前日期\n\n对每个问题，按照这个格式回答：\nThought: [你的思考]\nAction: [工具名(参数)]\n\n用户问题：...\n```\n\n多次生成答案，然后投票选择最一致的结果\n\n```\n请用 3 种不同的方法解决这个问题，然后比较答案\n```\n\n```\n问题：[复杂问题]\n\n请采用树状探索：\n1. 列出 3 种可能的解决方向\n2. 对每个方向，评估可行性（1-10分）\n3. 选择最高分的方向，深入展开\n4. 如果遇到死路，回溯到其他方向\n```\n\n```python\ntools = [\n    {\n        \"name\": \"search_knowledge_base\",\n        \"description\": \"在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等\",\n        \"parameters\": {\n            \"query\": \"搜索关键词，建议使用专业术语\"\n        }\n    }\n]\n```\n\n```\n你必须严格按照以下格式输出，不要添加其他内容：\n\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度】\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```\n\n```\n如果工具调用失败或返回空结果：\n- 不要立即放弃\n- 尝试改写查询关键词\n- 或者尝试其他工具\n- 最多重试 3 次\n```\n\n```\n回答技术问题时的优先级：\n1. 优先使用 search_knowledge_base 搜索内部知识库\n2. 如果知识库没有相关信息，使用 web_search\n3. 基于检索到的信息作答，避免臆造\n4. 明确标注信息来源\n```\n\n准备测试集，对比不同 prompt 的效果\n\n1. 观察失败案例\n2. 分析失败原因\n3. 调整 prompt\n4. 重新测试\n\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格】\n请一步步思考：\n```\n\n```\n你有以下工具：\n- search_knowledge(query): 搜索知识库\n- calculate(expression): 计算数学表达式\n- get_date(): 获取当前日期\n\n对每个问题，按照这个格式回答：\nThought: [你的思考]\nAction: [工具名(参数)]\n\n用户问题：...\n```\n\n多次生成答案，然后投票选择最一致的结果\n\n```\n请用 3 种不同的方法解决这个问题，然后比较答案\n```\n\n```\n问题：[复杂问题]\n\n请采用树状探索：\n1. 列出 3 种可能的解决方向\n2. 对每个方向，评估可行性（1-10分）\n3. 选择最高分的方向，深入展开\n4. 如果遇到死路，回溯到其他方向\n```\n\n```python\ntools = [\n    {\n        \"name\": \"search_knowledge_base\",\n        \"description\": \"在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等\",\n        \"parameters\": {\n            \"query\": \"搜索关键词，建议使用专业术语\"\n        }\n    }\n]\n```\n\n```\n你必须严格按照以下格式输出，不要添加其他内容：\n\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度】\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```\n\n```\n如果工具调用失败或返回空结果：\n- 不要立即放弃\n- 尝试改写查询关键词\n- 或者尝试其他工具\n- 最多重试 3 次\n```\n\n```\n回答技术问题时的优先级：\n1. 优先使用 search_knowledge_base 搜索内部知识库\n2. 如果知识库没有相关信息，使用 web_search\n3. 基于检索到的信息作答，避免臆造\n4. 明确标注信息来源\n```\n\n准备测试集，对比不同 prompt 的效果\n\n1. 观察失败案例\n2. 分析失败原因\n3. 调整 prompt\n4. 重新测试\n\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格】\n请一步步思考：\n```\n\n```\n你有以下工具：\n- search_knowledge(query): 搜索知识库\n- calculate(expression): 计算数学表达式\n- get_date(): 获取当前日期\n\n对每个问题，按照这个格式回答：\nThought: [你的思考]\nAction: [工具名(参数)]\n\n用户问题：...\n```\n\n多次生成答案，然后投票选择最一致的结果\n\n```\n请用 3 种不同的方法解决这个问题，然后比较答案\n```\n\n```\n问题：[复杂问题]\n\n请采用树状探索：\n1. 列出 3 种可能的解决方向\n2. 对每个方向，评估可行性（1-10分）\n3. 选择最高分的方向，深入展开\n4. 如果遇到死路，回溯到其他方向\n```\n\n```python\ntools = [\n    {\n        \"name\": \"search_knowledge_base\",\n        \"description\": \"在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等\",\n        \"parameters\": {\n            \"query\": \"搜索关键词，建议使用专业术语\"\n        }\n    }\n]\n```\n\n```\n你必须严格按照以下格式输出，不要添加其他内容：\n\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```"
+      ],
+      "evidence_recall": 1.0,
+      "faithfulness": 0.0,
+      "relevance": 0.0
+    },
+    {
+      "question": "LLM 的 Context Window 是什么？",
+      "reference_answer": "Context Window（上下文窗口）是模型一次能处理的最大 token 数量，决定了输入和输出的总长度上限。",
+      "answer": "根据知识库文档，LLM 的上下文窗口大小是指模型能够处理和理解的连续文本的最大长度。例如，GPT-4-turbo 的上下文窗口大小为 128K，意味着它可以处理大约 128,000 个标记（tokens）的输入。这限制了模型能够一次性处理的信息量。对于 Claude 3 系列，其上下文窗口大小为 200K。需要注意的是，实际应用中，由于多轮对话等原因，上下文窗口可能会迅速增长，导致 token 消耗大、推理成本高以及质量依赖于模型本身的问题。\n\n（以下内容来自我自身知识，非知识库来源，仅供参考）在实际使用中，理解上下文窗口的限制有助于设计更有效的提示词和对话流程，避免因超出上下文窗口而导致的信息丢失或误解。",
+      "error": null,
+      "category": "single_document",
+      "latency_seconds": 7.478593191000982,
+      "retrieved": [
+        {
+          "doc": [
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md"
+          ],
+          "section": [
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度",
+            "Prompt Engineering 最佳实践 > 常见陷阱",
+            "大语言模型（LLM）基础 > LLM 是什么",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > GPT 系列（OpenAI）",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）"
+          ]
+        },
+        {
+          "doc": "07_RAG_optimization.md",
+          "section": [
+            "RAG 系统优化技巧 > 检索阶段优化 > 4. Query 改写",
+            "RAG 系统优化技巧 > 检索阶段优化 > 5. Reranking（重排序）",
+            "RAG 系统优化技巧 > 生成阶段优化 > 1. Prompt 优化 > 明确指示基于文档作答",
+            "RAG 系统优化技巧 > 生成阶段优化 > 1. Prompt 优化 > 引用来源",
+            "RAG 系统优化技巧 > 生成阶段优化 > 2. 上下文压缩 > 方法1：只取最相关片段",
+            "RAG 系统优化技巧 > 生成阶段优化 > 2. 上下文压缩 > 方法2：用 LLM 总结"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": [
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md"
+          ],
+          "section": [
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度",
+            "Prompt Engineering 最佳实践 > 常见陷阱",
+            "大语言模型（LLM）基础 > LLM 是什么",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > GPT 系列（OpenAI）",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "07_RAG_optimization.md",
+          "section": [
+            "RAG 系统优化技巧 > 检索阶段优化 > 4. Query 改写",
+            "RAG 系统优化技巧 > 检索阶段优化 > 5. Reranking（重排序）",
+            "RAG 系统优化技巧 > 生成阶段优化 > 1. Prompt 优化 > 明确指示基于文档作答",
+            "RAG 系统优化技巧 > 生成阶段优化 > 1. Prompt 优化 > 引用来源",
+            "RAG 系统优化技巧 > 生成阶段优化 > 2. 上下文压缩 > 方法1：只取最相关片段",
+            "RAG 系统优化技巧 > 生成阶段优化 > 2. 上下文压缩 > 方法2：用 LLM 总结"
+          ]
+        }
+      ],
+      "evidence": [
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）】\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```\n\n1. **过于模糊**：\"帮我处理这个数据\" → 要明确\"处理\"是什么意思\n2. **假设太多**：LLM 不知道你的业务上下文，需要明确说明\n3. **格式不清**：期望 JSON 输出却没有给出格式示例\n4. **指令冲突**：前后矛盾的要求会让 LLM 困惑\n\n================================================================================\n\n大语言模型（Large Language Model，LLM）是基于 Transformer 架构的深度学习模型，通过在海量文本数据上进行预训练，学习语言的统计规律和语义理解能力。\n\n- **GPT-3.5-turbo**：快速且经济，适合大多数应用\n- **GPT-4**：推理能力更强，支持更长上下文\n- **GPT-4-turbo**：性价比提升，128K 上下文窗口\n- **GPT-4o**：多模态，支持图片、音频输入\n\n- **Claude 3 Haiku**：快速响应，适合简单任务\n- **Claude 3 Sonnet**：平衡性能和成本\n- **Claude 3 Opus**：最强推理能力\n- **特点**：200K 上下文窗口，更安全的输出",
+        "【章节：文档来源: 07_RAG_optimization.md > RAG 系统优化技巧 > 生成阶段优化 > 2. 上下文压缩 > 方法2：用 LLM 总结】\n**好处**：提升召回率，覆盖更多相关文档\n\n先用快速模型召回候选集，再用精细模型重排：\n\n```python\nfrom sentence_transformers import CrossEncoder\n\n# 召回阶段：用 embedding 检索 top 20\ncandidates = vector_db.search(query, top_k=20)\n\n# 重排阶段：用 CrossEncoder 精排\nreranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-12-v2')\npairs = [[query, doc.content] for doc in candidates]\nscores = reranker.predict(pairs)\n\n# 按新分数排序，取 top 5\nfinal_docs = sorted(zip(candidates, scores), key=lambda x: x[1], reverse=True)[:5]\n```\n\n```python\nprompt = f\"\"\"\n请基于以下检索到的文档回答用户问题。\n\n【重要】：\n- 答案必须基于提供的文档内容\n- 如果文档中没有相关信息，明确说明\"文档中未找到相关内容\"\n- 不要编造或推测\n\n文档内容：\n{retrieved_docs}\n\n用户问题：{query}\n\n回答：\n\"\"\"\n```\n\n```python\nprompt = f\"\"\"\n回答格式：\n1. 主要内容：[基于文档的回答]\n2. 信息来源：[来自文档X的第Y段]\n\n文档：\n{docs_with_id}\n\n问题：{query}\n\"\"\"\n```\n\n如果检索到的文档太长，需要压缩：\n\n```python\ndef extract_relevant_sentences(doc, query, max_sentences=3):\n    sentences = doc.split('。')\n    scores = [compute_similarity(query, s) for s in sentences]\n    top_indices = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:max_sentences]\n    return '。'.join([sentences[i] for i in sorted(top_indices)])\n```\n\n```python\ndef compress_context(docs, query):\n    prompt = f\"\"\"\n    用户问题：{query}",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）】\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```\n\n1. **过于模糊**：\"帮我处理这个数据\" → 要明确\"处理\"是什么意思\n2. **假设太多**：LLM 不知道你的业务上下文，需要明确说明\n3. **格式不清**：期望 JSON 输出却没有给出格式示例\n4. **指令冲突**：前后矛盾的要求会让 LLM 困惑\n\n================================================================================\n\n大语言模型（Large Language Model，LLM）是基于 Transformer 架构的深度学习模型，通过在海量文本数据上进行预训练，学习语言的统计规律和语义理解能力。\n\n- **GPT-3.5-turbo**：快速且经济，适合大多数应用\n- **GPT-4**：推理能力更强，支持更长上下文\n- **GPT-4-turbo**：性价比提升，128K 上下文窗口\n- **GPT-4o**：多模态，支持图片、音频输入\n\n- **Claude 3 Haiku**：快速响应，适合简单任务\n- **Claude 3 Sonnet**：平衡性能和成本\n- **Claude 3 Opus**：最强推理能力\n- **特点**：200K 上下文窗口，更安全的输出",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 07_RAG_optimization.md > RAG 系统优化技巧 > 生成阶段优化 > 2. 上下文压缩 > 方法2：用 LLM 总结】\n**好处**：提升召回率，覆盖更多相关文档\n\n先用快速模型召回候选集，再用精细模型重排：\n\n```python\nfrom sentence_transformers import CrossEncoder\n\n# 召回阶段：用 embedding 检索 top 20\ncandidates = vector_db.search(query, top_k=20)\n\n# 重排阶段：用 CrossEncoder 精排\nreranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-12-v2')\npairs = [[query, doc.content] for doc in candidates]\nscores = reranker.predict(pairs)\n\n# 按新分数排序，取 top 5\nfinal_docs = sorted(zip(candidates, scores), key=lambda x: x[1], reverse=True)[:5]\n```\n\n```python\nprompt = f\"\"\"\n请基于以下检索到的文档回答用户问题。\n\n【重要】：\n- 答案必须基于提供的文档内容\n- 如果文档中没有相关信息，明确说明\"文档中未找到相关内容\"\n- 不要编造或推测\n\n文档内容：\n{retrieved_docs}\n\n用户问题：{query}\n\n回答：\n\"\"\"\n```\n\n```python\nprompt = f\"\"\"\n回答格式：\n1. 主要内容：[基于文档的回答]\n2. 信息来源：[来自文档X的第Y段]\n\n文档：\n{docs_with_id}\n\n问题：{query}\n\"\"\"\n```\n\n如果检索到的文档太长，需要压缩：\n\n```python\ndef extract_relevant_sentences(doc, query, max_sentences=3):\n    sentences = doc.split('。')\n    scores = [compute_similarity(query, s) for s in sentences]\n    top_indices = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:max_sentences]\n    return '。'.join([sentences[i] for i in sorted(top_indices)])\n```\n\n```python\ndef compress_context(docs, query):\n    prompt = f\"\"\"\n    用户问题：{query}"
+      ],
+      "evidence_recall": 0.0,
+      "faithfulness": 1.0,
+      "relevance": 1.0
+    },
+    {
+      "question": "请分别回答以下两个问题：RAG 能解决大语言模型的哪些问题？ ReAct 的核心循环包含哪几个阶段？",
+      "reference_answer": "第一问：RAG 主要解决两个问题：知识过时（模型训练后无法获取最新信息）和幻觉问题（模型可能生成看似合理但实际错误的内容）。通过先检索外部知识库相关文档、再基于真实文档生成答案的方式来解决。 第二问：ReAct 核心循环包括：Thought（思考）、Action（行动）、Observation（观察）三个阶段，循环执行直到得到最终答案。",
+      "answer": "RAG（Retrieval-Augmented Generation）技术能够解决大语言模型的知识局限性和幻觉问题。具体来说，RAG通过\"先检索，再生成\"的方式，解决了以下问题：\n1. **知识可更新**：可以随时向知识库添加新文档，无需重新训练模型。\n2. **减少幻觉**：答案基于真实文档，而非模型臆造。\n3. **可追溯性**：可以明确指出答案来源于哪些文档。\n4. **成本效益**：不需要微调大模型，只需维护知识库。\n\n信息来源：知识库文档（信息来源：01_RAG_introduction.md > RAG 技术概述 > RAG 的核心优势）。\n\n---\n\nThought: 根据知识库提供的信息，ReAct的核心循环包含三个阶段：Thought（思考）、Action（行动）和Observation（观察）。现在可以给出最终答案。\n\nFinal Answer: ReAct（Reasoning and Acting）的核心循环包含三个阶段：\n1. **Thought（思考）**：LLM分析当前情况，思考下一步该做什么。\n2. **Action（行动）**：LLM决定调用哪个工具（Tool），传入什么参数。\n3. **Observation（观察）**：工具执行返回的结果，由系统生成，不是LLM生成。\n\n信息来源：知识库文档（信息来源：03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动））。\n\n（以下内容来自我自身知识，非知识库来源，仅供参考）ReAct框架通过交替进行推理和行动，使得模型能够更好地处理需要查询外部资源或执行具体任务的场景。这种机制提高了模型的可解释性和容错能力，同时也增强了其灵活性和工具集成能力。",
+      "error": null,
+      "category": "multi_document_combined",
+      "latency_seconds": 22.19347072099481,
+      "retrieved": [
+        {
+          "doc": "01_RAG_introduction.md",
+          "section": [
+            "RAG 技术概述 > 什么是 RAG",
+            "RAG 技术概述 > RAG 的核心思想",
+            "RAG 技术概述 > RAG 的核心优势"
+          ]
+        },
+        {
+          "doc": [
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md"
+          ],
+          "section": [
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度",
+            "Prompt Engineering 最佳实践 > 常见陷阱",
+            "大语言模型（LLM）基础 > LLM 是什么",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > GPT 系列（OpenAI）",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）"
+          ]
+        },
+        {
+          "doc": "07_RAG_optimization.md",
+          "section": [
+            "RAG 系统优化技巧 > 系统级优化 > 2. 异步处理",
+            "RAG 系统优化技巧 > 系统级优化 > 3. 批量处理",
+            "RAG 系统优化技巧 > 评估指标 > 检索质量",
+            "RAG 系统优化技巧 > 评估指标 > 生成质量",
+            "RAG 系统优化技巧 > 评估指标 > 系统性能",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题1：检索到的文档不相关",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题2：LLM 不基于文档作答（幻觉）",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题3：响应太慢"
+          ]
+        },
+        {
+          "doc": [
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md"
+          ],
+          "section": [
+            "向量检索技术 > 向量相似度计算 > 点积（Dot Product）",
+            "向量检索技术 > 向量数据库 > 开源方案",
+            "向量检索技术 > 向量数据库 > 云服务",
+            "向量检索技术 > 检索策略优化 > 1. 混合检索（Hybrid Search）",
+            "向量检索技术 > 检索策略优化 > 2. 重排序（Reranking）",
+            "向量检索技术 > 检索策略优化 > 3. 查询扩展（Query Expansion）",
+            "向量检索技术 > 检索策略优化 > 4. 上下文窗口",
+            "ReAct 范式详解 > ReAct 是什么",
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）"
+          ]
+        },
+        {
+          "doc": "09_error_handling.md",
+          "section": [
+            "Agent 系统错误处理与容错 > 错误处理策略 > 4. 死循环检测",
+            "Agent 系统错误处理与容错 > 错误处理策略 > 5. 优雅降级"
+          ]
+        },
+        {
+          "doc": "03_ReAct_paradigm.md",
+          "section": [
+            "ReAct 范式详解 > ReAct 的核心循环 > 1. Thought（思考）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 3. Observation（观察）",
+            "ReAct 范式详解 > ReAct 的核心循环 > 4. 循环迭代",
+            "ReAct 范式详解 > ReAct vs Chain-of-Thought (CoT)",
+            "ReAct 范式详解 > ReAct 的优势",
+            "ReAct 范式详解 > ReAct 示例"
+          ]
+        },
+        {
+          "doc": "01_RAG_introduction.md",
+          "section": [
+            "RAG 技术概述 > 什么是 RAG",
+            "RAG 技术概述 > RAG 的核心思想",
+            "RAG 技术概述 > RAG 的核心优势"
+          ]
+        },
+        {
+          "doc": [
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md"
+          ],
+          "section": [
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度",
+            "Prompt Engineering 最佳实践 > 常见陷阱",
+            "大语言模型（LLM）基础 > LLM 是什么",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > GPT 系列（OpenAI）",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）"
+          ]
+        },
+        {
+          "doc": "07_RAG_optimization.md",
+          "section": [
+            "RAG 系统优化技巧 > 系统级优化 > 2. 异步处理",
+            "RAG 系统优化技巧 > 系统级优化 > 3. 批量处理",
+            "RAG 系统优化技巧 > 评估指标 > 检索质量",
+            "RAG 系统优化技巧 > 评估指标 > 生成质量",
+            "RAG 系统优化技巧 > 评估指标 > 系统性能",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题1：检索到的文档不相关",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题2：LLM 不基于文档作答（幻觉）",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题3：响应太慢"
+          ]
+        }
+      ],
+      "evidence": [
+        "【章节：文档来源: 01_RAG_introduction.md > RAG 技术概述 > RAG 的核心优势】\nRAG（Retrieval-Augmented Generation，检索增强生成）是一种结合了信息检索和文本生成的 AI 技术架构。它由 Facebook AI Research 在 2020 年提出，旨在解决大语言模型（LLM）的知识局限性和幻觉问题。\n\n传统的大语言模型完全依赖其预训练阶段学到的知识，这带来两个问题：\n1. **知识过时**：模型训练后无法获取最新信息\n2. **幻觉问题**：模型可能生成看似合理但实际错误的内容\n\nRAG 通过\"先检索，再生成\"的方式解决这些问题：\n1. 用户提出问题\n2. 系统从外部知识库检索相关文档\n3. 将检索到的文档作为上下文，输入给 LLM\n4. LLM 基于真实文档生成答案\n\n- **知识可更新**：可以随时向知识库添加新文档，无需重新训练模型\n- **减少幻觉**：答案基于真实文档，而非模型臆造\n- **可追溯性**：可以明确指出答案来源于哪些文档\n- **成本效益**：不需要微调大模型，只需维护知识库",
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）】\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```\n\n1. **过于模糊**：\"帮我处理这个数据\" → 要明确\"处理\"是什么意思\n2. **假设太多**：LLM 不知道你的业务上下文，需要明确说明\n3. **格式不清**：期望 JSON 输出却没有给出格式示例\n4. **指令冲突**：前后矛盾的要求会让 LLM 困惑\n\n================================================================================\n\n大语言模型（Large Language Model，LLM）是基于 Transformer 架构的深度学习模型，通过在海量文本数据上进行预训练，学习语言的统计规律和语义理解能力。\n\n- **GPT-3.5-turbo**：快速且经济，适合大多数应用\n- **GPT-4**：推理能力更强，支持更长上下文\n- **GPT-4-turbo**：性价比提升，128K 上下文窗口\n- **GPT-4o**：多模态，支持图片、音频输入\n\n- **Claude 3 Haiku**：快速响应，适合简单任务\n- **Claude 3 Sonnet**：平衡性能和成本\n- **Claude 3 Opus**：最强推理能力\n- **特点**：200K 上下文窗口，更安全的输出",
+        "【章节：文档来源: 07_RAG_optimization.md > RAG 系统优化技巧 > 常见问题与解决方案 > 问题3：响应太慢】\nall_docs = merge_and_dedup(docs, additional_docs)\n    answer = await generate_answer(query, all_docs)\n    return answer\n```\n\n```python\n# 批量 embedding\ntexts = [chunk.content for chunk in chunks]\nembeddings = embedding_model.encode(texts, batch_size=32)\n\n# 批量插入向量库\nvector_db.upsert_batch(\n    ids=[chunk.id for chunk in chunks],\n    embeddings=embeddings,\n    metadatas=[chunk.metadata for chunk in chunks]\n)\n```\n\n- **Recall@K**：前 K 个结果中包含正确文档的比例\n- **MRR（Mean Reciprocal Rank）**：正确文档出现位置的倒数平均值\n- **NDCG（Normalized Discounted Cumulative Gain）**：考虑排序位置的综合指标\n\n- **BLEU / ROUGE**：与参考答案的重叠度\n- **Faithfulness**：答案是否忠于文档（避免幻觉）\n- **Relevance**：答案是否回答了用户问题\n\n- **Latency**：端到端响应时间\n- **Throughput**：每秒处理请求数\n- **Cost**：单次查询的成本（API 调用 + 向量存储）\n\n**原因**：Query 和文档的 embedding 空间不匹配\n**解决**：\n- 使用更好的 embedding 模型\n- 微调 embedding 模型\n- 引入 Query 改写\n\n**原因**：Prompt 指令不够强\n**解决**：\n- 强化 prompt 中的约束\n- 使用 Few-shot 示例\n- 引入后处理验证\n\n**原因**：检索 + 生成串行执行\n**解决**：\n- 使用更快的 embedding 模型\n- 减少检索的 top_k\n- 异步并行处理\n- 引入缓存",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 的核心循环 > 2. Action（行动）】\n如果向量已归一化，点积等价于余弦相似度\n\n专门用于存储和检索向量的数据库系统：\n\n- **FAISS**：Facebook 开源，高性能但仅支持内存\n- **Milvus**：云原生向量数据库，支持分布式\n- **Qdrant**：Rust 编写，易用且高性能\n- **Chroma**：Python 原生，轻量级\n\n- **Pinecone**：托管服务，开箱即用\n- **Weaviate**：开源且有云服务\n- **Zilliz Cloud**：Milvus 的云服务版本\n\n结合向量检索和关键词检索（BM25），取长补短\n\n先用向量检索召回候选集，再用精细模型重新排序\n\n通过同义词、相关词扩展用户查询，提升召回率\n\n检索到目标 chunk 后，包含其前后的 chunk，提供更完整的上下文\n\n================================================================================\n\nReAct（Reasoning and Acting）是 2022 年由 Yao 等人提出的 Agent 推理框架，核心思想是让 LLM 交替进行**推理（Reasoning）**和**行动（Acting）**。\n\n论文：*ReAct: Synergizing Reasoning and Acting in Language Models*\n\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数",
+        "【章节：文档来源: 09_error_handling.md > Agent 系统错误处理与容错 > 错误处理策略 > 5. 优雅降级】\ndef is_loop(self):\n        \"\"\"检测是否陷入循环\"\"\"\n        if len(self.action_history) < self.max_same_action:\n            return False\n\n# 检查最近 N 次是否都是相同的 action\n        recent = self.action_history[-self.max_same_action:]\n        first_action = recent[0][\"action\"]\n\nif all(a[\"action\"] == first_action for a in recent):\n            return True\n\n# 检查是否在两个 action 之间反复切换\n        if len(self.action_history) >= 4:\n            if (self.action_history[-1][\"action\"] == self.action_history[-3][\"action\"] and\n                self.action_history[-2][\"action\"] == self.action_history[-4][\"action\"]):\n                return True\n\nreturn False\n\ndef suggest_recovery(self):\n        \"\"\"建议恢复策略\"\"\"\n        if not self.action_history:\n            return \"继续执行\"\n\nlast_action = self.action_history[-1][\"action\"]\n        return f\"检测到循环：重复调用 {last_action}。建议：尝试其他工具或直接给出答案。\"\n```\n\n```python\nclass AgentWithFallback:\n    def __init__(self, llm, tools):\n        self.llm = llm\n        self.tools = tools\n        self.loop_detector = LoopDetector()\n\ndef run(self, query):\n        try:\n            # 正常 ReAct 流程\n            return self._react_loop(query)\n        except ContextOverflowError:\n            # 上下文溢出：总结历史\n            self._summarize_context()\n            return self._react_loop(query)\n        except LLMAPIError:\n            # LLM API 失败：使用简单的基于规则的回退\n            return self._rule_based_fallback(query)\n        except Exception as e:\n            # 其他错误：返回友好的错误信息\n            return f\"抱歉，系统遇到错误：{str(e)}。请稍后重试。\"\n\ndef _react_loop(self, query):\n        for i in range(self.max_iterations):\n            response = self.llm.chat(...)\n            parsed = parse_llm_output(response)\n\nif parsed[\"type\"] == \"error\":\n                # 解析失败：提示 LLM 重新输出\n                self._add_correction_prompt()\n                continue\n\nif parsed[\"type\"] == \"final_answer\":\n                return parsed[\"answer\"]\n\n# 检测循环\n            self.loop_detector.add_action(\n                parsed[\"action\"],\n                parsed[\"action_input\"]\n            )\n            if self.loop_detector.is_loop():\n                # 打断循环\n                return self._force_answer()\n\n# 执行工具\n            tool_result = safe_execute_tool(...)\n            ...",
+        "【章节：文档来源: 03_ReAct_paradigm.md > ReAct 范式详解 > ReAct 示例】\n```\nThought → Action → Observation → Thought → Action → ...\n```\n\nLLM 分析当前情况，思考下一步该做什么\n\nLLM 决定调用哪个工具（Tool），传入什么参数\n\n工具执行返回的结果，由系统生成，不是 LLM 生成\n\n基于 Observation，LLM 进行下一轮 Thought，直到得出 Final Answer\n\n| 特性 | Chain-of-Thought | ReAct |\n|------|------------------|-------|\n| 推理方式 | 纯思维链，内部推理 | 推理 + 外部工具调用 |\n| 信息来源 | 仅模型内部知识 | 可获取外部实时信息 |\n| 可验证性 | 难以验证推理正确性 | 通过工具结果验证 |\n| 适用场景 | 逻辑推理、数学问题 | 需要查询、操作外部资源 |\n\n1. **可解释性**：每一步的思考和行动都清晰可见\n2. **容错能力**：通过多轮迭代，可以纠正错误的推理路径\n3. **灵活性**：可以根据中间结果动态调整策略\n4. **工具集成**：天然支持调用外部工具和 API\n\n**问题**：2024 年图灵奖获得者是谁？他们的主要贡献是什么？",
+        "【章节：文档来源: 01_RAG_introduction.md > RAG 技术概述 > RAG 的核心优势】\nRAG（Retrieval-Augmented Generation，检索增强生成）是一种结合了信息检索和文本生成的 AI 技术架构。它由 Facebook AI Research 在 2020 年提出，旨在解决大语言模型（LLM）的知识局限性和幻觉问题。\n\n传统的大语言模型完全依赖其预训练阶段学到的知识，这带来两个问题：\n1. **知识过时**：模型训练后无法获取最新信息\n2. **幻觉问题**：模型可能生成看似合理但实际错误的内容\n\nRAG 通过\"先检索，再生成\"的方式解决这些问题：\n1. 用户提出问题\n2. 系统从外部知识库检索相关文档\n3. 将检索到的文档作为上下文，输入给 LLM\n4. LLM 基于真实文档生成答案\n\n- **知识可更新**：可以随时向知识库添加新文档，无需重新训练模型\n- **减少幻觉**：答案基于真实文档，而非模型臆造\n- **可追溯性**：可以明确指出答案来源于哪些文档\n- **成本效益**：不需要微调大模型，只需维护知识库",
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）】\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```\n\n1. **过于模糊**：\"帮我处理这个数据\" → 要明确\"处理\"是什么意思\n2. **假设太多**：LLM 不知道你的业务上下文，需要明确说明\n3. **格式不清**：期望 JSON 输出却没有给出格式示例\n4. **指令冲突**：前后矛盾的要求会让 LLM 困惑\n\n================================================================================\n\n大语言模型（Large Language Model，LLM）是基于 Transformer 架构的深度学习模型，通过在海量文本数据上进行预训练，学习语言的统计规律和语义理解能力。\n\n- **GPT-3.5-turbo**：快速且经济，适合大多数应用\n- **GPT-4**：推理能力更强，支持更长上下文\n- **GPT-4-turbo**：性价比提升，128K 上下文窗口\n- **GPT-4o**：多模态，支持图片、音频输入\n\n- **Claude 3 Haiku**：快速响应，适合简单任务\n- **Claude 3 Sonnet**：平衡性能和成本\n- **Claude 3 Opus**：最强推理能力\n- **特点**：200K 上下文窗口，更安全的输出",
+        "【章节：文档来源: 07_RAG_optimization.md > RAG 系统优化技巧 > 常见问题与解决方案 > 问题3：响应太慢】\nall_docs = merge_and_dedup(docs, additional_docs)\n    answer = await generate_answer(query, all_docs)\n    return answer\n```\n\n```python\n# 批量 embedding\ntexts = [chunk.content for chunk in chunks]\nembeddings = embedding_model.encode(texts, batch_size=32)\n\n# 批量插入向量库\nvector_db.upsert_batch(\n    ids=[chunk.id for chunk in chunks],\n    embeddings=embeddings,\n    metadatas=[chunk.metadata for chunk in chunks]\n)\n```\n\n- **Recall@K**：前 K 个结果中包含正确文档的比例\n- **MRR（Mean Reciprocal Rank）**：正确文档出现位置的倒数平均值\n- **NDCG（Normalized Discounted Cumulative Gain）**：考虑排序位置的综合指标\n\n- **BLEU / ROUGE**：与参考答案的重叠度\n- **Faithfulness**：答案是否忠于文档（避免幻觉）\n- **Relevance**：答案是否回答了用户问题\n\n- **Latency**：端到端响应时间\n- **Throughput**：每秒处理请求数\n- **Cost**：单次查询的成本（API 调用 + 向量存储）\n\n**原因**：Query 和文档的 embedding 空间不匹配\n**解决**：\n- 使用更好的 embedding 模型\n- 微调 embedding 模型\n- 引入 Query 改写\n\n**原因**：Prompt 指令不够强\n**解决**：\n- 强化 prompt 中的约束\n- 使用 Few-shot 示例\n- 引入后处理验证\n\n**原因**：检索 + 生成串行执行\n**解决**：\n- 使用更快的 embedding 模型\n- 减少检索的 top_k\n- 异步并行处理\n- 引入缓存"
+      ],
+      "evidence_recall": 1.0,
+      "faithfulness": 1.0,
+      "relevance": 1.0
+    },
+    {
+      "question": "请分别回答以下两个问题：RAG 相比微调大模型的优势有哪些？ Agent 系统的核心组件有哪些？",
+      "reference_answer": "第一问：RAG 的核心优势包括：知识可更新（随时向知识库添加新文档，无需重新训练模型）、减少幻觉（答案基于真实文档）、可追溯性（可指出答案来源）、成本效益（不需要微调大模型，只需维护知识库）。 第二问：Agent 系统的核心组件包括：用户界面、控制器（Controller）、LLM 核心、记忆模块（Memory）、工具执行器（Tool Executor）以及外部工具。",
+      "answer": "RAG（Retrieval-Augmented Generation，检索增强生成）相比微调大模型的优势主要体现在以下几个方面：\n1. **知识可更新**：可以随时向知识库添加新文档，无需重新训练模型。\n2. **减少幻觉**：答案基于真实文档，而非模型臆造。\n3. **可追溯性**：可以明确指出答案来源于哪些文档。\n4. **成本效益**：不需要微调大模型，只需维护知识库。\n\n这些优势使得RAG在知识更新和准确性方面具有明显优势，特别是在需要快速响应和高准确性的应用场景中。信息来源：知识库文档（01_RAG_introduction.md > RAG 技术概述 > RAG 的核心优势）。\n\n接下来，我将回答关于Agent系统的核心组件的问题。\nThought: 已经从知识库中获取了关于Agent系统的核心组件的信息。接下来将基于这些信息给出最终答案。\nFinal Answer: 一个完整的Agent系统通常包含以下几个核心模块：\n- **Agent Controller（控制器）**：负责整体流程控制和状态管理，包括任务规划、状态维护、错误处理等。\n- **LLM Core（语言模型核心）**：进行推理和决策，基于对话历史生成回答。\n- **Memory（记忆模块）**：分为短期记忆和长期记忆，短期记忆用于存储对话历史，长期记忆用于持久化存储，如对话摘要、用户画像和知识库。\n- **Tool Executor（工具执行器）**：管理工具注册与执行，解析和验证工具参数，处理执行结果。\n\n这些组件共同协作，确保Agent系统能够高效、准确地完成任务。信息来源：知识库文档（06_Agent_architecture.md > Agent 系统架构设计）。",
+      "error": null,
+      "category": "multi_document_combined",
+      "latency_seconds": 11.600943902005383,
+      "retrieved": [
+        {
+          "doc": "01_RAG_introduction.md",
+          "section": [
+            "RAG 技术概述 > 什么是 RAG",
+            "RAG 技术概述 > RAG 的核心思想",
+            "RAG 技术概述 > RAG 的核心优势"
+          ]
+        },
+        {
+          "doc": "07_RAG_optimization.md",
+          "section": [
+            "RAG 系统优化技巧 > 系统级优化 > 2. 异步处理",
+            "RAG 系统优化技巧 > 系统级优化 > 3. 批量处理",
+            "RAG 系统优化技巧 > 评估指标 > 检索质量",
+            "RAG 系统优化技巧 > 评估指标 > 生成质量",
+            "RAG 系统优化技巧 > 评估指标 > 系统性能",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题1：检索到的文档不相关",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题2：LLM 不基于文档作答（幻觉）",
+            "RAG 系统优化技巧 > 常见问题与解决方案 > 问题3：响应太慢"
+          ]
+        },
+        {
+          "doc": [
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md"
+          ],
+          "section": [
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度",
+            "Prompt Engineering 最佳实践 > 常见陷阱",
+            "大语言模型（LLM）基础 > LLM 是什么",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > GPT 系列（OpenAI）",
+            "大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）"
+          ]
+        },
+        {
+          "doc": [
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "05_LLM_basics.md",
+            "06_Agent_architecture.md"
+          ],
+          "section": [
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 6. 控制成本",
+            "大语言模型（LLM）基础 > 选择合适的模型",
+            "大语言模型（LLM）基础 > API 调用示例",
+            "大语言模型（LLM）基础 > 成本估算",
+            "Agent 系统架构设计 > Agent 的核心组件"
+          ]
+        },
+        {
+          "doc": [
+            "05_LLM_basics.md",
+            "06_Agent_architecture.md",
+            "06_Agent_architecture.md",
+            "06_Agent_architecture.md"
+          ],
+          "section": [
+            "大语言模型（LLM）基础 > 成本估算",
+            "Agent 系统架构设计 > Agent 的核心组件",
+            "Agent 系统架构设计 > 1. Agent Controller（控制器） > 主要职责",
+            "Agent 系统架构设计 > 1. Agent Controller（控制器） > 关键设计点"
+          ]
+        },
+        {
+          "doc": "06_Agent_architecture.md",
+          "section": [
+            "Agent 系统架构设计 > 3. Tool Executor（工具执行器） > 工具注册",
+            "Agent 系统架构设计 > 4. Memory（记忆模块） > 短期记忆",
+            "Agent 系统架构设计 > 4. Memory（记忆模块） > 长期记忆",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 信息检索类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 计算类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 外部集成类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 实用工具类",
+            "Agent 系统架构设计 > 架构设计原则 > 1. 模块化",
+            "Agent 系统架构设计 > 架构设计原则 > 2. 可扩展",
+            "Agent 系统架构设计 > 架构设计原则 > 3. 错误处理",
+            "Agent 系统架构设计 > 架构设计原则 > 4. 可观测性"
+          ]
+        }
+      ],
+      "evidence": [
+        "【章节：文档来源: 01_RAG_introduction.md > RAG 技术概述 > RAG 的核心优势】\nRAG（Retrieval-Augmented Generation，检索增强生成）是一种结合了信息检索和文本生成的 AI 技术架构。它由 Facebook AI Research 在 2020 年提出，旨在解决大语言模型（LLM）的知识局限性和幻觉问题。\n\n传统的大语言模型完全依赖其预训练阶段学到的知识，这带来两个问题：\n1. **知识过时**：模型训练后无法获取最新信息\n2. **幻觉问题**：模型可能生成看似合理但实际错误的内容\n\nRAG 通过\"先检索，再生成\"的方式解决这些问题：\n1. 用户提出问题\n2. 系统从外部知识库检索相关文档\n3. 将检索到的文档作为上下文，输入给 LLM\n4. LLM 基于真实文档生成答案\n\n- **知识可更新**：可以随时向知识库添加新文档，无需重新训练模型\n- **减少幻觉**：答案基于真实文档，而非模型臆造\n- **可追溯性**：可以明确指出答案来源于哪些文档\n- **成本效益**：不需要微调大模型，只需维护知识库",
+        "【章节：文档来源: 07_RAG_optimization.md > RAG 系统优化技巧 > 常见问题与解决方案 > 问题3：响应太慢】\nall_docs = merge_and_dedup(docs, additional_docs)\n    answer = await generate_answer(query, all_docs)\n    return answer\n```\n\n```python\n# 批量 embedding\ntexts = [chunk.content for chunk in chunks]\nembeddings = embedding_model.encode(texts, batch_size=32)\n\n# 批量插入向量库\nvector_db.upsert_batch(\n    ids=[chunk.id for chunk in chunks],\n    embeddings=embeddings,\n    metadatas=[chunk.metadata for chunk in chunks]\n)\n```\n\n- **Recall@K**：前 K 个结果中包含正确文档的比例\n- **MRR（Mean Reciprocal Rank）**：正确文档出现位置的倒数平均值\n- **NDCG（Normalized Discounted Cumulative Gain）**：考虑排序位置的综合指标\n\n- **BLEU / ROUGE**：与参考答案的重叠度\n- **Faithfulness**：答案是否忠于文档（避免幻觉）\n- **Relevance**：答案是否回答了用户问题\n\n- **Latency**：端到端响应时间\n- **Throughput**：每秒处理请求数\n- **Cost**：单次查询的成本（API 调用 + 向量存储）\n\n**原因**：Query 和文档的 embedding 空间不匹配\n**解决**：\n- 使用更好的 embedding 模型\n- 微调 embedding 模型\n- 引入 Query 改写\n\n**原因**：Prompt 指令不够强\n**解决**：\n- 强化 prompt 中的约束\n- 使用 Few-shot 示例\n- 引入后处理验证\n\n**原因**：检索 + 生成串行执行\n**解决**：\n- 使用更快的 embedding 模型\n- 减少检索的 top_k\n- 异步并行处理\n- 引入缓存",
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 主流 LLM 对比 > Claude 系列（Anthropic）】\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```\n\n1. **过于模糊**：\"帮我处理这个数据\" → 要明确\"处理\"是什么意思\n2. **假设太多**：LLM 不知道你的业务上下文，需要明确说明\n3. **格式不清**：期望 JSON 输出却没有给出格式示例\n4. **指令冲突**：前后矛盾的要求会让 LLM 困惑\n\n================================================================================\n\n大语言模型（Large Language Model，LLM）是基于 Transformer 架构的深度学习模型，通过在海量文本数据上进行预训练，学习语言的统计规律和语义理解能力。\n\n- **GPT-3.5-turbo**：快速且经济，适合大多数应用\n- **GPT-4**：推理能力更强，支持更长上下文\n- **GPT-4-turbo**：性价比提升，128K 上下文窗口\n- **GPT-4o**：多模态，支持图片、音频输入\n\n- **Claude 3 Haiku**：快速响应，适合简单任务\n- **Claude 3 Sonnet**：平衡性能和成本\n- **Claude 3 Opus**：最强推理能力\n- **特点**：200K 上下文窗口，更安全的输出",
+        "【章节：文档来源: 06_Agent_architecture.md > Agent 系统架构设计 > Agent 的核心组件】\n- 使用更便宜的模型处理简单任务\n- 缓存常见查询的结果\n- 限制 max_tokens 避免过长输出\n\n| 场景 | 推荐模型 | 理由 |\n|------|---------|------|\n| 简单客服机器人 | GPT-3.5-turbo / Claude Haiku | 快速且便宜 |\n| 代码生成 | GPT-4 / Claude Opus | 推理能力强 |\n| 长文档分析 | Claude 3 | 200K 上下文 |\n| 私有部署 | Llama 3 / Qwen | 开源可控 |\n| 中文优化 | Qwen / ChatGLM | 中文语料丰富 |\n\n```python\nfrom openai import OpenAI\n\nclient = OpenAI(api_key=\"your-key\")\n\nresponse = client.chat.completions.create(\n    model=\"gpt-4\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"你是一个技术助手\"},\n        {\"role\": \"user\", \"content\": \"解释什么是 RAG\"}\n    ],\n    temperature=0.7,\n    max_tokens=500\n)\n\nprint(response.choices[0].message.content)\n```\n\n以 GPT-4 为例（价格可能变动）：\n- **输入**：$0.03 / 1K tokens\n- **输出**：$0.06 / 1K tokens\n\n假设一次对话：\n- 用户输入：100 tokens\n- 系统 prompt + history：500 tokens\n- 模型输出：300 tokens\n\n成本 = (600 × 0.03 + 300 × 0.06) / 1000 = $0.036\n\n================================================================================\n\n一个完整的 Agent 系统通常包含以下几个核心模块：",
+        "【章节：文档来源: 06_Agent_architecture.md > Agent 系统架构设计 > 1. Agent Controller（控制器） > 关键设计点】\n成本 = (600 × 0.03 + 300 × 0.06) / 1000 = $0.036\n\n================================================================================\n\n一个完整的 Agent 系统通常包含以下几个核心模块：\n\n```\n┌─────────────────────────────────────────┐\n│           User Interface                │\n└──────────────┬──────────────────────────┘\n               │\n┌──────────────▼──────────────────────────┐\n│         Agent Controller                │\n│  - 任务规划                              │\n│  - 状态管理                              │\n│  - 错误处理                              │\n└──────────────┬──────────────────────────┘\n               │\n       ┌───────┴───────┐\n       │               │\n┌──────▼──────┐  ┌────▼──────┐\n│  LLM Core   │  │   Memory  │\n│  - 推理     │  │  - 短期   │\n│  - 决策     │  │  - 长期   │\n└──────┬──────┘  └───────────┘\n       │\n┌──────▼──────────────────────────────────┐\n│           Tool Executor                 │\n│  - 工具注册与管理                        │\n│  - 参数解析与验证                        │\n│  - 执行结果处理                          │\n└──────┬──────────────────────────────────┘\n       │\n       ├─────────┬─────────┬─────────┐\n       │         │         │         │\n   ┌───▼───┐ ┌──▼───┐ ┌───▼───┐ ┌───▼───┐\n   │Tool 1 │ │Tool 2│ │Tool 3 │ │  ...  │\n   │(搜索) │ │(计算)│ │(API)  │ │       │\n   └───────┘ └──────┘ └───────┘ └───────┘\n```\n\n负责整体流程控制和状态管理。\n\n- 接收用户输入，初始化任务\n- 维护对话历史（conversation history）\n- 控制 ReAct 循环的迭代次数\n- 处理异常和超时\n- 决定何时停止并返回最终答案\n\n```python\nclass AgentController:\n    def __init__(self, llm, tools, max_iterations=5):\n        self.llm = llm\n        self.tools = tools\n        self.max_iterations = max_iterations\n        self.history = []\n\ndef run(self, user_input):\n        self.history.append({\"role\": \"user\", \"content\": user_input})\n\nfor i in range(self.max_iterations):\n            # 调用 LLM 进行推理\n            response = self.llm.chat(self.history)\n\n# 解析输出\n            if self.is_final_answer(response):\n                return response",
+        "【章节：文档来源: 06_Agent_architecture.md > Agent 系统架构设计 > 架构设计原则 > 4. 可观测性】\ndef get_tool_descriptions(self):\n        \"\"\"生成供 LLM 使用的工具说明\"\"\"\n        return [\n            {\n                \"name\": name,\n                \"description\": info[\"description\"],\n                \"parameters\": info[\"parameters\"]\n            }\n            for name, info in self.tools.items()\n        ]\n```\n\n对话历史，存储在 context window 内\n\n```python\nclass ShortTermMemory:\n    def __init__(self, max_tokens=4000):\n        self.messages = []\n        self.max_tokens = max_tokens\n\ndef add(self, role, content):\n        self.messages.append({\"role\": role, \"content\": content})\n        self._trim_if_needed()\n\ndef _trim_if_needed(self):\n        \"\"\"如果超出 token 限制，删除最早的消息\"\"\"\n        while self.count_tokens() > self.max_tokens:\n            self.messages.pop(0)\n```\n\n持久化存储，用于跨会话的知识保留\n\n- **对话摘要**：定期总结对话，存储关键信息\n- **用户画像**：记录用户偏好、常见问题\n- **知识库**：向量数据库中的文档\n\n- `search_knowledge_base(query)`: 搜索内部知识库\n- `web_search(query)`: 网络搜索\n- `get_document(doc_id)`: 获取特定文档\n\n- `calculator(expression)`: 数学计算\n- `code_interpreter(code)`: 执行代码\n\n- `send_email(to, subject, body)`: 发送邮件\n- `query_database(sql)`: 查询数据库\n- `call_api(url, method, params)`: 调用外部 API\n\n- `get_current_time()`: 获取当前时间\n- `translate(text, target_lang)`: 翻译\n- `summarize(text, max_length)`: 文本摘要\n\n每个组件职责单一，低耦合\n\n新增工具时，不需要修改核心代码\n\n优雅处理工具失败、LLM 输出格式错误等情况\n\n记录日志，监控每个步骤的执行"
+      ],
+      "evidence_recall": 1.0,
+      "faithfulness": 1.0,
+      "relevance": 1.0
+    },
+    {
+      "question": "请分别回答以下两个问题：常用的向量检索优化策略有哪些？ 评估 RAG 检索质量的常用指标有哪些？",
+      "reference_answer": "第一问：常见的检索优化策略包括：混合检索、重排序（Reranking）、查询扩展、上下文窗口策略等。 第二问：检索质量评估常用指标包括：Recall@K、MRR、NDCG 等。",
+      "answer": "常用的向量检索优化策略包括：\n\n1. **文档切分策略（Chunking）**：将长文本切分为多个小片段，以平衡语义完整性和检索效率。推荐使用递归切分策略，它能兼顾语义完整性和长度控制，同时支持混合检索。\n\n2. **重排序（Reranking）**：在初步检索结果的基础上，使用更精细的模型进行二次排序，以提高相关性。可以结合向量检索和关键词检索，通过融合排序（如RRF: Reciprocal Rank Fusion）来实现。\n\n3. **扩展和改写用户查询**：使用自然语言处理技术生成多个改写版本的查询，以覆盖更多相关文档，从而提升召回率。\n\n4. **混合检索策略**：结合向量检索和关键词检索，利用各自的优势互补，提高检索质量。\n\n5. **使用向量数据库**：选择合适的向量数据库，如FAISS，以提高检索速度和准确性。\n\n6. **向量嵌入模型选择**：根据需求选择合适的向量嵌入模型，如OpenAI的text-embedding-ada-002、sentence-transformers系列、BGE系列等。\n\n以上信息来源于知识库文档，具体实现方式可能需要根据实际应用场景进行调整。",
+      "error": null,
+      "category": "multi_document_combined",
+      "latency_seconds": 7.760706723995099,
+      "retrieved": [
+        {
+          "doc": "07_RAG_optimization.md",
+          "section": [
+            "RAG 系统优化技巧 > 检索阶段优化 > 1. 文档切分策略（Chunking） > 递归切分（推荐）",
+            "RAG 系统优化技巧 > 检索阶段优化 > 2. Metadata 增强",
+            "RAG 系统优化技巧 > 检索阶段优化 > 3. 混合检索（Hybrid Retrieval）",
+            "RAG 系统优化技巧 > 检索阶段优化 > 4. Query 改写",
+            "RAG 系统优化技巧 > 检索阶段优化 > 5. Reranking（重排序）"
+          ]
+        },
+        {
+          "doc": [
+            "06_Agent_architecture.md",
+            "06_Agent_architecture.md",
+            "06_Agent_architecture.md",
+            "07_RAG_optimization.md",
+            "07_RAG_optimization.md",
+            "07_RAG_optimization.md",
+            "07_RAG_optimization.md"
+          ],
+          "section": [
+            "Agent 系统架构设计 > 优化方向 > 性能优化",
+            "Agent 系统架构设计 > 优化方向 > 准确性优化",
+            "Agent 系统架构设计 > 优化方向 > 用户体验优化",
+            "RAG 系统优化技巧 > RAG 的核心挑战",
+            "RAG 系统优化技巧 > 检索阶段优化 > 1. 文档切分策略（Chunking） > 固定长度切分",
+            "RAG 系统优化技巧 > 检索阶段优化 > 1. 文档切分策略（Chunking） > 按段落切分",
+            "RAG 系统优化技巧 > 检索阶段优化 > 1. 文档切分策略（Chunking） > 递归切分（推荐）"
+          ]
+        },
+        {
+          "doc": [
+            "01_RAG_introduction.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md",
+            "02_vector_retrieval.md"
+          ],
+          "section": [
+            "RAG 技术概述 > RAG 的典型应用场景",
+            "向量检索技术 > 向量嵌入（Embedding） > 常用的 Embedding 模型",
+            "向量检索技术 > 向量相似度计算 > 余弦相似度（Cosine Similarity）",
+            "向量检索技术 > 向量相似度计算 > 欧氏距离（Euclidean Distance）",
+            "向量检索技术 > 向量相似度计算 > 点积（Dot Product）",
+            "向量检索技术 > 向量数据库"
+          ]
+        }
+      ],
+      "evidence": [
+        "【章节：文档来源: 07_RAG_optimization.md > RAG 系统优化技巧 > 检索阶段优化 > 5. Reranking（重排序）】\n```python\nfrom langchain.text_splitter import RecursiveCharacterTextSplitter\n\nsplitter = RecursiveCharacterTextSplitter(\n    chunk_size=500,\n    chunk_overlap=50,\n    separators=[\"\\n\\n\", \"\\n\", \"。\", \".\", \" \"]\n)\nchunks = splitter.split_text(text)\n```\n\n**优点**：兼顾语义完整性和长度控制\n\n为每个 chunk 添加元数据：\n```python\nchunk_metadata = {\n    \"source\": \"doc_name.md\",\n    \"section\": \"第三章\",\n    \"title\": \"向量检索原理\",\n    \"keywords\": [\"embedding\", \"similarity\", \"FAISS\"],\n    \"chunk_index\": 5,\n    \"total_chunks\": 20\n}\n```\n\n**好处**：\n- 便于过滤和排序\n- 可以在答案中引用具体章节\n- 支持混合检索\n\n结合向量检索和关键词检索：\n\n```python\ndef hybrid_search(query, top_k=5):\n    # 向量检索\n    vector_results = vector_db.search(query, top_k=10)\n\n# BM25 关键词检索\n    bm25_results = bm25_index.search(query, top_k=10)\n\n# 融合排序（RRF: Reciprocal Rank Fusion）\n    final_results = rrf_merge(vector_results, bm25_results, top_k=top_k)\n    return final_results\n```\n\n**适用场景**：\n- 向量检索：语义相似性搜索\n- BM25：精确关键词匹配（如代码、命令）\n\n用 LLM 扩展和改写用户查询：\n\n```python\ndef rewrite_query(original_query):\n    prompt = f\"\"\"\n    用户问题：{original_query}\n\n请生成 3 个语义相似但表述不同的问题，用于检索：\n    1. [改写版本1]\n    2. [改写版本2]\n    3. [改写版本3]\n    \"\"\"\n    return llm.generate(prompt)\n```\n\n**好处**：提升召回率，覆盖更多相关文档\n\n先用快速模型召回候选集，再用精细模型重排：\n\n```python\nfrom sentence_transformers import CrossEncoder",
+        "【章节：文档来源: 07_RAG_optimization.md > RAG 系统优化技巧 > 检索阶段优化 > 1. 文档切分策略（Chunking） > 递归切分（推荐）】\n- 并行执行多个工具调用\n- 缓存 Embedding 结果\n- 使用更快的本地模型处理简单任务\n\n- 引入 Self-Reflection：LLM 评估自己的输出\n- Multi-Agent：多个 Agent 协作，投票决策\n- Critic Agent：专门的 Agent 负责检查其他 Agent 的输出\n\n- 流式输出（Streaming）\n- 显示中间步骤的进度\n- 支持打断和重新引导\n\n================================================================================\n\n1. **检索质量**：能否检索到真正相关的文档\n2. **上下文长度**：检索太多会超出 LLM context limit\n3. **生成准确性**：LLM 是否基于检索内容作答\n4. **响应速度**：检索 + 生成的总耗时\n5. **成本控制**：向量存储 + LLM 调用成本\n\n```python\ndef chunk_by_length(text, chunk_size=500, overlap=50):\n    \"\"\"按固定字符数切分\"\"\"\n    chunks = []\n    for i in range(0, len(text), chunk_size - overlap):\n        chunks.append(text[i:i + chunk_size])\n    return chunks\n```\n\n**优点**：简单、可预测\n**缺点**：可能破坏语义完整性\n\n```python\ndef chunk_by_paragraph(text):\n    \"\"\"按自然段落切分\"\"\"\n    return text.split('\\n\\n')\n```\n\n**优点**：保持语义完整\n**缺点**：chunk 长度不均\n\n```python\nfrom langchain.text_splitter import RecursiveCharacterTextSplitter\n\nsplitter = RecursiveCharacterTextSplitter(\n    chunk_size=500,\n    chunk_overlap=50,\n    separators=[\"\\n\\n\", \"\\n\", \"。\", \".\", \" \"]\n)\nchunks = splitter.split_text(text)\n```\n\n**优点**：兼顾语义完整性和长度控制",
+        "【章节：文档来源: 02_vector_retrieval.md > 向量检索技术 > 向量数据库】\n- 企业内部知识问答系统\n- 技术文档智能助手\n- 客户服务机器人\n- 法律文档检索与分析\n- 医疗知识咨询系统\n\n================================================================================\n\n向量嵌入是将文本转换为高维向量的过程。每个文本片段被转换为一个固定长度的数字向量，语义相似的文本在向量空间中距离更近。\n\n- **OpenAI text-embedding-ada-002**：1536 维，性能优秀但需付费\n- **sentence-transformers**：开源模型系列，如 `all-MiniLM-L6-v2`\n- **BGE 系列**：智源研究院开源的中文 Embedding 模型\n- **m3e-base**：Moka 开源的中文 Embedding 模型\n\n常见的向量相似度度量方法：\n\n最常用的方法，计算两个向量夹角的余弦值：\n```\nsimilarity = (A · B) / (||A|| × ||B||)\n```\n值域 [-1, 1]，越接近 1 表示越相似\n\n计算向量空间中两点的直线距离：\n```\ndistance = sqrt(Σ(ai - bi)²)\n```\n距离越小表示越相似\n\n如果向量已归一化，点积等价于余弦相似度\n\n专门用于存储和检索向量的数据库系统："
+      ],
+      "evidence_recall": 0.0,
+      "faithfulness": 1.0,
+      "relevance": 1.0
+    },
+    {
+      "question": "请分别回答以下两个问题：Prompt 设计有哪些核心原则？ 设计 Agent 工具时参数设计需要注意哪些细节？",
+      "reference_answer": "第一问：Prompt 设计的核心原则包括：清晰明确、提供上下文、分步骤引导、Few-shot 示例、角色设定等。 第二问：参数设计需要注意：参数数量要精简、类型要明确、提供合理默认值、并进行参数校验。",
+      "answer": "抱歉，我无法在限定步骤内完成任务。",
+      "error": null,
+      "category": "multi_document_combined",
+      "latency_seconds": 6.2399265419953736,
+      "retrieved": [
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 3. 错误处理指导",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 4. 优先级和策略",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > A/B 测试",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 迭代优化",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Chain-of-Thought (CoT)",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > ReAct Pattern",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Self-Consistency",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Tree-of-Thought",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 1. 工具描述要详细",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 3. 错误处理指导",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 4. 优先级和策略",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > A/B 测试",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 迭代优化",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Chain-of-Thought (CoT)",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > ReAct Pattern",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Self-Consistency",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Tree-of-Thought",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 1. 工具描述要详细",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 3. 错误处理指导",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 4. 优先级和策略",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > A/B 测试",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 迭代优化",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Chain-of-Thought (CoT)",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > ReAct Pattern",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Self-Consistency",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Tree-of-Thought",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 1. 工具描述要详细",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 3. 错误处理指导",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 4. 优先级和策略",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > A/B 测试",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 迭代优化",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Chain-of-Thought (CoT)",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > ReAct Pattern",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Self-Consistency",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Tree-of-Thought",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 1. 工具描述要详细",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 3. 错误处理指导",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 4. 优先级和策略",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > A/B 测试",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 迭代优化",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 温度（Temperature）参数",
+            "Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度"
+          ]
+        },
+        {
+          "doc": "04_prompt_engineering.md",
+          "section": [
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Chain-of-Thought (CoT)",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > ReAct Pattern",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Self-Consistency",
+            "Prompt Engineering 最佳实践 > 常见 Prompt 模式 > Tree-of-Thought",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 1. 工具描述要详细",
+            "Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格"
+          ]
+        }
+      ],
+      "evidence": [
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度】\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```\n\n```\n如果工具调用失败或返回空结果：\n- 不要立即放弃\n- 尝试改写查询关键词\n- 或者尝试其他工具\n- 最多重试 3 次\n```\n\n```\n回答技术问题时的优先级：\n1. 优先使用 search_knowledge_base 搜索内部知识库\n2. 如果知识库没有相关信息，使用 web_search\n3. 基于检索到的信息作答，避免臆造\n4. 明确标注信息来源\n```\n\n准备测试集，对比不同 prompt 的效果\n\n1. 观察失败案例\n2. 分析失败原因\n3. 调整 prompt\n4. 重新测试\n\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格】\n请一步步思考：\n```\n\n```\n你有以下工具：\n- search_knowledge(query): 搜索知识库\n- calculate(expression): 计算数学表达式\n- get_date(): 获取当前日期\n\n对每个问题，按照这个格式回答：\nThought: [你的思考]\nAction: [工具名(参数)]\n\n用户问题：...\n```\n\n多次生成答案，然后投票选择最一致的结果\n\n```\n请用 3 种不同的方法解决这个问题，然后比较答案\n```\n\n```\n问题：[复杂问题]\n\n请采用树状探索：\n1. 列出 3 种可能的解决方向\n2. 对每个方向，评估可行性（1-10分）\n3. 选择最高分的方向，深入展开\n4. 如果遇到死路，回溯到其他方向\n```\n\n```python\ntools = [\n    {\n        \"name\": \"search_knowledge_base\",\n        \"description\": \"在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等\",\n        \"parameters\": {\n            \"query\": \"搜索关键词，建议使用专业术语\"\n        }\n    }\n]\n```\n\n```\n你必须严格按照以下格式输出，不要添加其他内容：\n\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度】\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```\n\n```\n如果工具调用失败或返回空结果：\n- 不要立即放弃\n- 尝试改写查询关键词\n- 或者尝试其他工具\n- 最多重试 3 次\n```\n\n```\n回答技术问题时的优先级：\n1. 优先使用 search_knowledge_base 搜索内部知识库\n2. 如果知识库没有相关信息，使用 web_search\n3. 基于检索到的信息作答，避免臆造\n4. 明确标注信息来源\n```\n\n准备测试集，对比不同 prompt 的效果\n\n1. 观察失败案例\n2. 分析失败原因\n3. 调整 prompt\n4. 重新测试\n\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格】\n请一步步思考：\n```\n\n```\n你有以下工具：\n- search_knowledge(query): 搜索知识库\n- calculate(expression): 计算数学表达式\n- get_date(): 获取当前日期\n\n对每个问题，按照这个格式回答：\nThought: [你的思考]\nAction: [工具名(参数)]\n\n用户问题：...\n```\n\n多次生成答案，然后投票选择最一致的结果\n\n```\n请用 3 种不同的方法解决这个问题，然后比较答案\n```\n\n```\n问题：[复杂问题]\n\n请采用树状探索：\n1. 列出 3 种可能的解决方向\n2. 对每个方向，评估可行性（1-10分）\n3. 选择最高分的方向，深入展开\n4. 如果遇到死路，回溯到其他方向\n```\n\n```python\ntools = [\n    {\n        \"name\": \"search_knowledge_base\",\n        \"description\": \"在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等\",\n        \"parameters\": {\n            \"query\": \"搜索关键词，建议使用专业术语\"\n        }\n    }\n]\n```\n\n```\n你必须严格按照以下格式输出，不要添加其他内容：\n\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度】\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```\n\n```\n如果工具调用失败或返回空结果：\n- 不要立即放弃\n- 尝试改写查询关键词\n- 或者尝试其他工具\n- 最多重试 3 次\n```\n\n```\n回答技术问题时的优先级：\n1. 优先使用 search_knowledge_base 搜索内部知识库\n2. 如果知识库没有相关信息，使用 web_search\n3. 基于检索到的信息作答，避免臆造\n4. 明确标注信息来源\n```\n\n准备测试集，对比不同 prompt 的效果\n\n1. 观察失败案例\n2. 分析失败原因\n3. 调整 prompt\n4. 重新测试\n\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格】\n请一步步思考：\n```\n\n```\n你有以下工具：\n- search_knowledge(query): 搜索知识库\n- calculate(expression): 计算数学表达式\n- get_date(): 获取当前日期\n\n对每个问题，按照这个格式回答：\nThought: [你的思考]\nAction: [工具名(参数)]\n\n用户问题：...\n```\n\n多次生成答案，然后投票选择最一致的结果\n\n```\n请用 3 种不同的方法解决这个问题，然后比较答案\n```\n\n```\n问题：[复杂问题]\n\n请采用树状探索：\n1. 列出 3 种可能的解决方向\n2. 对每个方向，评估可行性（1-10分）\n3. 选择最高分的方向，深入展开\n4. 如果遇到死路，回溯到其他方向\n```\n\n```python\ntools = [\n    {\n        \"name\": \"search_knowledge_base\",\n        \"description\": \"在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等\",\n        \"parameters\": {\n            \"query\": \"搜索关键词，建议使用专业术语\"\n        }\n    }\n]\n```\n\n```\n你必须严格按照以下格式输出，不要添加其他内容：\n\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度】\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```\n\n```\n如果工具调用失败或返回空结果：\n- 不要立即放弃\n- 尝试改写查询关键词\n- 或者尝试其他工具\n- 最多重试 3 次\n```\n\n```\n回答技术问题时的优先级：\n1. 优先使用 search_knowledge_base 搜索内部知识库\n2. 如果知识库没有相关信息，使用 web_search\n3. 基于检索到的信息作答，避免臆造\n4. 明确标注信息来源\n```\n\n准备测试集，对比不同 prompt 的效果\n\n1. 观察失败案例\n2. 分析失败原因\n3. 调整 prompt\n4. 重新测试\n\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格】\n请一步步思考：\n```\n\n```\n你有以下工具：\n- search_knowledge(query): 搜索知识库\n- calculate(expression): 计算数学表达式\n- get_date(): 获取当前日期\n\n对每个问题，按照这个格式回答：\nThought: [你的思考]\nAction: [工具名(参数)]\n\n用户问题：...\n```\n\n多次生成答案，然后投票选择最一致的结果\n\n```\n请用 3 种不同的方法解决这个问题，然后比较答案\n```\n\n```\n问题：[复杂问题]\n\n请采用树状探索：\n1. 列出 3 种可能的解决方向\n2. 对每个方向，评估可行性（1-10分）\n3. 选择最高分的方向，深入展开\n4. 如果遇到死路，回溯到其他方向\n```\n\n```python\ntools = [\n    {\n        \"name\": \"search_knowledge_base\",\n        \"description\": \"在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等\",\n        \"parameters\": {\n            \"query\": \"搜索关键词，建议使用专业术语\"\n        }\n    }\n]\n```\n\n```\n你必须严格按照以下格式输出，不要添加其他内容：\n\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Prompt 调优技巧 > 控制长度】\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```\n\n```\n如果工具调用失败或返回空结果：\n- 不要立即放弃\n- 尝试改写查询关键词\n- 或者尝试其他工具\n- 最多重试 3 次\n```\n\n```\n回答技术问题时的优先级：\n1. 优先使用 search_knowledge_base 搜索内部知识库\n2. 如果知识库没有相关信息，使用 web_search\n3. 基于检索到的信息作答，避免臆造\n4. 明确标注信息来源\n```\n\n准备测试集，对比不同 prompt 的效果\n\n1. 观察失败案例\n2. 分析失败原因\n3. 调整 prompt\n4. 重新测试\n\n- 低温度 (0-0.3)：输出更确定、一致\n- 高温度 (0.7-1.0)：输出更有创造性、多样性\n\n```\n请用不超过 100 字总结这篇文章的核心观点\n```",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > Agent Prompt 设计要点 > 2. 输出格式要严格】\n请一步步思考：\n```\n\n```\n你有以下工具：\n- search_knowledge(query): 搜索知识库\n- calculate(expression): 计算数学表达式\n- get_date(): 获取当前日期\n\n对每个问题，按照这个格式回答：\nThought: [你的思考]\nAction: [工具名(参数)]\n\n用户问题：...\n```\n\n多次生成答案，然后投票选择最一致的结果\n\n```\n请用 3 种不同的方法解决这个问题，然后比较答案\n```\n\n```\n问题：[复杂问题]\n\n请采用树状探索：\n1. 列出 3 种可能的解决方向\n2. 对每个方向，评估可行性（1-10分）\n3. 选择最高分的方向，深入展开\n4. 如果遇到死路，回溯到其他方向\n```\n\n```python\ntools = [\n    {\n        \"name\": \"search_knowledge_base\",\n        \"description\": \"在技术文档知识库中搜索相关内容。适用于查询技术概念、API 用法等\",\n        \"parameters\": {\n            \"query\": \"搜索关键词，建议使用专业术语\"\n        }\n    }\n]\n```\n\n```\n你必须严格按照以下格式输出，不要添加其他内容：\n\nThought: [你的思考过程]\nAction: [工具名]\nAction Input: [JSON格式的参数]\n\n或者：\n\nFinal Answer: [最终答案]\n```"
+      ],
+      "evidence_recall": 0.5,
+      "faithfulness": 0.0,
+      "relevance": 0.0
+    },
+    {
+      "question": "请分别回答以下两个问题：LLM 的 Context Window 是什么？ Agent 上下文管理有哪些策略？",
+      "reference_answer": "第一问：Context Window（上下文窗口）是模型一次能处理的最大 token 数量，决定了输入和输出的总长度上限。 第二问：上下文管理策略包括：滑动窗口、Token 估算、对话摘要等，用于在有限上下文内保留关键信息。",
+      "answer": "根据知识库中的信息，Agent 上下文管理策略主要包括以下几个方面：\n1. **对话历史管理**：对话历史存储在 Context Window 内，当对话历史超过一定长度时，Agent 会自动移除最早的消息以保持 Context Window 的大小在合理范围内。\n2. **工具使用策略**：Agent 需要明确知道哪些工具可用，每个工具的功能和参数。这有助于 Agent 在生成提示词时提供正确的工具选项，从而提高任务执行的效率和准确性。\n3. **持久化存储**：Agent 会定期总结对话，存储关键信息，记录用户偏好、常见问题，并维护一个知识库，用于跨会话的知识保留。这些策略有助于 Agent 在处理任务时能够访问必要的信息，提高任务完成的质量。\n\n（以下内容来自我自身知识，非知识库来源，仅供参考）\n\nAgent 上下文管理策略还包括：\n- **对话摘要**：定期总结对话内容，提取关键信息，帮助 Agent 更高效地处理长对话。\n- **用户画像构建**：记录用户的偏好、常见问题等，以便在后续对话中提供更个性化的服务。\n- **工具选择与调用**：根据任务需求选择合适的工具，并合理调用，以提高任务执行的准确性和效率。\n- **错误处理与日志记录**：优雅处理工具失败、LLM 输出格式错误等情况，记录每个步骤的执行日志，便于问题追踪和优化。\n\n综上所述，Agent 上下文管理策略旨在通过有效管理对话历史、工具使用、持久化存储以及错误处理等方面，确保 Agent 能够高效、准确地完成任务。",
+      "error": null,
+      "category": "multi_document_combined",
+      "latency_seconds": 20.757868574000895,
+      "retrieved": [
+        {
+          "doc": "05_LLM_basics.md",
+          "section": [
+            "大语言模型（LLM）基础 > LLM 的能力边界 > 擅长的任务",
+            "大语言模型（LLM）基础 > LLM 的能力边界 > 局限性",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 1. 清晰的指令",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 2. 提供示例",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 3. 迭代优化",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 4. 分解任务",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 5. 验证输出",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 6. 控制成本"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "06_Agent_architecture.md",
+          "section": [
+            "Agent 系统架构设计 > 3. Tool Executor（工具执行器） > 工具注册",
+            "Agent 系统架构设计 > 4. Memory（记忆模块） > 短期记忆",
+            "Agent 系统架构设计 > 4. Memory（记忆模块） > 长期记忆",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 信息检索类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 计算类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 外部集成类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 实用工具类",
+            "Agent 系统架构设计 > 架构设计原则 > 1. 模块化",
+            "Agent 系统架构设计 > 架构设计原则 > 2. 可扩展",
+            "Agent 系统架构设计 > 架构设计原则 > 3. 错误处理",
+            "Agent 系统架构设计 > 架构设计原则 > 4. 可观测性"
+          ]
+        },
+        {
+          "doc": "05_LLM_basics.md",
+          "section": [
+            "大语言模型（LLM）基础 > LLM 的能力边界 > 擅长的任务",
+            "大语言模型（LLM）基础 > LLM 的能力边界 > 局限性",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 1. 清晰的指令",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 2. 提供示例",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 3. 迭代优化",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 4. 分解任务",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 5. 验证输出",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 6. 控制成本"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "06_Agent_architecture.md",
+          "section": [
+            "Agent 系统架构设计 > 3. Tool Executor（工具执行器） > 工具注册",
+            "Agent 系统架构设计 > 4. Memory（记忆模块） > 短期记忆",
+            "Agent 系统架构设计 > 4. Memory（记忆模块） > 长期记忆",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 信息检索类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 计算类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 外部集成类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 实用工具类",
+            "Agent 系统架构设计 > 架构设计原则 > 1. 模块化",
+            "Agent 系统架构设计 > 架构设计原则 > 2. 可扩展",
+            "Agent 系统架构设计 > 架构设计原则 > 3. 错误处理",
+            "Agent 系统架构设计 > 架构设计原则 > 4. 可观测性"
+          ]
+        },
+        {
+          "doc": "05_LLM_basics.md",
+          "section": [
+            "大语言模型（LLM）基础 > LLM 的能力边界 > 擅长的任务",
+            "大语言模型（LLM）基础 > LLM 的能力边界 > 局限性",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 1. 清晰的指令",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 2. 提供示例",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 3. 迭代优化",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 4. 分解任务",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 5. 验证输出",
+            "大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 6. 控制成本"
+          ]
+        },
+        {
+          "doc": [
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "03_ReAct_paradigm.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md",
+            "04_prompt_engineering.md"
+          ],
+          "section": [
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 2. 解析输出",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 3. 迭代控制",
+            "ReAct 范式详解 > 实现 ReAct 的关键点 > 4. 工具注册",
+            "ReAct 范式详解 > ReAct 的局限性",
+            "Prompt Engineering 最佳实践 > 什么是 Prompt Engineering",
+            "Prompt Engineering 最佳实践 > 核心原则 > 1. 清晰明确（Be Clear and Specific）",
+            "Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）"
+          ]
+        },
+        {
+          "doc": "06_Agent_architecture.md",
+          "section": [
+            "Agent 系统架构设计 > 3. Tool Executor（工具执行器） > 工具注册",
+            "Agent 系统架构设计 > 4. Memory（记忆模块） > 短期记忆",
+            "Agent 系统架构设计 > 4. Memory（记忆模块） > 长期记忆",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 信息检索类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 计算类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 外部集成类",
+            "Agent 系统架构设计 > 5. Tools（工具集） > 常见工具类型 > 实用工具类",
+            "Agent 系统架构设计 > 架构设计原则 > 1. 模块化",
+            "Agent 系统架构设计 > 架构设计原则 > 2. 可扩展",
+            "Agent 系统架构设计 > 架构设计原则 > 3. 错误处理",
+            "Agent 系统架构设计 > 架构设计原则 > 4. 可观测性"
+          ]
+        }
+      ],
+      "evidence": [
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 6. 控制成本】\n- ✅ 文本生成和改写\n- ✅ 代码编写和调试\n- ✅ 信息提取和总结\n- ✅ 翻译\n- ✅ 逻辑推理（中等复杂度）\n- ✅ 创意写作\n\n- ❌ 实时信息（知识截止日期后的事件）\n- ❌ 精确计算（建议用工具）\n- ❌ 可靠的事实性（可能\"幻觉\"）\n- ❌ 长期记忆（仅限 context window）\n- ❌ 主动学习（不会从对话中永久学习）\n\n明确告诉模型你想要什么，而不是假设它知道\n\nFew-shot learning 通常比纯指令效果更好\n\n如果第一次输出不满意，调整 prompt 重新尝试\n\n复杂任务拆分成多个简单步骤\n\n不要盲目信任 LLM 的输出，特别是事实性信息\n\n- 使用更便宜的模型处理简单任务\n- 缓存常见查询的结果\n- 限制 max_tokens 避免过长输出",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 06_Agent_architecture.md > Agent 系统架构设计 > 架构设计原则 > 4. 可观测性】\ndef get_tool_descriptions(self):\n        \"\"\"生成供 LLM 使用的工具说明\"\"\"\n        return [\n            {\n                \"name\": name,\n                \"description\": info[\"description\"],\n                \"parameters\": info[\"parameters\"]\n            }\n            for name, info in self.tools.items()\n        ]\n```\n\n对话历史，存储在 context window 内\n\n```python\nclass ShortTermMemory:\n    def __init__(self, max_tokens=4000):\n        self.messages = []\n        self.max_tokens = max_tokens\n\ndef add(self, role, content):\n        self.messages.append({\"role\": role, \"content\": content})\n        self._trim_if_needed()\n\ndef _trim_if_needed(self):\n        \"\"\"如果超出 token 限制，删除最早的消息\"\"\"\n        while self.count_tokens() > self.max_tokens:\n            self.messages.pop(0)\n```\n\n持久化存储，用于跨会话的知识保留\n\n- **对话摘要**：定期总结对话，存储关键信息\n- **用户画像**：记录用户偏好、常见问题\n- **知识库**：向量数据库中的文档\n\n- `search_knowledge_base(query)`: 搜索内部知识库\n- `web_search(query)`: 网络搜索\n- `get_document(doc_id)`: 获取特定文档\n\n- `calculator(expression)`: 数学计算\n- `code_interpreter(code)`: 执行代码\n\n- `send_email(to, subject, body)`: 发送邮件\n- `query_database(sql)`: 查询数据库\n- `call_api(url, method, params)`: 调用外部 API\n\n- `get_current_time()`: 获取当前时间\n- `translate(text, target_lang)`: 翻译\n- `summarize(text, max_length)`: 文本摘要\n\n每个组件职责单一，低耦合\n\n新增工具时，不需要修改核心代码\n\n优雅处理工具失败、LLM 输出格式错误等情况\n\n记录日志，监控每个步骤的执行",
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 6. 控制成本】\n- ✅ 文本生成和改写\n- ✅ 代码编写和调试\n- ✅ 信息提取和总结\n- ✅ 翻译\n- ✅ 逻辑推理（中等复杂度）\n- ✅ 创意写作\n\n- ❌ 实时信息（知识截止日期后的事件）\n- ❌ 精确计算（建议用工具）\n- ❌ 可靠的事实性（可能\"幻觉\"）\n- ❌ 长期记忆（仅限 context window）\n- ❌ 主动学习（不会从对话中永久学习）\n\n明确告诉模型你想要什么，而不是假设它知道\n\nFew-shot learning 通常比纯指令效果更好\n\n如果第一次输出不满意，调整 prompt 重新尝试\n\n复杂任务拆分成多个简单步骤\n\n不要盲目信任 LLM 的输出，特别是事实性信息\n\n- 使用更便宜的模型处理简单任务\n- 缓存常见查询的结果\n- 限制 max_tokens 避免过长输出",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 06_Agent_architecture.md > Agent 系统架构设计 > 架构设计原则 > 4. 可观测性】\ndef get_tool_descriptions(self):\n        \"\"\"生成供 LLM 使用的工具说明\"\"\"\n        return [\n            {\n                \"name\": name,\n                \"description\": info[\"description\"],\n                \"parameters\": info[\"parameters\"]\n            }\n            for name, info in self.tools.items()\n        ]\n```\n\n对话历史，存储在 context window 内\n\n```python\nclass ShortTermMemory:\n    def __init__(self, max_tokens=4000):\n        self.messages = []\n        self.max_tokens = max_tokens\n\ndef add(self, role, content):\n        self.messages.append({\"role\": role, \"content\": content})\n        self._trim_if_needed()\n\ndef _trim_if_needed(self):\n        \"\"\"如果超出 token 限制，删除最早的消息\"\"\"\n        while self.count_tokens() > self.max_tokens:\n            self.messages.pop(0)\n```\n\n持久化存储，用于跨会话的知识保留\n\n- **对话摘要**：定期总结对话，存储关键信息\n- **用户画像**：记录用户偏好、常见问题\n- **知识库**：向量数据库中的文档\n\n- `search_knowledge_base(query)`: 搜索内部知识库\n- `web_search(query)`: 网络搜索\n- `get_document(doc_id)`: 获取特定文档\n\n- `calculator(expression)`: 数学计算\n- `code_interpreter(code)`: 执行代码\n\n- `send_email(to, subject, body)`: 发送邮件\n- `query_database(sql)`: 查询数据库\n- `call_api(url, method, params)`: 调用外部 API\n\n- `get_current_time()`: 获取当前时间\n- `translate(text, target_lang)`: 翻译\n- `summarize(text, max_length)`: 文本摘要\n\n每个组件职责单一，低耦合\n\n新增工具时，不需要修改核心代码\n\n优雅处理工具失败、LLM 输出格式错误等情况\n\n记录日志，监控每个步骤的执行",
+        "【章节：文档来源: 05_LLM_basics.md > 大语言模型（LLM）基础 > 使用 LLM 的最佳实践 > 6. 控制成本】\n- ✅ 文本生成和改写\n- ✅ 代码编写和调试\n- ✅ 信息提取和总结\n- ✅ 翻译\n- ✅ 逻辑推理（中等复杂度）\n- ✅ 创意写作\n\n- ❌ 实时信息（知识截止日期后的事件）\n- ❌ 精确计算（建议用工具）\n- ❌ 可靠的事实性（可能\"幻觉\"）\n- ❌ 长期记忆（仅限 context window）\n- ❌ 主动学习（不会从对话中永久学习）\n\n明确告诉模型你想要什么，而不是假设它知道\n\nFew-shot learning 通常比纯指令效果更好\n\n如果第一次输出不满意，调整 prompt 重新尝试\n\n复杂任务拆分成多个简单步骤\n\n不要盲目信任 LLM 的输出，特别是事实性信息\n\n- 使用更便宜的模型处理简单任务\n- 缓存常见查询的结果\n- 限制 max_tokens 避免过长输出",
+        "【章节：文档来源: 04_prompt_engineering.md > Prompt Engineering 最佳实践 > 核心原则 > 2. 提供上下文（Provide Context）】\n准确识别 LLM 输出中的 Action 和参数\n\n设置 max_iterations 防止死循环\n\n让 LLM 知道有哪些工具可用，每个工具的功能和参数\n\n- **Token 消耗大**：多轮对话导致 context 快速增长\n- **推理成本高**：每次 Thought 都需要调用 LLM\n- **质量依赖模型**：弱模型可能无法有效执行 ReAct 循环\n- **工具依赖**：如果工具不可靠，会影响整体效果\n\n================================================================================\n\nPrompt Engineering（提示词工程）是设计和优化输入提示词的技术，目标是引导 LLM 生成更准确、更有用的输出。\n\n**差**：写一个函数\n**好**：用 Python 写一个函数，接收整数列表，返回列表中所有偶数的平方和\n\n**差**：这个代码有什么问题？\n**好**：下面是一个 Python 排序函数，但在处理空列表时会崩溃。请找出问题并修复：\n```python\n# 待审查代码示例（含空列表崩溃 bug）\n...\n```",
+        "【章节：文档来源: 06_Agent_architecture.md > Agent 系统架构设计 > 架构设计原则 > 4. 可观测性】\ndef get_tool_descriptions(self):\n        \"\"\"生成供 LLM 使用的工具说明\"\"\"\n        return [\n            {\n                \"name\": name,\n                \"description\": info[\"description\"],\n                \"parameters\": info[\"parameters\"]\n            }\n            for name, info in self.tools.items()\n        ]\n```\n\n对话历史，存储在 context window 内\n\n```python\nclass ShortTermMemory:\n    def __init__(self, max_tokens=4000):\n        self.messages = []\n        self.max_tokens = max_tokens\n\ndef add(self, role, content):\n        self.messages.append({\"role\": role, \"content\": content})\n        self._trim_if_needed()\n\ndef _trim_if_needed(self):\n        \"\"\"如果超出 token 限制，删除最早的消息\"\"\"\n        while self.count_tokens() > self.max_tokens:\n            self.messages.pop(0)\n```\n\n持久化存储，用于跨会话的知识保留\n\n- **对话摘要**：定期总结对话，存储关键信息\n- **用户画像**：记录用户偏好、常见问题\n- **知识库**：向量数据库中的文档\n\n- `search_knowledge_base(query)`: 搜索内部知识库\n- `web_search(query)`: 网络搜索\n- `get_document(doc_id)`: 获取特定文档\n\n- `calculator(expression)`: 数学计算\n- `code_interpreter(code)`: 执行代码\n\n- `send_email(to, subject, body)`: 发送邮件\n- `query_database(sql)`: 查询数据库\n- `call_api(url, method, params)`: 调用外部 API\n\n- `get_current_time()`: 获取当前时间\n- `translate(text, target_lang)`: 翻译\n- `summarize(text, max_length)`: 文本摘要\n\n每个组件职责单一，低耦合\n\n新增工具时，不需要修改核心代码\n\n优雅处理工具失败、LLM 输出格式错误等情况\n\n记录日志，监控每个步骤的执行"
+      ],
+      "evidence_recall": 0.0,
+      "faithfulness": 1.0,
+      "relevance": 0.5
+    }
+  ]
+}

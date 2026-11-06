@@ -1,0 +1,2617 @@
+{
+  "mode": "rerank",
+  "mode_label": "混合+LLM重排",
+  "k": 3,
+  "collection": "crud_rag_bench",
+  "embedding_model": "bge-m3",
+  "timestamp": "2026-11-03 19:36:32",
+  "summary": {
+    "precision_at_k": 0.46166666666666667,
+    "recall_at_k": 0.8525,
+    "mrr": 0.8816666666666667,
+    "ndcg_at_k": 0.8972336635824124,
+    "miss_count": 9
+  },
+  "records": [
+    {
+      "question": "考虑到最近的成品油价格调整趋势和市场分析，下一次成品油价格调整预计会发生什么变化？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbfa55_news1",
+        "64fa9b2bb82641eb8ecbebf2_news1",
+        "64fa9b2db82641eb8ecbf8c7_news2"
+      ]
+    },
+    {
+      "question": "在当前市场环境下，鹏华基金与北京银行合作的财富管理策略和华商基金对未来市场环境的预测分别是什么？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0ebb_news3",
+        "64fa9b32b82641eb8ecc0ebb_news2",
+        "64fa9b2db82641eb8ecbfa32_news2"
+      ]
+    },
+    {
+      "question": "截至2023年6月30日，华住集团在全球共经营着多少家酒店，并拥有多少间客房？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbeb66_news3",
+        "64fa9b2bb82641eb8ecbeb66_news1",
+        "64fa9b32b82641eb8ecc0e0c_news3"
+      ]
+    },
+    {
+      "question": "中国少年儿童文化艺术基金会在声明中提到，任何单位和个人不得冒用哪个竞赛的名义违规宣传、承诺获奖，并且如果有违规行为，组委会将保留追究哪些责任的权利？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbeb77_news1",
+        "64fa9b2cb82641eb8ecbf00a_news3",
+        "64fa9b2bb82641eb8ecbeb77_news2"
+      ]
+    },
+    {
+      "question": "在马斯克和扎克伯格计划的“笼斗”事件中，扎克伯格取消计划的原因是什么，马斯克的健康状况对比赛有何影响，以及他们预计如何利用这场比赛支持慈善事业？",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc1382_news2",
+        "64fa9b33b82641eb8ecc1382_news3",
+        "64fa9b33b82641eb8ecc1382_news1"
+      ]
+    },
+    {
+      "question": "截至2023年7月28日，江苏的多家银行对于存量房贷利率的调整采取了什么态度？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b34b82641eb8ecc1697_news1",
+        "64fa9b34b82641eb8ecc1697_news3",
+        "64fa9b34b82641eb8ecc1697_news2"
+      ]
+    },
+    {
+      "question": "在2023年上半年新增减税降费及退税缓费中，中小微企业和民营经济的受益额占比多少，并且这些减税降费政策中，哪些政策对小规模纳税人的影响最大？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfba7_news2",
+        "64fa9b2eb82641eb8ecbfba7_news1",
+        "64fa9b27b82641eb8ecbe37a_news2"
+      ]
+    },
+    {
+      "question": "东部战区发布的战训MV《阅海峡》中，对原歌曲《年少的你啊》的哪个词进行了改动，以凸显人民解放军的哪种状态？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf132_news1",
+        "64fa9b28b82641eb8ecbe82d_news2",
+        "64fa9b28b82641eb8ecbe848_news2"
+      ]
+    },
+    {
+      "question": "广东省侨联新任主席在任职后的讲话中提到了哪些关于侨联工作的重点，并且他是在哪个会议上被选举为主席的？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe3a7_news2",
+        "64fa9b27b82641eb8ecbe455_news2",
+        "64fa9b27b82641eb8ecbe455_news1"
+      ]
+    },
+    {
+      "question": "即将举行的沙特主办的乌克兰问题“和平会议”中，美国官员的参与情况以及乌克兰总统办公室主任提出的会议讨论内容是什么？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc08d8_news2",
+        "64fa9b32b82641eb8ecc08d8_news3",
+        "64fa9b32b82641eb8ecc08d8_news1"
+      ]
+    },
+    {
+      "question": "2023ACM中国图灵大会和长春举办的光学领域会议分别探讨了哪些主题，且都有哪些知名学者参与？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbeeba_news1",
+        "64fa9b2cb82641eb8ecbeeba_news3",
+        "64fa9b31b82641eb8ecc0580_news3"
+      ]
+    },
+    {
+      "question": "在法国摩泽尔省福尔巴赫，一名德国男子因为何种罪行被捕？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0a04_news1",
+        "64fa9b32b82641eb8ecc099e_news2",
+        "64fa9b32b82641eb8ecc0976_news1"
+      ]
+    },
+    {
+      "question": "在2023年7月29日的会商中，国家防总维持了哪些省份的防汛应急响应级别，并且在前期派出12个防汛工作组的基础上，又加派了几个工作组？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc0702_news1",
+        "64fa9b31b82641eb8ecc0702_news3",
+        "64fa9b31b82641eb8ecc0723_news2"
+      ]
+    },
+    {
+      "question": "2023年8月8日，哪五个中国部门联合发布了《关于开展“一链一策一批”中小微企业融资促进行动的通知》，并且这个通知主要是为了推动哪个领域的企业融资？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfbdb_news1",
+        "64fa9b2eb82641eb8ecbfbdb_news2",
+        "64fa9b2eb82641eb8ecbfb75_news3"
+      ]
+    },
+    {
+      "question": "中国证监会发布的《上市公司独立董事管理办法》将于哪一天起施行？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfbaf_news1",
+        "64fa9b2eb82641eb8ecbfbaf_news3",
+        "64fa9b2eb82641eb8ecbfbaf_news2"
+      ]
+    },
+    {
+      "question": "在日中国公民如何识别“虚拟绑架”电信诈骗的常见手法，并在遭遇此类诈骗时应如何应对？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbed0b_news1",
+        "64fa9b2bb82641eb8ecbed0b_news2",
+        "64fa9b2bb82641eb8ecbed0b_news3"
+      ]
+    },
+    {
+      "question": "在浙江省温州市鳌江海事处开展的检查中，发现两艘疑似自卸砂船存在哪些严重违法行为？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc118f_news1",
+        "64fa9b33b82641eb8ecc118f_news3",
+        "64fa9b33b82641eb8ecc118f_news2"
+      ]
+    },
+    {
+      "question": "美国官员对乌克兰使用集束弹药的评价是什么，以及这一行动引起了哪些国际社会的担忧和反对？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf51d_news1",
+        "64fa9b2db82641eb8ecbf51d_news2",
+        "64fa9b2cb82641eb8ecbf0d8_news2"
+      ]
+    },
+    {
+      "question": "长益高速公路公司为了提升基础设施水平和交通出行服务环境，针对哪些日常养护作业进行了查漏补缺？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b34b82641eb8ecc1638_news1",
+        "64fa9b2cb82641eb8ecbeee8_news3",
+        "64fa9b34b82641eb8ecc1638_news2"
+      ]
+    },
+    {
+      "question": "结合7月和8月的油价调整情况，今年以来国内成品油价格的调整格局是如何变化的，以及哪些国际因素可能影响了这一格局？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6934264036172708,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbfa55_news3",
+        "64fa9b2db82641eb8ecbf8c7_news1",
+        "64fa9b2db82641eb8ecbf8c7_news2"
+      ]
+    },
+    {
+      "question": "在朝鲜中央军事委员会会议上，金正恩指示了哪些军事应对措施，并在视察军工厂时关注了哪些生产和技术进展？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf0a1_news2",
+        "64fa9b2cb82641eb8ecbf0dc_news2",
+        "64fa9b33b82641eb8ecc137c_news2"
+      ]
+    },
+    {
+      "question": "考虑到美国7月CPI数据及市场反应，美联储在7月会议上的加息决策是什么，以及这一决策反映了对哪些经济情况的考量？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc12b4_news2",
+        "64fa9b2fb82641eb8ecc00fe_news1",
+        "64fa9b33b82641eb8ecc12b4_news1"
+      ]
+    },
+    {
+      "question": "中国旅美科技协会在哪一年正式成立，并在中国的哪些城市设有办事处或联络处？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b29b82641eb8ecbea30_news1",
+        "64fa9b29b82641eb8ecbea30_news2",
+        "64fa9b29b82641eb8ecbea30_news3"
+      ]
+    },
+    {
+      "question": "在推动中美科技合作和上海经济社会发展的背景下，中国驻美使馆公使和上海市侨联秘书长分别强调了哪些合作的积极影响和合作内容？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b29b82641eb8ecbea30_news1",
+        "64fa9b29b82641eb8ecbea30_news2",
+        "64fa9b32b82641eb8ecc0e2b_news3"
+      ]
+    },
+    {
+      "question": "在上半年业绩显著增长的行业中，新能源和影视行业的业绩增长情况如何？同时，旅游行业中有哪家公司的业绩预告显示了强劲的复苏迹象？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0dde_news2",
+        "64fa9b32b82641eb8ecc0de0_news3",
+        "64fa9b2bb82641eb8ecbeba5_news1"
+      ]
+    },
+    {
+      "question": "2023年1月至6月，全国规模以上工业企业实现的利润总额是多少亿元，同比下降了多少百分比？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbeb70_news1",
+        "64fa9b32b82641eb8ecc0a5b_news1",
+        "64fa9b28b82641eb8ecbe772_news2"
+      ]
+    },
+    {
+      "question": "根据中国证券报记者的实地走访，北京二手房市场的价格相比年内高点大约下降了多少百分比？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc13eb_news1",
+        "64fa9b2db82641eb8ecbf8c7_news2",
+        "64fa9b33b82641eb8ecc13eb_news3"
+      ]
+    },
+    {
+      "question": "从最近的欧盟企业破产数据、德国失业率变化和商业环境评估中，如何概述当前德国及欧盟面临的经济挑战？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc12e7_news1",
+        "64fa9b33b82641eb8ecc12e7_news3",
+        "64fa9b32b82641eb8ecc088d_news3"
+      ]
+    },
+    {
+      "question": "中国西安市向马耳他桑塔露琪亚市赠送了几尊仿制兵马俑？并且这些兵马俑是按照什么比例仿造的？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf5b0_news1",
+        "64fa9b32b82641eb8ecc0b1f_news2",
+        "64fa9b32b82641eb8ecc0b1f_news3"
+      ]
+    },
+    {
+      "question": "在日本政府推进福岛核污染水排海计划的过程中，遇到了哪些国际法律和民众层面的反对，福岛居民的态度又是如何？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf2e0_news3",
+        "64fa9b2cb82641eb8ecbf2d0_news1",
+        "64fa9b30b82641eb8ecc0306_news2"
+      ]
+    },
+    {
+      "question": "在2023年8月7日，加拿大班夫国家公园的哪处缆车线路因雷击停电导致约300人被困在山顶？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc11ce_news1",
+        "64fa9b33b82641eb8ecc11ce_news2",
+        "64fa9b31b82641eb8ecc0661_news3"
+      ]
+    },
+    {
+      "question": "结合当前的供水中断和未来水资源污染的风险，应如何在全球范围内制定和实施有效的水资源管理措施？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc088c_news1",
+        "64fa9b32b82641eb8ecc09e6_news2",
+        "64fa9b33b82641eb8ecc1496_news2"
+      ]
+    },
+    {
+      "question": "受台风“卡努”北上影响，预计哪些地区将出现40～90毫米的累计雨量，并且在牡丹江南部局地的累计雨量可能达到多少毫米？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0aab_news1",
+        "64fa9b32b82641eb8ecc0aab_news3",
+        "64fa9b33b82641eb8ecc10fc_news3"
+      ]
+    },
+    {
+      "question": "在2023年广西壮族自治区本级土地推介会上，共有多少幅优质地块被推介，它们的总面积约为多少亩？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b34b82641eb8ecc1599_news1",
+        "64fa9b34b82641eb8ecc1599_news2",
+        "64fa9b34b82641eb8ecc1599_news3"
+      ]
+    },
+    {
+      "question": "最高人民检察院发布的《关于依法惩治和预防民营企业内部人员侵害民营企业合法权益犯罪、为民营经济发展营造良好法治环境的意见》中，共包含几部分和多少条内容？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfb59_news1",
+        "64fa9b2eb82641eb8ecbfb59_news2",
+        "64fa9b2eb82641eb8ecbfb59_news3"
+      ]
+    },
+    {
+      "question": "考虑到气候变化对水资源和基础设施的影响，未来全球水资源质量可能面临的挑战，以及对自然系统和社会系统的广泛影响，如何概述气候变化对全球社会和环境的综合影响？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc09e6_news2",
+        "64fa9b32b82641eb8ecc09e6_news3",
+        "64fa9b2db82641eb8ecbf5e3_news3"
+      ]
+    },
+    {
+      "question": "HXN3型内燃机车在中老铁路上的预期作用是什么，以及为了适应老挝特定气候条件，这些机车做了哪些适应性设计？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf52a_news2",
+        "64fa9b32b82641eb8ecc0bfe_news2",
+        "64fa9b32b82641eb8ecc0bfe_news1"
+      ]
+    },
+    {
+      "question": "武汉同济航天城医院位于哪个区的哪条街道，并且这家医院在平时和战时分别承担什么样的职能？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbee6b_news1",
+        "64fa9b2cb82641eb8ecbee6b_news2",
+        "64fa9b2cb82641eb8ecbee6b_news3"
+      ]
+    },
+    {
+      "question": "在坎耶·韦斯特的账户被X（原推特）恢复之前，他因为分享了哪种类型的内容而被冻结账户？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecc01fc_news1",
+        "64fa9b2fb82641eb8ecc01fc_news3",
+        "64fa9b2fb82641eb8ecc01fc_news2"
+      ]
+    },
+    {
+      "question": "商洛市商州区税务局为了改善税收营商环境，打造了哪个服务品牌，并且通过哪些措施来提升纳税服务质效？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfc88_news1",
+        "64fa9b2eb82641eb8ecbfc88_news2",
+        "64fa9b2eb82641eb8ecbfb5e_news2"
+      ]
+    },
+    {
+      "question": "中铁十局和中建西部建设最近在哪些国家签约或中标了哪些项目，并简述这些项目的主要建设内容？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf519_news2",
+        "64fa9b2cb82641eb8ecbf04c_news3",
+        "64fa9b2db82641eb8ecbf519_news1"
+      ]
+    },
+    {
+      "question": "在不同季节和特定情况下，公路养护部门采取了哪些措施来确保道路安全和提升服务水平？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b34b82641eb8ecc1638_news3",
+        "64fa9b34b82641eb8ecc1638_news1",
+        "64fa9b33b82641eb8ecc116b_news3"
+      ]
+    },
+    {
+      "question": "海南省为提升澳大利亚市场的旅游吸引力采取了哪些措施，并且这些措施如何促进了澳大利亚游客的增长？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfe66_news2",
+        "64fa9b2eb82641eb8ecbfe66_news1",
+        "64fa9b2eb82641eb8ecbfe66_news3"
+      ]
+    },
+    {
+      "question": "2023年“最美拥军人物”评选中，被授予此称号的河北省爱国拥军促进会理事的名字是什么？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b28b82641eb8ecbe848_news1",
+        "64fa9b2cb82641eb8ecbef70_news1",
+        "64fa9b28b82641eb8ecbe848_news3"
+      ]
+    },
+    {
+      "question": "鉴于中非共和国外省地区的安全风险，中国外交部和使馆采取了哪些措施来保障中国公民的安全，并在紧急情况下应如何联系求助？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfcb2_news3",
+        "64fa9b2eb82641eb8ecbfcb2_news1",
+        "64fa9b2eb82641eb8ecbfcb2_news2"
+      ]
+    },
+    {
+      "question": "软通动力与百度在2021年7月18日签署的战略合作协议主要围绕哪个平台展开合作，并且双方计划在哪些领域开展深度合作？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0d1f_news1",
+        "64fa9b32b82641eb8ecc0d1f_news3",
+        "64fa9b32b82641eb8ecc0da8_news1"
+      ]
+    },
+    {
+      "question": "西演·西安战士战旗杂技团的新加坡《天鹅湖》演出如何体现中新文化交流，并对慈善事业做出了哪些贡献？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0b1f_news2",
+        "64fa9b32b82641eb8ecc0b1f_news1",
+        "64fa9b32b82641eb8ecc0b1f_news3"
+      ]
+    },
+    {
+      "question": "在2023年8月9日发生在俄罗斯莫斯科州谢尔吉耶夫市的扎戈尔斯克光学机械厂内的烟花工厂爆炸事件中，有多少人受伤，又有多少人下落不明？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc1244_news1",
+        "64fa9b33b82641eb8ecc1244_news2",
+        "64fa9b2cb82641eb8ecbf22d_news1"
+      ]
+    },
+    {
+      "question": "在推动千兆光网技术与行业融合发展的背景下，湖北凭借哪些项目在第二届“光华杯”中获得表彰，并且这些成就与湖北在光电子技术产业中的哪些优势相关？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc14a0_news3",
+        "64fa9b33b82641eb8ecc14a0_news2",
+        "64fa9b28b82641eb8ecbe8a0_news2"
+      ]
+    },
+    {
+      "question": "中央政治局会议提出要制定实施什么方案来防范化解地方债务风险？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b34b82641eb8ecc1657_news1",
+        "64fa9b2db82641eb8ecbfa32_news1",
+        "64fa9b34b82641eb8ecc1657_news2"
+      ]
+    },
+    {
+      "question": "在第31届世界大学生夏季运动会游泳比赛中，河北选手李冰洁共获得了多少枚金牌？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe2fe_news1",
+        "64fa9b27b82641eb8ecbe2fe_news3",
+        "64fa9b27b82641eb8ecbe275_news1"
+      ]
+    },
+    {
+      "question": "教育部的防汛救灾通知分别在哪两个日期通过哪两个不同的新闻媒体报道？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf833_news1",
+        "64fa9b2db82641eb8ecbf833_news2",
+        "64fa9b28b82641eb8ecbe850_news1"
+      ]
+    },
+    {
+      "question": "悠家民宿如何通过全托管服务应对消费者对民宿品质和品牌日益增长的需求，并在全国范围内扩展其精品民宿的数量？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc14ff_news3",
+        "64fa9b33b82641eb8ecc14ff_news2",
+        "64fa9b2db82641eb8ecbf9ad_news1"
+      ]
+    },
+    {
+      "question": "中国驻巴塞罗那总领馆建议中国游客在巴塞罗那采取哪些预防措施以避免盗抢，尤其是在指定的高风险地点和情况下？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc04bf_news3",
+        "64fa9b31b82641eb8ecc04bf_news2",
+        "64fa9b2eb82641eb8ecbfcb2_news3"
+      ]
+    },
+    {
+      "question": "普洛斯产融科技在2023年8月2日在上海证券交易所成功发行的储架式车险分期资产支持专项计划（ABS）的首期发行规模是多少，并且优先A级资产获得了什么评级？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0ec0_news1",
+        "64fa9b32b82641eb8ecc0ec0_news2",
+        "64fa9b32b82641eb8ecc0ec0_news3"
+      ]
+    },
+    {
+      "question": "神舟十五号航天员乘组在太空驻留了多少个月，并在这段时间内完成了多少次出舱任务？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b28b82641eb8ecbe830_news1",
+        "64fa9b28b82641eb8ecbe830_news2",
+        "64fa9b28b82641eb8ecbe830_news3"
+      ]
+    },
+    {
+      "question": "在面对2023年汛期极端降雨带来的新挑战，生态环境部通过《通知》提出了哪些具体措施来加强饮用水水源环境监管？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc1496_news1",
+        "64fa9b33b82641eb8ecc1496_news2",
+        "64fa9b33b82641eb8ecc1496_news3"
+      ]
+    },
+    {
+      "question": "在最近的两次公开发言中，中国驻美国大使谢锋提出了哪些原则和要求来指导中美关系的改善？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf4fd_news1",
+        "64fa9b2db82641eb8ecbf4fd_news2",
+        "64fa9b2db82641eb8ecbf4fd_news3"
+      ]
+    },
+    {
+      "question": "国家药监局在2021年8月18日发布的通告中提到了几家企业生产的不符合规定的药品批次总数是多少？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.3333333333333333,
+      "ndcg_at_k": 0.5,
+      "first_hit_rank": 3,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbec53_news2",
+        "64fa9b2bb82641eb8ecbec53_news3",
+        "64fa9b2bb82641eb8ecbec53_news1"
+      ]
+    },
+    {
+      "question": "Shein计划在哪些国家开辟市场，并且在跨境电商领域，目前有哪些新的物流效率提升措施？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc1486_news1",
+        "64fa9b32b82641eb8ecc0885_news3",
+        "64fa9b32b82641eb8ecc0df3_news3"
+      ]
+    },
+    {
+      "question": "在2023年8月5日公布的《日军哈尔滨第一陆军病院原簿》中，记录了哪个时间段的信息，并且这份原簿由多少份文件组成，共有多少页？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf0b2_news1",
+        "64fa9b2cb82641eb8ecbf0b2_news3",
+        "64fa9b32b82641eb8ecc08f3_news2"
+      ]
+    },
+    {
+      "question": "大疆发布的首款民用运载无人机DJI FlyCart 30（FC30）的最大载重是多少公斤，最大航程能达到多少公里？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc1536_news2",
+        "64fa9b33b82641eb8ecc1536_news1",
+        "64fa9b33b82641eb8ecc1536_news3"
+      ]
+    },
+    {
+      "question": "在2023年7月21日，遭不明身份枪手袭击身亡的联合国世界粮食计划署工作人员是谁，他在哪个省份的哪个城市被袭击？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf54c_news1",
+        "64fa9b2fb82641eb8ecc0251_news3",
+        "64fa9b2cb82641eb8ecbf22d_news1"
+      ]
+    },
+    {
+      "question": "结合上海省办推荐的教师交流活动和中国石油大学(北京)的社会实践活动，这两个活动分别计划涉及多少教师和志愿者，以及各自的活动持续时间是多久？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0eab_news1",
+        "64fa9b2db82641eb8ecbf7f7_news2",
+        "64fa9b2db82641eb8ecbf7c2_news3"
+      ]
+    },
+    {
+      "question": "上汽集团旗下的哪款高端新能源车型搭载了均普智能研发定制的国内首批量产的4D成像雷达？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0e92_news1",
+        "64fa9b32b82641eb8ecc0e92_news2",
+        "64fa9b32b82641eb8ecc0e92_news3"
+      ]
+    },
+    {
+      "question": "在韩国警方抓获的67名宣称将发动类似持凶器伤人的发帖人中，有多少是10多岁的青少年？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.3333333333333333,
+      "ndcg_at_k": 0.5,
+      "first_hit_rank": 3,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0a27_news1",
+        "64fa9b32b82641eb8ecc0a27_news3",
+        "64fa9b33b82641eb8ecc11cc_news1"
+      ]
+    },
+    {
+      "question": "北汽蓝谷与华为终端有限公司宣布开展的智选合作，旨在打造哪一类车型，并且这款车型的生产将由哪个工厂负责？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc14db_news1",
+        "64fa9b33b82641eb8ecc14db_news2",
+        "64fa9b33b82641eb8ecc14db_news3"
+      ]
+    },
+    {
+      "question": "台风“杜苏芮”和“卡努”导致中国哪些地区农业受损，以及农业农村部和应急管理部采取了哪些紧急措施来应对这些损失？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "ndcg_at_k": 0.5,
+      "first_hit_rank": 3,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbebda_news1",
+        "64fa9b2bb82641eb8ecbebda_news2",
+        "64fa9b27b82641eb8ecbe2a8_news1"
+      ]
+    },
+    {
+      "question": "在食品安全、退役军人福利和企业金融活动方面，政府和企业分别采取了哪些措施？",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbeca8_news2",
+        "64fa9b27b82641eb8ecbe37a_news3",
+        "64fa9b34b82641eb8ecc1733_news3"
+      ]
+    },
+    {
+      "question": "在2023年8月9日，武汉市武昌区退役军人长江卫士志愿服务队在哪个水域进行了水上救援综合演练？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbefeb_news1",
+        "64fa9b2cb82641eb8ecbefeb_news2",
+        "64fa9b2cb82641eb8ecbefeb_news3"
+      ]
+    },
+    {
+      "question": "在戴维营的会谈中，美日韩三国首脑确认了哪些安全合作议题，并通过这次会晤传递了什么样的象征性信息？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecc01bc_news1",
+        "64fa9b2fb82641eb8ecc01bc_news2",
+        "64fa9b2cb82641eb8ecbf0df_news3"
+      ]
+    },
+    {
+      "question": "王毅关于加强“全球南方”合作的四点主张中，哪一点特别强调了这些国家的政治底色，并且中国在这个集合体中扮演了什么角色？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecc00b0_news2",
+        "64fa9b2fb82641eb8ecc00b0_news1",
+        "64fa9b2db82641eb8ecbf5e0_news3"
+      ]
+    },
+    {
+      "question": "泰国前总理他信计划在哪一天返回泰国，并且泰国警察总署署长丹荣萨表示警方将在何时抓捕他信？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecc0186_news1",
+        "64fa9b2fb82641eb8ecc0186_news3",
+        "64fa9b32b82641eb8ecc0979_news2"
+      ]
+    },
+    {
+      "question": "跨境电商SHEIN计划在未来5年内投入多少资金用于供应商赋能，并且这些资金将主要用于哪些方面？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc1486_news1",
+        "64fa9b32b82641eb8ecc0df3_news1",
+        "64fa9b31b82641eb8ecc04db_news1"
+      ]
+    },
+    {
+      "question": "尼日利亚首都阿布贾瓜瓜拉达天然气发电站一期项目的装机容量预计是多少兆瓦，由哪家公司承建，且合同工期为多少个月？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0c92_news1",
+        "64fa9b32b82641eb8ecc0b64_news3",
+        "64fa9b2bb82641eb8ecbec2b_news1"
+      ]
+    },
+    {
+      "question": "结合武汉市“双智”试点城市的经验，试点社区应如何补齐服务设施短板并提升治理数字化、智能化水平？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecbfeb2_news2",
+        "64fa9b2fb82641eb8ecbfeb2_news3",
+        "64fa9b33b82641eb8ecc153f_news3"
+      ]
+    },
+    {
+      "question": "广州市人大常委会主任王衍诗在调研钛动科技时，重点了解了哪些方面的内容？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc13ba_news1",
+        "64fa9b31b82641eb8ecc0694_news3",
+        "64fa9b28b82641eb8ecbe8e4_news1"
+      ]
+    },
+    {
+      "question": "根据省发改委最近印发的通知，普通高等教育专升本考试费定为每人多少元？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b34b82641eb8ecc167e_news1",
+        "64fa9b34b82641eb8ecc167e_news2",
+        "64fa9b27b82641eb8ecbe376_news1"
+      ]
+    },
+    {
+      "question": "在2023年7月26日的新闻发布会上，由于健康原因长时间僵住的美国国会参议院共和党领袖是谁？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecc0208_news1",
+        "64fa9b2fb82641eb8ecc0208_news2",
+        "64fa9b2fb82641eb8ecc0208_news3"
+      ]
+    },
+    {
+      "question": "吉林省推广的“焊接与切割作业安全信息查询平台”主要是为了解决什么问题，并且该平台的上线后为哪些部门和人员提供了服务？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc113a_news1",
+        "64fa9b33b82641eb8ecc113a_news3",
+        "64fa9b31b82641eb8ecc074b_news3"
+      ]
+    },
+    {
+      "question": "国务院“互联网+督查”平台自2019年开通以来，如何促进民营经济发展并实现对民营企业权力监督？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b28b82641eb8ecbe7c0_news2",
+        "64fa9b28b82641eb8ecbe7c0_news1",
+        "64fa9b28b82641eb8ecbe7c0_news3"
+      ]
+    },
+    {
+      "question": "根据日本防卫省的消息，中俄两国共有多少艘海军舰艇在2023年8月17日经过冲绳本岛和宫古岛之间北上，并且这些舰艇之前参加了哪项活动？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf12e_news1",
+        "64fa9b2cb82641eb8ecbf0df_news2",
+        "64fa9b2cb82641eb8ecbf12e_news2"
+      ]
+    },
+    {
+      "question": "哪家中国药企的新药已经开始在美国市场销售，同时哪家药企的哪种新药组合疗法获得了FDA的受理？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0eee_news2",
+        "64fa9b32b82641eb8ecc0eee_news3",
+        "64fa9b2cb82641eb8ecbefdf_news3"
+      ]
+    },
+    {
+      "question": "结合中国经济增长的贡献和在国际事务中的作用，中国在当前全球背景下扮演的角色是什么？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecc001b_news1",
+        "64fa9b2fb82641eb8ecc0050_news2",
+        "64fa9b2fb82641eb8ecc001b_news2"
+      ]
+    },
+    {
+      "question": "在2023年全球经济变局的背景下，中国是如何通过习近平经济思想指导实现经济的高质量发展和对外开放的？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf68b_news2",
+        "64fa9b2db82641eb8ecbf68b_news1",
+        "64fa9b2db82641eb8ecbf68b_news3"
+      ]
+    },
+    {
+      "question": "武汉市洪山区青菱小学的建设工程预计何时完成，并且这所新建小学的建筑规模是多少个班级？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbee7e_news1",
+        "64fa9b2cb82641eb8ecbee6b_news2",
+        "64fa9b2cb82641eb8ecbef2b_news2"
+      ]
+    },
+    {
+      "question": "台风“杜苏芮”影响了中国哪些地区，并且国家防总对这些地区实施了哪些级别的应急响应措施？",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "64fa9b28b82641eb8ecbe79f_news2",
+        "64fa9b28b82641eb8ecbe79f_news1",
+        "64fa9b31b82641eb8ecc06f6_news1"
+      ]
+    },
+    {
+      "question": "考虑到湖北省内的天气状况，哪些地区是旅游活动的热点，同时哪些地区的天气情况需要游客特别留意？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbefd5_news1",
+        "64fa9b2cb82641eb8ecbee58_news2",
+        "64fa9b2cb82641eb8ecbf02a_news1"
+      ]
+    },
+    {
+      "question": "第7届中国—南亚博览会暨第27届中国昆明进出口商品交易会的志愿者来自几所高校，共有多少名志愿者，并且他们是在哪一天正式上岗的？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfaa2_news1",
+        "64fa9b2eb82641eb8ecbfaa2_news3",
+        "64fa9b2eb82641eb8ecbfaa2_news2"
+      ]
+    },
+    {
+      "question": "潮宏基珠宝联合哪个设计工作室推出了新品花丝云起系列，并且这个系列的设计灵感来源是什么？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0d17_news1",
+        "64fa9b32b82641eb8ecc0d17_news2",
+        "64fa9b32b82641eb8ecc0d89_news2"
+      ]
+    },
+    {
+      "question": "在尼日尔政变军人与西共体的冲突中，尼日尔政变军人的立场是什么，同时尼日利亚和阿尔及利亚对于军事干预尼日尔局势有何反应？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0c34_news2",
+        "64fa9b32b82641eb8ecc0c34_news1",
+        "64fa9b33b82641eb8ecc137a_news3"
+      ]
+    },
+    {
+      "question": "2023年1月至5月底，德国联邦国防军的申请人数相比去年同期下降了多少百分比？德国联邦国防军发言人将这一下降趋势主要归因于哪些因素？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc088d_news1",
+        "64fa9b2bb82641eb8ecbeb66_news2",
+        "64fa9b33b82641eb8ecc12e7_news1"
+      ]
+    },
+    {
+      "question": "北京华文学院计划与哪些类型的机构合作，以推动全球华文教育数字化？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbecde_news1",
+        "64fa9b2bb82641eb8ecbecde_news2",
+        "64fa9b2bb82641eb8ecbecde_news3"
+      ]
+    },
+    {
+      "question": "台风“杜苏芮”导致天津市及海河流域采取了哪些紧急防汛措施，以及水利部如何指导和协调这些工作？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6934264036172708,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc066a_news3",
+        "64fa9b31b82641eb8ecc04c3_news2",
+        "64fa9b31b82641eb8ecc04c3_news1"
+      ]
+    },
+    {
+      "question": "The Laundress品牌是如何结合消费者对香氛的需求，提升洗衣体验的？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0d98_news1",
+        "64fa9b32b82641eb8ecc0d98_news3",
+        "64fa9b32b82641eb8ecc0eac_news1"
+      ]
+    },
+    {
+      "question": "第八届全国学生军事训练营的主题是什么，学生们参与了哪些特定活动来实现这一主题下的学习和成长？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf773_news1",
+        "64fa9b2db82641eb8ecbf773_news2",
+        "64fa9b2db82641eb8ecbf773_news3"
+      ]
+    },
+    {
+      "question": "AIGC技术在万兴科技的产品中具体体现在哪些功能上，以及在智能设备上有哪些新的应用进展？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0ec6_news1",
+        "64fa9b32b82641eb8ecc0ec6_news2",
+        "64fa9b32b82641eb8ecc0e82_news1"
+      ]
+    },
+    {
+      "question": "第五届“嘉庚风·中华情”香港集美校友后裔夏令营的开营仪式在哪个地点举行，并且这次夏令营活动将在哪些地方开展？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe49f_news1",
+        "64fa9b2bb82641eb8ecbedd8_news3",
+        "64fa9b27b82641eb8ecbe3ad_news1"
+      ]
+    },
+    {
+      "question": "在推动数字贸易和应对气候变化的国际合作中，中国展现了哪些政策和行动，并在国际会议中表达了怎样的立场？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b30b82641eb8ecc038a_news3",
+        "64fa9b2cb82641eb8ecbf242_news2",
+        "64fa9b32b82641eb8ecc088c_news3"
+      ]
+    },
+    {
+      "question": "山西省为促进科技创新和产业发展，分别在奖励机制、能源产业和人才引进方面采取了哪些新措施？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfc21_news1",
+        "64fa9b2eb82641eb8ecbfc21_news3",
+        "64fa9b2eb82641eb8ecbfc21_news2"
+      ]
+    },
+    {
+      "question": "在2023年7月20日，两台大功率和谐内3型内燃机车首次在中老铁路哪个地点停靠，并将执行哪些任务？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf52a_news1",
+        "64fa9b32b82641eb8ecc0bfe_news1",
+        "64fa9b2db82641eb8ecbf52a_news3"
+      ]
+    },
+    {
+      "question": "从2023年7月1日至8月6日，《丽江千古情》的演出场次和景区接待游客数分别比2019年同期增长了多少百分比？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc13e4_news1",
+        "64fa9b32b82641eb8ecc0de1_news1",
+        "64fa9b32b82641eb8ecc0de1_news2"
+      ]
+    },
+    {
+      "question": "如何通过日常生活中的预防措施和医疗手段来应对甲状腺癌和由不健康饮食引起的健康问题？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe237_news1",
+        "64fa9b27b82641eb8ecbe1f2_news1",
+        "64fa9b27b82641eb8ecbe237_news3"
+      ]
+    },
+    {
+      "question": "根据美国“枪支暴力档案”的数据，截至2023年，美国发生了多少起大规模枪击事件？并且在休斯顿玛格丽特·詹金斯公园的枪击事件中，有多少人受伤，多少人死亡？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf22d_news1",
+        "64fa9b2fb82641eb8ecc022c_news2",
+        "64fa9b2cb82641eb8ecbf22d_news3"
+      ]
+    },
+    {
+      "question": "西门子医疗计划在第六届中国国际进口博览会上展示多少款创新医疗科技和解决方案？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0e4a_news1",
+        "64fa9b33b82641eb8ecc144e_news2",
+        "64fa9b32b82641eb8ecc0e4a_news2"
+      ]
+    },
+    {
+      "question": "美国国防部在向乌克兰提供的价值13亿美元的新一批军事装备中，包括了几套名为“吸血鬼”的反无人机系统？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf179_news1",
+        "64fa9b2cb82641eb8ecbf1a3_news1",
+        "64fa9b2cb82641eb8ecbf1a3_news2"
+      ]
+    },
+    {
+      "question": "国家森防指办公室和应急管理部在哪些地区召开视频调度会议，应对近期频繁的雷击火事故？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc07e5_news1",
+        "64fa9b31b82641eb8ecc07e5_news2",
+        "64fa9b31b82641eb8ecc080c_news3"
+      ]
+    },
+    {
+      "question": "巴西大学生体育联合会主席卢西亚诺·卡布拉尔在成都第31届世界大学生夏季运动会开幕前夕提到巴西的目标是位列奖牌榜前多少名，并希望跻身美洲大陆前几名？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf62b_news1",
+        "64fa9b2db82641eb8ecbf62b_news3",
+        "64fa9b32b82641eb8ecc0bcd_news1"
+      ]
+    },
+    {
+      "question": "结合最近的工贸行业事故，哪些安全问题被提出，并且省级应急管理部门提出了哪些具体的防范措施？",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc074b_news3",
+        "64fa9b31b82641eb8ecc0654_news2",
+        "64fa9b31b82641eb8ecc0750_news3"
+      ]
+    },
+    {
+      "question": "在中国市场上，普洛斯产融科技的车险分期ABS、赣州经开区的稀土钨产业链知识产权证券化项目以及首单民企长租公寓储架式权益类REITs各自的发行特点和创新之处是什么？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0ec0_news2",
+        "64fa9b32b82641eb8ecc0ec0_news1",
+        "64fa9b32b82641eb8ecc0ec0_news3"
+      ]
+    },
+    {
+      "question": "证监会对于上市公司股东因离婚分割所持公司股份的行为采取了什么态度，并将如何处理违法违规的情况？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbeb7a_news2",
+        "64fa9b2bb82641eb8ecbeb7a_news1",
+        "64fa9b2bb82641eb8ecbeb7a_news3"
+      ]
+    },
+    {
+      "question": "在叙利亚上空，俄罗斯战斗机与美国MQ-9无人机的冲突事件中，双方分别采取了哪些行动，并互相提出了哪些指责？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf048_news2",
+        "64fa9b2cb82641eb8ecbf048_news1",
+        "64fa9b2cb82641eb8ecbf048_news3"
+      ]
+    },
+    {
+      "question": "\"美丽中英\"摄影大赛的主题有哪些，并且作品征集截止日期是什么时候？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf66e_news1",
+        "64fa9b2db82641eb8ecbf66e_news2",
+        "64fa9b2db82641eb8ecbf66e_news3"
+      ]
+    },
+    {
+      "question": "根据首都医科大学宣武医院皮肤科副主任医师常晓的建议，如果户外活动超过半小时，或者紫外线强烈时，应该采取什么样的防晒措施？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe190_news1",
+        "64fa9b27b82641eb8ecbe190_news3",
+        "64fa9b27b82641eb8ecbe190_news2"
+      ]
+    },
+    {
+      "question": "根据《河北省幼儿园收费管理办法》，公办幼儿园在寒、暑假期间向幼儿开放时，保教费最高上浮幅度不得超过多少百分比？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe376_news2",
+        "64fa9b27b82641eb8ecbe376_news1",
+        "64fa9b27b82641eb8ecbe376_news3"
+      ]
+    },
+    {
+      "question": "2023年上半年中国实施的税费优惠政策中，哪些措施对小规模纳税人和中小微企业的减税降费效果最为显著，并且这些政策如何促进了制造业及相关行业的税费减免？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfba7_news2",
+        "64fa9b2eb82641eb8ecbfba7_news1",
+        "64fa9b2eb82641eb8ecbfba7_news3"
+      ]
+    },
+    {
+      "question": "鉴于英国政府无限期保留使用“CE”标志的决定，英国民众在遵循产品安全标准的同时，应如何采取措施预防登革热？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecc024c_news3",
+        "64fa9b2fb82641eb8ecc024c_news2",
+        "64fa9b2fb82641eb8ecc024c_news1"
+      ]
+    },
+    {
+      "question": "在大暑期间，为了养“心阴”和护“脾气”，徐顺娟医生提出了哪些生活起居和饮食方面的建议？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe164_news1",
+        "64fa9b27b82641eb8ecbe164_news3",
+        "64fa9b27b82641eb8ecbe164_news2"
+      ]
+    },
+    {
+      "question": "在由日本育儿支援协会评选的“日本育儿支援大奖”中，哪款冷柜产品成功入选，并因此成为本次评选唯一获奖的白电产品？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0deb_news1",
+        "64fa9b2db82641eb8ecbf4a6_news3",
+        "64fa9b33b82641eb8ecc13b7_news1"
+      ]
+    },
+    {
+      "question": "在2023年俄罗斯海军节阅兵活动中，普京宣布了哪项关于俄罗斯海军力量加强的计划？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecc0203_news2",
+        "64fa9b2fb82641eb8ecc0203_news3",
+        "64fa9b2fb82641eb8ecc0203_news1"
+      ]
+    },
+    {
+      "question": "台风“杜苏芮”登陆后，水利部启动了哪些省市的洪水防御Ⅲ级应急响应，并且河北省对哪些河流提升了应急响应等级？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc06f7_news1",
+        "64fa9b31b82641eb8ecc06f7_news2",
+        "64fa9b31b82641eb8ecc066a_news3"
+      ]
+    },
+    {
+      "question": "在北约维尔纽斯峰会上，哪四个亚太地区国家的领导人被邀请参会？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf15a_news1",
+        "64fa9b2cb82641eb8ecbf256_news3",
+        "64fa9b32b82641eb8ecc093c_news1"
+      ]
+    },
+    {
+      "question": "他信计划在何时回国，这与为泰党在国会选举后的政治动向有何联系，以及他回国后可能面临的法律挑战是什么？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0979_news2",
+        "64fa9b32b82641eb8ecc0979_news1",
+        "64fa9b32b82641eb8ecc0979_news3"
+      ]
+    },
+    {
+      "question": "国家统计局是如何评价在校学生在劳动力统计中的考量以及当前城镇青年的就业状况？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf6d6_news3",
+        "64fa9b2db82641eb8ecbf6d6_news2",
+        "64fa9b2bb82641eb8ecbeb89_news2"
+      ]
+    },
+    {
+      "question": "由于哪些全球事件，橙汁需求和价格发生了哪些变化，以及这些变化如何影响了美国和欧盟？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc12d6_news1",
+        "64fa9b33b82641eb8ecc12d6_news3",
+        "64fa9b33b82641eb8ecc12d6_news2"
+      ]
+    },
+    {
+      "question": "截至2023年上半年，中国汽车出口了多少辆，从而超过了哪个国家成为全球汽车出口第一大国？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf9c1_news1",
+        "64fa9b2db82641eb8ecbf9c1_news2",
+        "64fa9b2db82641eb8ecbf9c1_news3"
+      ]
+    },
+    {
+      "question": "2023年上半年，湖北省商务厅组织了多少家企业参加了多少个境内外国际性展会，并且这些参展活动的成交额超过了多少美元？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbeec5_news1",
+        "64fa9b2cb82641eb8ecbee6f_news2",
+        "64fa9b2cb82641eb8ecbeec5_news3"
+      ]
+    },
+    {
+      "question": "在报道的交通违法行为中，哪些违法类型是两地都有查处的？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b34b82641eb8ecc16ec_news2",
+        "64fa9b34b82641eb8ecc16ec_news3",
+        "64fa9b34b82641eb8ecc16ec_news1"
+      ]
+    },
+    {
+      "question": "在美国债务上限危机的背景下，国际评级机构对美国信用评级做出了怎样的调整，且这场危机如何揭示了全球对美元依赖的问题？",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0c41_news1",
+        "64fa9b32b82641eb8ecc0c41_news3",
+        "64fa9b2cb82641eb8ecbf318_news1"
+      ]
+    },
+    {
+      "question": "台湾“汉光39号”军事演习的实兵操演首度安排了哪两军在滩岸对峙攻防？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf047_news1",
+        "64fa9b2cb82641eb8ecbf047_news2",
+        "64fa9b2cb82641eb8ecbf047_news3"
+      ]
+    },
+    {
+      "question": "广东省江门市检察院对因家庭教育不当和抑郁症状涉嫌走私淫秽物品的小张（化名）作出了怎样的决定，并且为了帮助他重回正轨，实施了哪些措施？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b28b82641eb8ecbe937_news1",
+        "64fa9b2bb82641eb8ecbeca8_news1",
+        "64fa9b28b82641eb8ecbe937_news2"
+      ]
+    },
+    {
+      "question": "安徽省淠史杭灌区和海南天角潭水利枢纽工程各自在其地区扮演什么角色，并对各自地区有何影响？",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf467_news2",
+        "64fa9b2db82641eb8ecbf467_news1",
+        "64fa9b32b82641eb8ecc09e6_news2"
+      ]
+    },
+    {
+      "question": "林芳正的外交行程涉及哪些地区，并且在这些地区日本有哪些特定的合作计划或合作纪念？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf256_news2",
+        "64fa9b2cb82641eb8ecbf256_news3",
+        "64fa9b2cb82641eb8ecbf256_news1"
+      ]
+    },
+    {
+      "question": "抖音直播平台在国家“清朗”系列专项行动指导下，对不良直播内容实施了哪些治理措施？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbeb8c_news1",
+        "64fa9b2bb82641eb8ecbeb8c_news2",
+        "64fa9b2bb82641eb8ecbeb8c_news3"
+      ]
+    },
+    {
+      "question": "在湖北省浠水县非法狩猎案中，被告人孙某某和周某某共非法捕获了多少只野猪、猪獾和小麂？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbef19_news1",
+        "64fa9b2cb82641eb8ecbef19_news2",
+        "64fa9b2cb82641eb8ecbef19_news3"
+      ]
+    },
+    {
+      "question": "在2023年上半年，文化服务业和文化新业态在整个文化产业中的营业收入占比是多少，以及这两个领域中哪些分产业类型和领域实现了增长，哪些出现了下降？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b28b82641eb8ecbe7f7_news2",
+        "64fa9b28b82641eb8ecbe7f7_news3",
+        "64fa9b28b82641eb8ecbe7f7_news1"
+      ]
+    },
+    {
+      "question": "东航如何调整西安始发的国际航线以满足旅客需求，并计划在未来恢复哪些其他国际航线？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc0564_news2",
+        "64fa9b31b82641eb8ecc0564_news1",
+        "64fa9b2db82641eb8ecbf9ad_news2"
+      ]
+    },
+    {
+      "question": "美国前总统特朗普可能会面临多长时间的监禁，并且这种情况是否会影响他参与总统竞选或当选总统？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc08b5_news1",
+        "64fa9b32b82641eb8ecc08b5_news3",
+        "64fa9b32b82641eb8ecc08b5_news2"
+      ]
+    },
+    {
+      "question": "甘肃宕昌县2023年乡村振兴党政领导干部能力提升培训班在哪三个地方举行，并且共有多少人分几期参加了培训？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfb63_news1",
+        "64fa9b2eb82641eb8ecbfb63_news3",
+        "64fa9b2eb82641eb8ecbfb63_news2"
+      ]
+    },
+    {
+      "question": "习近平总书记在回信中提到了哪些对科普工作的期望，并且社会上有哪些具体的科普实践案例体现了这些期望？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b28b82641eb8ecbe6c5_news1",
+        "64fa9b28b82641eb8ecbe6c5_news2",
+        "64fa9b28b82641eb8ecbe6c5_news3"
+      ]
+    },
+    {
+      "question": "阳江市提高了多子女家庭购买首套自住住房的公积金贷款额度，那么在阳江市和其他提到的城市中，多子女家庭购买首套自住住房时，公积金贷款额度最高可以增加多少？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbebc9_news1",
+        "64fa9b2bb82641eb8ecbebc9_news2",
+        "64fa9b2bb82641eb8ecbebc9_news3"
+      ]
+    },
+    {
+      "question": "\"一链一策一批\"中小微企业融资促进行动的主要目的是什么？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfb75_news1",
+        "64fa9b2eb82641eb8ecbfb75_news2",
+        "64fa9b2eb82641eb8ecbfbdb_news1"
+      ]
+    },
+    {
+      "question": "结合近期人民币对美元汇率的走强原因和央行的政策表态，未来人民币汇率的走势预期是怎样的？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf8b4_news1",
+        "64fa9b2db82641eb8ecbf8b4_news2",
+        "64fa9b2db82641eb8ecbf8b4_news3"
+      ]
+    },
+    {
+      "question": "在乌克兰首都基辅的“祖国母亲”雕像上，苏联国徽被哪个国家的国徽替换，替换工作完成的日期是什么时候？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0991_news1",
+        "64fa9b32b82641eb8ecc0991_news2",
+        "64fa9b32b82641eb8ecc0991_news3"
+      ]
+    },
+    {
+      "question": "河北涿州洪灾期间，受影响的村庄和耕地预计需要多久退水，以及中图网仓储中心受到了哪些具体影响？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbef62_news3",
+        "64fa9b2cb82641eb8ecbef62_news2",
+        "64fa9b2cb82641eb8ecbef62_news1"
+      ]
+    },
+    {
+      "question": "西部陆海新通道海铁联运班列的开行效率和北部湾港的自动化升级如何共同促进了国际航线拓展和多式联运效率的提升？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc055e_news2",
+        "64fa9b31b82641eb8ecc055e_news3",
+        "64fa9b31b82641eb8ecc05fd_news1"
+      ]
+    },
+    {
+      "question": "洛杉矶市市政工人罢工的主要诉求是什么，以及这次罢工如何体现了美国当前的劳工运动趋势？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc09fc_news3",
+        "64fa9b32b82641eb8ecc09fc_news2",
+        "64fa9b27b82641eb8ecbe51d_news2"
+      ]
+    },
+    {
+      "question": "广州市白云区市场监管局立案查处的个人房东违反了哪项《广州市供用电条例》的规定，并且是以多少元每度的价格非法收取租客电费？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b28b82641eb8ecbe8e6_news1",
+        "64fa9b28b82641eb8ecbe8e6_news2",
+        "64fa9b28b82641eb8ecbe8e6_news3"
+      ]
+    },
+    {
+      "question": "在由中国人民对外友好协会主办的中俄媒体对话会上，有多少家中俄两国主流媒体代表出席了活动？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0c1a_news1",
+        "64fa9b32b82641eb8ecc0c1a_news2",
+        "64fa9b32b82641eb8ecc0c1a_news3"
+      ]
+    },
+    {
+      "question": "考虑到伊朗国内的人权争议和国际社会的反应，美国对伊朗即将解冻的资金施加了哪些限制，以确保资金用途的合规性？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0c7f_news2",
+        "64fa9b2fb82641eb8ecc0089_news2",
+        "64fa9b32b82641eb8ecc0c7f_news1"
+      ]
+    },
+    {
+      "question": "中国企业如何通过物流服务创新支持跨境电商的全球化拓展？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "ndcg_at_k": 0.5,
+      "first_hit_rank": 3,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc1486_news3",
+        "64fa9b33b82641eb8ecc1486_news2",
+        "64fa9b32b82641eb8ecc0885_news3"
+      ]
+    },
+    {
+      "question": "中泰铁路一期工程3-1标段的签约仪式是在哪一天举行的，预计该工程将在哪一年竣工通车？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf519_news1",
+        "64fa9b2db82641eb8ecbf519_news2",
+        "64fa9b2db82641eb8ecbf39c_news2"
+      ]
+    },
+    {
+      "question": "根据J.D.Power发布的《2023中国经销商汽车金融满意度研究》，2022年中国二手车金融渗透率达到了多少百分比，并且这一数字与新车金融渗透率有何关系？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc13bb_news1",
+        "64fa9b2eb82641eb8ecbfc22_news2",
+        "64fa9b27b82641eb8ecbe17a_news1"
+      ]
+    },
+    {
+      "question": "在“启明行动”中，国家卫健委推广了哪些核心知识来预防儿童青少年近视，同时医疗机构和家长应承担哪些角色？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe14c_news2",
+        "64fa9b27b82641eb8ecbe14c_news3",
+        "64fa9b27b82641eb8ecbe14c_news1"
+      ]
+    },
+    {
+      "question": "台风“杜苏芮”导致中国哪些地区采取了哪些特别的防汛措施，并且政府如何对受灾地区的损失进行补偿？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbebda_news2",
+        "64fa9b2bb82641eb8ecbebda_news3",
+        "64fa9b2bb82641eb8ecbebda_news1"
+      ]
+    },
+    {
+      "question": "中国文化和旅游部在2023年08月14日公布的恢复出境团队游的第三批名单中包括了多少个国家和地区？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecbffde_news1",
+        "64fa9b2fb82641eb8ecbffde_news3",
+        "64fa9b2fb82641eb8ecbfef2_news2"
+      ]
+    },
+    {
+      "question": "根据国际安全教育专家王学军的建议，留学生在出国前和出国后应该采取哪些措施来提高自身的安全素养？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b29b82641eb8ecbea70_news1",
+        "64fa9b31b82641eb8ecc04ca_news1",
+        "64fa9b31b82641eb8ecc04bf_news1"
+      ]
+    },
+    {
+      "question": "搜狐公司在2023年第二季度的总收入是多少美元，其中品牌广告收入和在线游戏收入分别是多少美元？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbebce_news1",
+        "64fa9b2bb82641eb8ecbebce_news3",
+        "64fa9b2bb82641eb8ecbebce_news2"
+      ]
+    },
+    {
+      "question": "海关总署推出的23条改革举措中，提到了哪些方面的优化流程监管措施？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfc56_news1",
+        "64fa9b2fb82641eb8ecbffe8_news1",
+        "64fa9b2eb82641eb8ecbfc56_news2"
+      ]
+    },
+    {
+      "question": "在海河流域洪水防御工作中，国家防总采取了哪些措施来确保首都北京、雄安新区及其他重点地区的防洪安全？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc0736_news2",
+        "64fa9b31b82641eb8ecc0736_news3",
+        "64fa9b31b82641eb8ecc0723_news3"
+      ]
+    },
+    {
+      "question": "2023年7月份，英国伦敦和北爱尔兰经历了怎样的天气状况，以及英国气象局预警哪一天将有更多的暴雨和雷暴天气？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0873_news1",
+        "64fa9b32b82641eb8ecc0873_news2",
+        "64fa9b32b82641eb8ecc0c3f_news2"
+      ]
+    },
+    {
+      "question": "结合马荣火山最近的活动数据和历史喷发情况，描述当前火山活动对当地居民生活的影响。",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe582_news3",
+        "64fa9b27b82641eb8ecbe582_news1",
+        "64fa9b32b82641eb8ecc0bc1_news1"
+      ]
+    },
+    {
+      "question": "巴西华人文化交流协会和中华海外联谊会在促进中巴文化交流和华侨华人发展方面有哪些具体的活动和目标？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfdba_news1",
+        "64fa9b2eb82641eb8ecbfdba_news2",
+        "64fa9b2eb82641eb8ecbfdba_news3"
+      ]
+    },
+    {
+      "question": "2022年，哪个欧盟成员国发放了最多的居留许可？共发放了多少份？此外，在希腊和爱尔兰，中国(含中国香港)公民获批的居留许可在所有国家中分别排名第几？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf327_news1",
+        "64fa9b32b82641eb8ecc0f1f_news2",
+        "64fa9b31b82641eb8ecc0594_news2"
+      ]
+    },
+    {
+      "question": "潮宏基珠宝在哪一天来到广西三江与侗族木构建筑传承人共同探索文化的传承与创新，并推出了哪一个系列的珠宝？",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0d17_news1",
+        "64fa9b32b82641eb8ecc0d89_news2",
+        "64fa9b28b82641eb8ecbe78c_news2"
+      ]
+    },
+    {
+      "question": "广东省侨联十一届四次全委会议选举了谁为省侨联主席？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe455_news1",
+        "64fa9b27b82641eb8ecbe3a7_news1",
+        "64fa9b27b82641eb8ecbe3a7_news2"
+      ]
+    },
+    {
+      "question": "2023年8月3日在广州国际交流合作中心举行的研讨会暨发布会是由哪个机构举办的，同时发布的《广州城市国际化发展报告（2023）》指出自2018年以来广州在哪些新兴产业领域的产业比重中提升？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b28b82641eb8ecbe8e4_news1",
+        "64fa9b28b82641eb8ecbe8e4_news3",
+        "64fa9b28b82641eb8ecbe8e4_news2"
+      ]
+    },
+    {
+      "question": "在南非警方针对非法采矿活动的专项打击行动中，共逮捕了多少名犯罪嫌疑人，其中大部分是什么身份？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0921_news1",
+        "64fa9b32b82641eb8ecc0921_news2",
+        "64fa9b32b82641eb8ecc0921_news3"
+      ]
+    },
+    {
+      "question": "中国商务部在2023年8月11日发布的《美国履行世贸规则义务情况报告》中，指责美国在哪些方面破坏了多边贸易体制？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecbff9d_news1",
+        "64fa9b30b82641eb8ecc038a_news1",
+        "64fa9b2fb82641eb8ecbff9d_news3"
+      ]
+    },
+    {
+      "question": "如何从中方在南海问题上的立场和中俄在日本海进行的联合海军演习中看出中方在区域安全合作方面的行动与立场？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf0df_news2",
+        "64fa9b2cb82641eb8ecbf12e_news3",
+        "64fa9b2eb82641eb8ecbfd0d_news1"
+      ]
+    },
+    {
+      "question": "韩国警方在城南市发生持刀伤人案件后采取了哪些措施，并在全国范围内是如何应对网络上的恶性犯罪预告的？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc11cc_news3",
+        "64fa9b32b82641eb8ecc0976_news1",
+        "64fa9b32b82641eb8ecc091b_news1"
+      ]
+    },
+    {
+      "question": "特朗普因涉嫌推翻2020年大选结果的案件将在何时何地开庭审理，以及他和其他被告是否成功将案件移交联邦法院审理？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc129f_news1",
+        "64fa9b32b82641eb8ecc08f3_news2",
+        "64fa9b33b82641eb8ecc138b_news2"
+      ]
+    },
+    {
+      "question": "截至2023年8月18日，陕西省商洛市商南县不动产登记中心为了优化服务并解决不动产“登记难”问题，实施了哪些措施，并且已经为多少家企业减免了多少登记费用？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2eb82641eb8ecbfc7c_news1",
+        "64fa9b2eb82641eb8ecbfc22_news3",
+        "64fa9b2eb82641eb8ecbfc7c_news2"
+      ]
+    },
+    {
+      "question": "在2023年上半年，园林股份和正荣地产预计的亏损额度及其主要原因是什么，同时碧桂园的股价有何表现？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0d30_news2",
+        "64fa9b32b82641eb8ecc0d30_news1",
+        "64fa9b33b82641eb8ecc14e5_news1"
+      ]
+    },
+    {
+      "question": "在台风“杜苏芮”威胁下，福建省的哪些城市采取了何种紧急措施，并且国家级部门如何响应以协助这些地区？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.3333333333333333,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbee7b_news2",
+        "64fa9b28b82641eb8ecbe79f_news3",
+        "64fa9b28b82641eb8ecbe79f_news1"
+      ]
+    },
+    {
+      "question": "湖南大齐牧业有限公司种猪场的验收结果如何，同时“洛斯洛沃斯”犯罪集团最近宣称负责了哪一起事件？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b34b82641eb8ecc1631_news2",
+        "64fa9b33b82641eb8ecc1116_news3",
+        "64fa9b34b82641eb8ecc1631_news1"
+      ]
+    },
+    {
+      "question": "2023年中国光学学会学术大会和ACM中国图灵大会在哪个城市举行，并且这两个会议是首次在该城市召开吗？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbeeba_news1",
+        "64fa9b2cb82641eb8ecbeeba_news3",
+        "64fa9b2cb82641eb8ecbeeba_news2"
+      ]
+    },
+    {
+      "question": "根据2023年7月20日欧洲环境署的报告，2021年有多少个欧盟成员国未能兑现对5种主要空气污染物的减排承诺？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf4f0_news1",
+        "64fa9b2db82641eb8ecbf5eb_news3",
+        "64fa9b2cb82641eb8ecbeee3_news2"
+      ]
+    },
+    {
+      "question": "结合中国近年来的空气质量改善成果和2023年上半年的空气质量反弹，未来在大气污染治理方面应如何应对国际健康指导值的变化和长期挑战？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf4f0_news2",
+        "64fa9b2db82641eb8ecbf4f0_news3",
+        "64fa9b32b82641eb8ecc088c_news1"
+      ]
+    },
+    {
+      "question": "在全球员工“装忙”现象中，亚洲哪些国家的员工在“表面功夫”上花费的时间比例最高，且这一比例与全球平均水平相比如何？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6934264036172708,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b30b82641eb8ecc0429_news3",
+        "64fa9b30b82641eb8ecc0429_news2",
+        "64fa9b30b82641eb8ecc0429_news1"
+      ]
+    },
+    {
+      "question": "在京津冀地区强降雨导致海河流域发生较大洪水的情况下，水利部部长李国英要求采取哪些措施来应对可能的洪水威胁？",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc066a_news3",
+        "64fa9b31b82641eb8ecc0728_news3",
+        "64fa9b31b82641eb8ecc0736_news3"
+      ]
+    },
+    {
+      "question": "在湖北省政协召开的专题协商会上讨论的原始创新策源地建设议题，与山东建筑大学与济阳区共建人才培养基地的目标有何共同之处？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecbfeba_news2",
+        "64fa9b2bb82641eb8ecbec7b_news1",
+        "64fa9b31b82641eb8ecc076e_news2"
+      ]
+    },
+    {
+      "question": "在“雪龙2”号上，中国第13次北冰洋科学考察队的主要科学目标和日常生活环境是怎样的？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf406_news2",
+        "64fa9b2db82641eb8ecbf406_news3",
+        "64fa9b2db82641eb8ecbf406_news1"
+      ]
+    },
+    {
+      "question": "美国提供给乌克兰的“吸血鬼”反无人机系统具有哪些特点，以及这次军事援助还包括了哪些其他关键装备？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf1a3_news1",
+        "64fa9b2cb82641eb8ecbf179_news1",
+        "64fa9b2cb82641eb8ecbf1a3_news2"
+      ]
+    },
+    {
+      "question": "第五届海峡两岸中华传统文化学生文艺营是由哪些学校共同举办的？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe53a_news2",
+        "64fa9b27b82641eb8ecbe53a_news1",
+        "64fa9b27b82641eb8ecbe53a_news3"
+      ]
+    },
+    {
+      "question": "在近日公开的无人机与歼-16同框训练中，空军航空兵某团无人机大队大队长李阳成功验证了哪型无人机的能力？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf0f1_news1",
+        "64fa9b2cb82641eb8ecbf0f1_news2",
+        "64fa9b2cb82641eb8ecbf0f1_news3"
+      ]
+    },
+    {
+      "question": "深圳在推进白石洲城市更新项目的同时，如何通过全球数字经济大会期间的活动促进数字技术与城市更新的结合？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b33b82641eb8ecc14cf_news2",
+        "64fa9b33b82641eb8ecc14cf_news1",
+        "64fa9b2fb82641eb8ecbff79_news2"
+      ]
+    },
+    {
+      "question": "商务部副部长李飞在讨论中国与沙特阿拉伯和南亚国家的经贸合作时，提到了哪些具体的合作成果和即将举办的经贸交流活动？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbed2e_news2",
+        "64fa9b2bb82641eb8ecbed2e_news1",
+        "64fa9b2eb82641eb8ecbfaa2_news3"
+      ]
+    },
+    {
+      "question": "搜狐公司在2023年第二季度的品牌广告和在线游戏业务收入表现如何，毛利率有何变化，并且公司对下一季度的财务预期是怎样的？",
+      "precision_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbebce_news3",
+        "64fa9b2bb82641eb8ecbebce_news1",
+        "64fa9b2bb82641eb8ecbebce_news2"
+      ]
+    },
+    {
+      "question": "在各自的主题教育活动中，青岛市委党史研究院、兖州区和省委常委会分别取得了哪些成果，并针对哪些重点工作提出了哪些具体措施？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.3333333333333333,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "64fa9b28b82641eb8ecbe896_news1",
+        "64fa9b31b82641eb8ecc076e_news1",
+        "64fa9b2cb82641eb8ecbef3e_news1"
+      ]
+    },
+    {
+      "question": "根据报道，韩国首尔地铁新林站附近持刀行凶的嫌疑人名叫什么，他的年龄是多少岁，以及他自称为什么原因进行了随机袭击？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2fb82641eb8ecc0133_news1",
+        "64fa9b2fb82641eb8ecc0133_news2",
+        "64fa9b32b82641eb8ecc099e_news2"
+      ]
+    },
+    {
+      "question": "在互联网技术推动下，华文教育转型与发展的过程中，北京会议提出的关键转型需求和“云上牵手·结伴同行”活动的目标是什么？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2bb82641eb8ecbecde_news2",
+        "64fa9b27b82641eb8ecbe53b_news2",
+        "64fa9b2bb82641eb8ecbecde_news1"
+      ]
+    },
+    {
+      "question": "河南籍作家张惠雯的短篇小说集《在北方》由哪家出版社出版，并主要聚焦于哪个群体的生活？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe3a3_news1",
+        "64fa9b27b82641eb8ecbe3a3_news2",
+        "64fa9b27b82641eb8ecbe3a3_news3"
+      ]
+    },
+    {
+      "question": "结合两篇报道，描述防东铁路铺轨阶段的基本信息、施工进度以及施工过程中采用的技术和面临的挑战。",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2db82641eb8ecbf39c_news1",
+        "64fa9b2db82641eb8ecbf39c_news2",
+        "64fa9b2db82641eb8ecbf39c_news3"
+      ]
+    },
+    {
+      "question": "在夏季高温期间，人们通常采取哪些户外活动来降温，同时他们需要如何应对由天气变化带来的风险？",
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "64fa9b27b82641eb8ecbe164_news3",
+        "64fa9b2bb82641eb8ecbed59_news2",
+        "64fa9b32b82641eb8ecc0c3f_news1"
+      ]
+    },
+    {
+      "question": "在2023年“文化中国·水立方杯”中文歌曲大赛中，美国西雅图赛区的肖晴凭借哪首歌曲赢得了海外赛区青少年组的第一名？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b31b82641eb8ecc04d2_news1",
+        "64fa9b2eb82641eb8ecbfe52_news3",
+        "64fa9b27b82641eb8ecbe3ad_news1"
+      ]
+    },
+    {
+      "question": "根据世界气象组织发布的数据，2023年7月的哪一天成为有气象记录以来最热的一天，并且达到了多少摄氏度？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbf261_news1",
+        "64fa9b32b82641eb8ecc0c3f_news2",
+        "64fa9b2cb82641eb8ecbf261_news3"
+      ]
+    },
+    {
+      "question": "武汉地铁19号线预计何时通车，它的设计特点包括哪些方面，以及它将如何影响市民的出行？",
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b2cb82641eb8ecbee88_news2",
+        "64fa9b2cb82641eb8ecbee88_news1",
+        "64fa9b2cb82641eb8ecbee88_news3"
+      ]
+    },
+    {
+      "question": "截至2023年7月12日，日本今年已涨价或计划涨价的食品种类数量是多少，与2022年相比有何变化？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0ba2_news1",
+        "64fa9b32b82641eb8ecc0ba2_news3",
+        "64fa9b32b82641eb8ecc0c3f_news1"
+      ]
+    },
+    {
+      "question": "柬埔寨华裔青年陈慧玉与清华大学博士生社会实践团交流时分享了哪些个人经历？",
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "64fa9b32b82641eb8ecc0993_news1",
+        "64fa9b32b82641eb8ecc0be3_news1",
+        "64fa9b2bb82641eb8ecbec77_news1"
+      ]
+    }
+  ]
+}

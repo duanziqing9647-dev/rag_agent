@@ -208,3 +208,29 @@ class TestRerankingRetriever:
     def test_is_base_retriever(self):
         r = RerankingRetriever(_ListRetriever([]), _FakeClient(), "c", _FakeLLM("{}"))
         assert isinstance(r, BaseRetriever)
+
+@pytest.mark.unit
+def test_optional_footer_filter_preserves_short_answers_and_maps_ranking():
+    inner = _ListRetriever([1, 2, 3, 4])
+    client = _FakeClient({1: '（完）【编辑：张三】', 2: '答案是 42。', 3: '这是正文。', 4: '正文（完）【编辑：李四】'})
+    llm = _FakeLLM('{"ranked": [3, 1, 2]}')
+    reranker = RerankingRetriever(inner, client, 'col', llm, candidate_n=4, filter_footers=True)
+    assert reranker.retrieve('q', 2) == [4, 2]
+    prompt = llm.last_messages[0]['content']
+    assert '[1] 答案是 42。' in prompt
+    assert '[3] 正文（完）【编辑：李四】' in prompt
+    assert '[1] （完）' not in prompt
+
+@pytest.mark.unit
+def test_footer_filter_keeps_available_valid_candidates_without_llm():
+    inner = _ListRetriever([1, 2, 3])
+    client = _FakeClient({1: '(完)【编辑：某某】', 2: '有效答案', 3: '另一条答案'})
+    llm = _FakeLLM('{}')
+    reranker = RerankingRetriever(inner, client, 'col', llm, candidate_n=3, filter_footers=True)
+    assert reranker.retrieve('q', 2) == [2, 3]
+    assert llm.calls == 0
+
+@pytest.mark.unit
+def test_footer_filter_runs_even_when_candidate_count_is_small():
+    reranker = RerankingRetriever(_ListRetriever([1, 2]), _FakeClient({1: '（完）【编辑：某】', 2: '有用答案'}), 'col', _FakeLLM('{}'), filter_footers=True)
+    assert reranker.retrieve('q', 3) == [2]

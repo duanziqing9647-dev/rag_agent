@@ -1,0 +1,175 @@
+[
+  {
+    "question": "RAG 能解决大语言模型的哪些问题？",
+    "relevant_docs": [
+      {
+        "doc": "01_RAG_introduction.md",
+        "key_sections": [
+          "什么是 RAG",
+          "RAG 的核心思想"
+        ]
+      }
+    ],
+    "reference_answer": "RAG 主要解决两个问题：知识过时（模型训练后无法获取最新信息）和幻觉问题（模型可能生成看似合理但实际错误的内容）。通过先检索外部知识库相关文档、再基于真实文档生成答案的方式来解决。",
+    "category": "single_document",
+    "origin": "existing_test_set"
+  },
+  {
+    "question": "余弦相似度和欧氏距离有什么区别，分别适用于什么场景？",
+    "relevant_docs": [
+      {
+        "doc": "02_vector_retrieval.md",
+        "key_sections": [
+          "余弦相似度（Cosine Similarity）",
+          "欧氏距离（Euclidean Distance）"
+        ]
+      }
+    ],
+    "reference_answer": "余弦相似度关注向量方向，值域在 -1 到 1，适合文本语义检索等对幅度不敏感的场景；欧氏距离关注向量的绝对距离，适合对向量大小敏感的场景。",
+    "category": "single_document",
+    "origin": "existing_test_set"
+  },
+  {
+    "question": "ReAct 的核心循环包含哪几个阶段？",
+    "relevant_docs": [
+      {
+        "doc": "03_ReAct_paradigm.md",
+        "key_sections": [
+          "ReAct 的核心循环"
+        ]
+      }
+    ],
+    "reference_answer": "ReAct 核心循环包括：Thought（思考）、Action（行动）、Observation（观察）三个阶段，循环执行直到得到最终答案。",
+    "category": "single_document",
+    "origin": "existing_test_set"
+  },
+  {
+    "question": "Prompt 设计有哪些核心原则？",
+    "relevant_docs": [
+      {
+        "doc": "04_prompt_engineering.md",
+        "key_sections": [
+          "核心原则"
+        ]
+      }
+    ],
+    "reference_answer": "Prompt 设计的核心原则包括：清晰明确、提供上下文、分步骤引导、Few-shot 示例、角色设定等。",
+    "category": "single_document",
+    "origin": "existing_test_set"
+  },
+  {
+    "question": "LLM 的 Context Window 是什么？",
+    "relevant_docs": [
+      {
+        "doc": "05_LLM_basics.md",
+        "key_sections": [
+          "2. Context Window"
+        ]
+      }
+    ],
+    "reference_answer": "Context Window（上下文窗口）是模型一次能处理的最大 token 数量，决定了输入和输出的总长度上限。",
+    "category": "single_document",
+    "origin": "existing_test_set"
+  },
+  {
+    "question": "请分别回答以下两个问题：RAG 能解决大语言模型的哪些问题？ ReAct 的核心循环包含哪几个阶段？",
+    "relevant_docs": [
+      {
+        "doc": "01_RAG_introduction.md",
+        "key_sections": [
+          "什么是 RAG",
+          "RAG 的核心思想"
+        ]
+      },
+      {
+        "doc": "03_ReAct_paradigm.md",
+        "key_sections": [
+          "ReAct 的核心循环"
+        ]
+      }
+    ],
+    "reference_answer": "第一问：RAG 主要解决两个问题：知识过时（模型训练后无法获取最新信息）和幻觉问题（模型可能生成看似合理但实际错误的内容）。通过先检索外部知识库相关文档、再基于真实文档生成答案的方式来解决。 第二问：ReAct 核心循环包括：Thought（思考）、Action（行动）、Observation（观察）三个阶段，循环执行直到得到最终答案。",
+    "category": "multi_document_combined",
+    "origin": "existing_test_set:1+5"
+  },
+  {
+    "question": "请分别回答以下两个问题：RAG 相比微调大模型的优势有哪些？ Agent 系统的核心组件有哪些？",
+    "relevant_docs": [
+      {
+        "doc": "01_RAG_introduction.md",
+        "key_sections": [
+          "RAG 的核心优势"
+        ]
+      },
+      {
+        "doc": "06_Agent_architecture.md",
+        "key_sections": [
+          "Agent 的核心组件"
+        ]
+      }
+    ],
+    "reference_answer": "第一问：RAG 的核心优势包括：知识可更新（随时向知识库添加新文档，无需重新训练模型）、减少幻觉（答案基于真实文档）、可追溯性（可指出答案来源）、成本效益（不需要微调大模型，只需维护知识库）。 第二问：Agent 系统的核心组件包括：用户界面、控制器（Controller）、LLM 核心、记忆模块（Memory）、工具执行器（Tool Executor）以及外部工具。",
+    "category": "multi_document_combined",
+    "origin": "existing_test_set:2+11"
+  },
+  {
+    "question": "请分别回答以下两个问题：常用的向量检索优化策略有哪些？ 评估 RAG 检索质量的常用指标有哪些？",
+    "relevant_docs": [
+      {
+        "doc": "02_vector_retrieval.md",
+        "key_sections": [
+          "检索策略优化"
+        ]
+      },
+      {
+        "doc": "10_evaluation.md",
+        "key_sections": [
+          "1. 检索质量评估"
+        ]
+      }
+    ],
+    "reference_answer": "第一问：常见的检索优化策略包括：混合检索、重排序（Reranking）、查询扩展、上下文窗口策略等。 第二问：检索质量评估常用指标包括：Recall@K、MRR、NDCG 等。",
+    "category": "multi_document_combined",
+    "origin": "existing_test_set:4+19"
+  },
+  {
+    "question": "请分别回答以下两个问题：Prompt 设计有哪些核心原则？ 设计 Agent 工具时参数设计需要注意哪些细节？",
+    "relevant_docs": [
+      {
+        "doc": "04_prompt_engineering.md",
+        "key_sections": [
+          "核心原则"
+        ]
+      },
+      {
+        "doc": "08_tool_design.md",
+        "key_sections": [
+          "3. 参数设计"
+        ]
+      }
+    ],
+    "reference_answer": "第一问：Prompt 设计的核心原则包括：清晰明确、提供上下文、分步骤引导、Few-shot 示例、角色设定等。 第二问：参数设计需要注意：参数数量要精简、类型要明确、提供合理默认值、并进行参数校验。",
+    "category": "multi_document_combined",
+    "origin": "existing_test_set:7+16"
+  },
+  {
+    "question": "请分别回答以下两个问题：LLM 的 Context Window 是什么？ Agent 上下文管理有哪些策略？",
+    "relevant_docs": [
+      {
+        "doc": "05_LLM_basics.md",
+        "key_sections": [
+          "2. Context Window"
+        ]
+      },
+      {
+        "doc": "09_error_handling.md",
+        "key_sections": [
+          "3. 上下文管理"
+        ]
+      }
+    ],
+    "reference_answer": "第一问：Context Window（上下文窗口）是模型一次能处理的最大 token 数量，决定了输入和输出的总长度上限。 第二问：上下文管理策略包括：滑动窗口、Token 估算、对话摘要等，用于在有限上下文内保留关键信息。",
+    "category": "multi_document_combined",
+    "origin": "existing_test_set:9+18"
+  }
+]

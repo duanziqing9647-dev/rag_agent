@@ -42,3 +42,7 @@ htmlcov/
 # Interview materials (internal use only)
 INTERVIEW_GUIDE.md
 OPTIMIZATION_PLAN.md
+RESUME_PROJECT.md
+
+# Internal planning docs
+docs/superpowers/

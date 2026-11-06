@@ -1,0 +1,620 @@
+{
+  "filter_footers": false,
+  "filtered_contents": [],
+  "mode": "hybrid",
+  "mode_label": "混合召回（向量+BM25+RRF）",
+  "k": 3,
+  "collection": "rag_collection_bgem3",
+  "embedding_model": "bge-m3",
+  "timestamp": "2026-11-03 20:35:10",
+  "summary": {
+    "precision_at_k": 0.325,
+    "recall_at_k": 0.7375,
+    "mrr": 0.7166666666666667,
+    "ndcg_at_k": 0.7437503349954186,
+    "avg_latency_seconds": 0.08455211099972075,
+    "miss_count": 7
+  },
+  "records": [
+    {
+      "question": "RAG 能解决大语言模型的哪些问题？",
+      "category": "single_document",
+      "latency_seconds": 0.15907031199458288,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "01_RAG_introduction.md",
+        "04_prompt_engineering.md + 04_prompt_engineering.md + 04_prompt_engineering.md + 05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md",
+        "07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "RAG 相比微调大模型的优势有哪些？",
+      "category": "single_document",
+      "latency_seconds": 0.1100913539994508,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "01_RAG_introduction.md",
+        "07_RAG_optimization.md",
+        "04_prompt_engineering.md + 04_prompt_engineering.md + 04_prompt_engineering.md + 05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md"
+      ]
+    },
+    {
+      "question": "余弦相似度和欧氏距离有什么区别，分别适用于什么场景？",
+      "category": "single_document",
+      "latency_seconds": 0.10813235100067686,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "01_RAG_introduction.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md",
+        "02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md",
+        "07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "常用的向量检索优化策略有哪些？",
+      "category": "single_document",
+      "latency_seconds": 0.10208924400649266,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md",
+        "01_RAG_introduction.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md",
+        "07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "ReAct 的核心循环包含哪几个阶段？",
+      "category": "single_document",
+      "latency_seconds": 0.07736641500378028,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md",
+        "05_LLM_basics.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md",
+        "05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md + 06_Agent_architecture.md"
+      ]
+    },
+    {
+      "question": "ReAct 相比 Chain-of-Thought 的优势是什么？",
+      "category": "single_document",
+      "latency_seconds": 0.08729004899942083,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "03_ReAct_paradigm.md",
+        "02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md",
+        "03_ReAct_paradigm.md"
+      ]
+    },
+    {
+      "question": "Prompt 设计有哪些核心原则？",
+      "category": "single_document",
+      "latency_seconds": 0.11804706099792384,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 04_prompt_engineering.md + 04_prompt_engineering.md + 04_prompt_engineering.md",
+        "04_prompt_engineering.md",
+        "04_prompt_engineering.md"
+      ]
+    },
+    {
+      "question": "常见的 Prompt 模式有哪些？",
+      "category": "single_document",
+      "latency_seconds": 0.07840724800189491,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 04_prompt_engineering.md + 04_prompt_engineering.md + 04_prompt_engineering.md",
+        "04_prompt_engineering.md",
+        "04_prompt_engineering.md"
+      ]
+    },
+    {
+      "question": "LLM 的 Context Window 是什么？",
+      "category": "single_document",
+      "latency_seconds": 0.127469952996762,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "05_LLM_basics.md",
+        "03_ReAct_paradigm.md",
+        "03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 04_prompt_engineering.md + 04_prompt_engineering.md + 04_prompt_engineering.md"
+      ]
+    },
+    {
+      "question": "LLM 有哪些已知的能力边界？",
+      "category": "single_document",
+      "latency_seconds": 0.07338820499717258,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "05_LLM_basics.md",
+        "04_prompt_engineering.md + 04_prompt_engineering.md + 04_prompt_engineering.md + 05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md",
+        "03_ReAct_paradigm.md"
+      ]
+    },
+    {
+      "question": "Agent 系统的核心组件有哪些？",
+      "category": "single_document",
+      "latency_seconds": 0.13022602199635003,
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md + 06_Agent_architecture.md",
+        "06_Agent_architecture.md",
+        "05_LLM_basics.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md"
+      ]
+    },
+    {
+      "question": "Agent Controller 的职责是什么？",
+      "category": "single_document",
+      "latency_seconds": 0.06872552999993786,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "05_LLM_basics.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md",
+        "06_Agent_architecture.md",
+        "07_RAG_optimization.md + 07_RAG_optimization.md + 08_tool_design.md + 08_tool_design.md + 08_tool_design.md"
+      ]
+    },
+    {
+      "question": "RAG 系统在检索阶段有哪些优化方法？",
+      "category": "single_document",
+      "latency_seconds": 0.07168550899950787,
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6934264036172708,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "01_RAG_introduction.md",
+        "07_RAG_optimization.md",
+        "06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "RAG 在生成阶段有哪些优化方向？",
+      "category": "single_document",
+      "latency_seconds": 0.06114794500172138,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.3333333333333333,
+      "ndcg_at_k": 0.5,
+      "first_hit_rank": 3,
+      "top_docs": [
+        "01_RAG_introduction.md",
+        "06_Agent_architecture.md",
+        "07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "Agent 工具设计的五大原则是什么？",
+      "category": "single_document",
+      "latency_seconds": 0.07374747100402601,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "07_RAG_optimization.md + 07_RAG_optimization.md + 08_tool_design.md + 08_tool_design.md + 08_tool_design.md",
+        "05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md + 06_Agent_architecture.md",
+        "06_Agent_architecture.md"
+      ]
+    },
+    {
+      "question": "设计 Agent 工具时参数设计需要注意哪些细节？",
+      "category": "single_document",
+      "latency_seconds": 0.07334403199638473,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.3333333333333333,
+      "ndcg_at_k": 0.5,
+      "first_hit_rank": 3,
+      "top_docs": [
+        "06_Agent_architecture.md",
+        "06_Agent_architecture.md",
+        "08_tool_design.md"
+      ]
+    },
+    {
+      "question": "Agent 系统常见的错误类型有哪些？",
+      "category": "single_document",
+      "latency_seconds": 0.09779110599629348,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "09_error_handling.md",
+        "08_tool_design.md + 08_tool_design.md + 08_tool_design.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md",
+        "09_error_handling.md + 09_error_handling.md + 10_evaluation.md + 10_evaluation.md"
+      ]
+    },
+    {
+      "question": "Agent 上下文管理有哪些策略？",
+      "category": "single_document",
+      "latency_seconds": 0.056063386000460014,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md + 06_Agent_architecture.md",
+        "05_LLM_basics.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md",
+        "06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "评估 RAG 检索质量的常用指标有哪些？",
+      "category": "single_document",
+      "latency_seconds": 0.06788866499846336,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "09_error_handling.md + 09_error_handling.md + 10_evaluation.md + 10_evaluation.md",
+        "01_RAG_introduction.md",
+        "06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "评估 RAG 生成质量有哪些方法？",
+      "category": "single_document",
+      "latency_seconds": 0.06477524300134974,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "01_RAG_introduction.md",
+        "10_evaluation.md",
+        "06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "如果检索到的文档太长导致上下文超长，RAG 系统可以采用哪些方法来压缩上下文？",
+      "category": "single_document",
+      "latency_seconds": 0.08750096400035545,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "07_RAG_optimization.md",
+        "01_RAG_introduction.md",
+        "06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "如果 LLM 出现幻觉（不基于文档作答），文档中建议的解决方案有哪些？",
+      "category": "single_document",
+      "latency_seconds": 0.06572998200135771,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "05_LLM_basics.md",
+        "08_tool_design.md + 08_tool_design.md + 08_tool_design.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md",
+        "03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 04_prompt_engineering.md + 04_prompt_engineering.md + 04_prompt_engineering.md"
+      ]
+    },
+    {
+      "question": "如果 RAG 系统响应太慢，可以采取哪些优化措施？",
+      "category": "single_document",
+      "latency_seconds": 0.0758172990026651,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "07_RAG_optimization.md",
+        "01_RAG_introduction.md",
+        "06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "如果 Agent 检测到陷入死循环（重复调用相同工具），应采取什么恢复策略？",
+      "category": "single_document",
+      "latency_seconds": 0.1258815940018394,
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "09_error_handling.md",
+        "09_error_handling.md",
+        "09_error_handling.md"
+      ]
+    },
+    {
+      "question": "如果对话历史超过了 context window 限制，文档中建议的上下文管理策略是什么？",
+      "category": "single_document",
+      "latency_seconds": 0.08102346699888585,
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9197207891481876,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "09_error_handling.md",
+        "06_Agent_architecture.md",
+        "09_error_handling.md"
+      ]
+    },
+    {
+      "question": "如果 LLM API 调用失败，优雅降级策略会如何处理？",
+      "category": "single_document",
+      "latency_seconds": 0.08029224000347313,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "09_error_handling.md",
+        "06_Agent_architecture.md",
+        "09_error_handling.md"
+      ]
+    },
+    {
+      "question": "根据知识库，当前 RAG 系统推荐使用哪种文档切分策略？",
+      "category": "single_document",
+      "latency_seconds": 0.06855287500366103,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md",
+        "01_RAG_introduction.md",
+        "06_Agent_architecture.md"
+      ]
+    },
+    {
+      "question": "知识库中提到的重排序（Reranking）推荐使用什么模型？",
+      "category": "single_document",
+      "latency_seconds": 0.0712409560001106,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "07_RAG_optimization.md",
+        "01_RAG_introduction.md",
+        "03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 04_prompt_engineering.md + 04_prompt_engineering.md + 04_prompt_engineering.md"
+      ]
+    },
+    {
+      "question": "知识库中推荐的混合检索融合排序方法是什么？",
+      "category": "single_document",
+      "latency_seconds": 0.06775383999774931,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "07_RAG_optimization.md",
+        "01_RAG_introduction.md",
+        "04_prompt_engineering.md"
+      ]
+    },
+    {
+      "question": "知识库中提到的开源向量数据库中，用 Rust 编写且易用高性能的是哪个？",
+      "category": "single_document",
+      "latency_seconds": 0.08368729499488836,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md",
+        "01_RAG_introduction.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md",
+        "05_LLM_basics.md"
+      ]
+    },
+    {
+      "question": "请分别回答以下两个问题：RAG 能解决大语言模型的哪些问题？ ReAct 的核心循环包含哪几个阶段？",
+      "category": "multi_document_combined",
+      "latency_seconds": 0.07416436400671955,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "01_RAG_introduction.md",
+        "07_RAG_optimization.md",
+        "07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "请分别回答以下两个问题：RAG 相比微调大模型的优势有哪些？ Agent 系统的核心组件有哪些？",
+      "category": "multi_document_combined",
+      "latency_seconds": 0.07325441899592988,
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "01_RAG_introduction.md",
+        "05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md + 05_LLM_basics.md + 06_Agent_architecture.md",
+        "07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "请分别回答以下两个问题：常用的向量检索优化策略有哪些？ 评估 RAG 检索质量的常用指标有哪些？",
+      "category": "multi_document_combined",
+      "latency_seconds": 0.11118952299875673,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md",
+        "07_RAG_optimization.md",
+        "07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "请分别回答以下两个问题：Prompt 设计有哪些核心原则？ 设计 Agent 工具时参数设计需要注意哪些细节？",
+      "category": "multi_document_combined",
+      "latency_seconds": 0.06644063300336711,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "04_prompt_engineering.md",
+        "03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 04_prompt_engineering.md + 04_prompt_engineering.md + 04_prompt_engineering.md",
+        "04_prompt_engineering.md"
+      ]
+    },
+    {
+      "question": "请分别回答以下两个问题：LLM 的 Context Window 是什么？ Agent 上下文管理有哪些策略？",
+      "category": "multi_document_combined",
+      "latency_seconds": 0.0819205969964969,
+      "precision_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "first_hit_rank": null,
+      "top_docs": [
+        "07_RAG_optimization.md",
+        "02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 02_vector_retrieval.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md",
+        "06_Agent_architecture.md"
+      ]
+    },
+    {
+      "question": "请分别回答以下两个问题：LLM 有哪些已知的能力边界？ 如果 LLM 出现幻觉（不基于文档作答），文档中建议的解决方案有哪些？",
+      "category": "multi_document_combined",
+      "latency_seconds": 0.08066324699757388,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "05_LLM_basics.md",
+        "03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 03_ReAct_paradigm.md + 04_prompt_engineering.md + 04_prompt_engineering.md + 04_prompt_engineering.md",
+        "08_tool_design.md + 08_tool_design.md + 08_tool_design.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md"
+      ]
+    },
+    {
+      "question": "请分别回答以下两个问题：Agent Controller 的职责是什么？ Agent 系统常见的错误类型有哪些？",
+      "category": "multi_document_combined",
+      "latency_seconds": 0.06612741999560967,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6309297535714575,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "06_Agent_architecture.md",
+        "05_LLM_basics.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md",
+        "09_error_handling.md"
+      ]
+    },
+    {
+      "question": "请分别回答以下两个问题：RAG 系统在检索阶段有哪些优化方法？ 评估 RAG 生成质量有哪些方法？",
+      "category": "multi_document_combined",
+      "latency_seconds": 0.06774243299878435,
+      "precision_at_k": 0.6666666666666666,
+      "recall_at_k": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_k": 0.6934264036172708,
+      "first_hit_rank": 2,
+      "top_docs": [
+        "01_RAG_introduction.md",
+        "07_RAG_optimization.md",
+        "06_Agent_architecture.md + 06_Agent_architecture.md + 06_Agent_architecture.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md + 07_RAG_optimization.md"
+      ]
+    },
+    {
+      "question": "请分别回答以下两个问题：RAG 在生成阶段有哪些优化方向？ 如果 Agent 检测到陷入死循环（重复调用相同工具），应采取什么恢复策略？",
+      "category": "multi_document_combined",
+      "latency_seconds": 0.07308203999855323,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "09_error_handling.md",
+        "06_Agent_architecture.md",
+        "08_tool_design.md + 08_tool_design.md + 08_tool_design.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md"
+      ]
+    },
+    {
+      "question": "请分别回答以下两个问题：如果检索到的文档太长导致上下文超长，RAG 系统可以采用哪些方法来压缩上下文？ 如果对话历史超过了 context window 限制，文档中建议的上下文管理策略是什么？",
+      "category": "multi_document_combined",
+      "latency_seconds": 0.07327215099940076,
+      "precision_at_k": 0.3333333333333333,
+      "recall_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "first_hit_rank": 1,
+      "top_docs": [
+        "07_RAG_optimization.md",
+        "01_RAG_introduction.md",
+        "08_tool_design.md + 08_tool_design.md + 08_tool_design.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md + 09_error_handling.md"
+      ]
+    }
+  ]
+}
