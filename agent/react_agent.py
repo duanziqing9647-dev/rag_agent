@@ -14,6 +14,15 @@ from utils.logger import get_logger
 # 获取日志记录器
 logger = get_logger(__name__)
 
+# 历史轮次/长期记忆里的 [n] 只属于当时那一轮，注入本轮前必须剥离，
+# 否则模型会照搬旧编号，产生"引用了不存在的来源"
+_CITATION_MARK_RE = re.compile(r"\[(\d+)\](?!\()|【(\d+)】")
+
+
+def _strip_citation_marks(text: str) -> str:
+    """移除历史文本中的引用编号，避免旧编号跨轮污染"""
+    return _CITATION_MARK_RE.sub("", text)
+
 
 class ReActAgent:
     """ReAct 智能体"""
@@ -53,6 +62,7 @@ class ReActAgent:
         
         # 每次运行重置历史
         self.history = []
+        evidence = []
         
         # 先取多轮对话历史：改写/分解需要靠它补全追问中的指代与省略，必须在预处理之前拿到
         history = self.context_manager.get_context() if self.context_manager else ""
@@ -120,7 +130,7 @@ class ReActAgent:
                 final_answer = self._parse_final_answer(response)
                 if final_answer:
                     logger.info("Agent完成任务")
-                    self._remember(query, final_answer)
+                    self._remember(query, final_answer, "\n\n".join(evidence))
                     return final_answer
                 else:
                     # 既没有 Action 也没有 Final Answer，引导继续
@@ -152,6 +162,8 @@ class ReActAgent:
             try:
                 observation = self.tools.execute(action["tool"], action["args"])
                 logger.info(f"工具执行结果: {observation[:200]}...")
+                if action["tool"] == "knowledge_base" and re.search(r"(?m)^\[\d+\] 文档: .+ \| 章节:", observation):
+                    evidence.append(observation)
             except Exception as e:
                 # 捕获工具执行异常
                 error_msg = f"工具执行错误: {str(e)}"
@@ -163,11 +175,46 @@ class ReActAgent:
             self.history.append(f"Observation: {observation}\n")
         
         logger.warning(f"达到最大迭代次数 ({self.max_iterations})，Agent停止")
-        fallback = "抱歉，我无法在限定步骤内完成任务。"
-        self._remember(query, fallback)
+        if evidence:
+            fallback = self._synthesize_final_answer(query, evidence)
+        else:
+            fallback = "抱歉，我无法在限定步骤内完成任务。"
+        self._remember(query, fallback, evidence="\n\n".join(evidence))
         return fallback
 
-    def _remember(self, question: str, answer: str) -> None:
+    def _synthesize_final_answer(self, query: str, observations: List[str]) -> str:
+        """达到最大迭代次数后，基于已有 Observation 强制汇总答案，避免直接放弃"""
+        evidence = "\n\n".join(observations)[-4000:]
+        prompt = f"""你是一个技术文档问答 Agent。工具调用次数已用完，请只基于下面"已获得的资料"回答用户问题，不要再调用工具，也不要输出 Action。
+
+用户问题：{query}
+
+已获得的资料：
+{evidence}
+
+要求：
+1. 只使用资料中明确出现的信息；
+2. 引用资料中的来源编号 [n] 标注结论；
+3. 资料不足时明确说明"资料中没有找到相关内容"，不要编造；
+4. 直接输出最终答案，不要输出 Thought/Action。
+
+最终答案：
+"""
+        try:
+            answer = self.llm.generate(prompt, stream=False, temperature=0)
+        except Exception as e:
+            logger.error(f"兜底汇总失败: {e}")
+            return "抱歉，我无法在限定步骤内完成任务。"
+
+        parsed = self._parse_final_answer(answer)
+        if parsed:
+            return parsed
+        # 汇总调用仍输出 Action/Thought 时视为失败，避免把格式污染当成答案
+        if "Action:" in answer or "Thought:" in answer:
+            return "抱歉，我无法在限定步骤内完成任务。"
+        return answer.strip() or "抱歉，我无法在限定步骤内完成任务。"
+
+    def _remember(self, question: str, answer: str, evidence: str = "") -> None:
         """记录一轮问答。
 
         - 短期记忆：存入 context_manager（滑动窗口，内存，会话级）
@@ -179,7 +226,7 @@ class ReActAgent:
             self.context_manager.add(question, answer)
         if self.long_term_memory:
             try:
-                self.long_term_memory.maybe_store(question, answer)
+                self.long_term_memory.maybe_store(question, answer, evidence=evidence)
             except Exception as e:
                 logger.warning(f"长期记忆写入失败（已降级，不影响回答）: {e}")
     
@@ -210,11 +257,13 @@ class ReActAgent:
         """
         tool_descriptions = self.tools.get_tool_descriptions()
 
-        # 有历史才插入【对话历史】块；无历史时 prompt 与原来一字不差
-        history_block = f"\n{history}\n" if history else ""
+        # 有历史才插入【对话历史】块；无历史时 prompt 与原来一字不差。
+        # 历史答案里的 [n] 属于上一轮来源编号，必须先剥离，避免模型照搬
+        history_block = f"\n{_strip_citation_marks(history)}\n" if history else ""
 
-        # 有长期记忆才插入【历史记忆】块，引导 Agent 参考复用
-        memory_section = f"\n【历史记忆】\n{memory_block}\n" if memory_block else ""
+        # 有长期记忆才插入【历史记忆】块，引导 Agent 参考复用；同样剥离旧编号
+        memory_section = (f"\n【历史记忆】\n{_strip_citation_marks(memory_block)}\n"
+                          if memory_block else "")
 
         # 拆分成多个子问题时，注入【需覆盖的子问题】引导 Agent 逐一检索作答；单点问题不注入
         sub_queries_block = ""
@@ -244,7 +293,7 @@ Action Input: {{"参数名": "参数值"}}
 
 格式2 - 给出最终答案：
 Thought: [总结性思考]
-Final Answer: [完整答案，需包含：1) 基于知识库的主要内容 2) 必要的补充说明；引用知识库内容的句子用来源编号标注，如 [1]，多个来源写成 [1][3]]
+Final Answer: [完整答案，需包含：1) 基于知识库的主要内容 2) 必要的补充说明；引用知识库内容的句子用来源编号标注，如 [1]，多个来源写成 [1][3]，编号要紧随对应结论句，不要只在全文末尾统一标注]
 
 【重要规则】
 1. 每次只输出一个 Thought + 一个 Action（或 Final Answer）
@@ -259,6 +308,8 @@ Final Answer: [完整答案，需包含：1) 基于知识库的主要内容 2) �
    - 之后可以用你自身知识回答，但必须标注"（以下内容来自我自身知识，非知识库来源，仅供参考）"
 8. 如果存在【推荐检索查询】，knowledge_base 的 Action Input 优先使用其中的专业表述，而不是直接使用用户的原始口语；若当前问题包含指代或省略（如"它""这个""第二个"），必须结合【对话历史】补全具体对象后再检索，不能直接使用指代不明的改写词
 9. 引用编号只能来自本轮 Observation：多个片段共同支撑同一结论时连续标注，如 [1][2]；不得自造编号，也不得沿用历史轮次答案中的编号
+10. 最终答案只能写成 "Final Answer: ..."，不要写成 "Action: Final Answer"，也不要把答案放进 Action Input
+11. 每个结论句或每个条目后就近标注引用编号；禁止把 [1][2][3] 全部堆在答案最后一段
 
 【完整工作流示例】
 第1次输出：
@@ -294,7 +345,12 @@ Thought: """
             return None
         
         tool_name = action_match.group(1).strip()
-        
+
+        # 模型偶发把最终答案写成 "Action: Final Answer" 或 "Action: Final Answer: xxx"：
+        # 这不是工具调用，返回 None 让上层继续解析真正的 "Final Answer: ..."，避免误执行工具后死循环
+        if tool_name.lower().startswith(("final answer", "final_answer", "最终答案")):
+            return None
+
         # 容错解析 Action Input（支持 ```json 围栏、逐字符找完整 JSON）
         args = self._extract_action_input(text)
         if args is None:
