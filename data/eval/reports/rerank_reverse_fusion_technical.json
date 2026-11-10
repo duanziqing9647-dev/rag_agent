@@ -1,0 +1,981 @@
+{
+  "summary": {
+    "forward": {
+      "mrr": 0.5701754385964912,
+      "recall": 0.6842105263157895,
+      "ndcg": 0.5986845631530723,
+      "precision": 0.3157894736842105,
+      "miss": 12
+    },
+    "reverse": {
+      "mrr": 0.587719298245614,
+      "recall": 0.7105263157894737,
+      "ndcg": 0.6208461083634598,
+      "precision": 0.3157894736842105,
+      "miss": 11
+    },
+    "fused": {
+      "mrr": 0.6008771929824561,
+      "recall": 0.6842105263157895,
+      "ndcg": 0.6177975732986227,
+      "precision": 0.3333333333333333,
+      "miss": 12
+    },
+    "fused_better_than_forward": 5,
+    "fused_worse_than_forward": 2,
+    "delta_mrr": 0.030701754385964897,
+    "delta_recall": 0.0
+  },
+  "records": [
+    {
+      "idx": 1,
+      "question": "RAG 能解决大语言模型的哪些问题？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 2,
+      "question": "RAG 相比微调大模型的优势有哪些？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 3,
+      "question": "余弦相似度和欧氏距离有什么区别，分别适用于什么场景？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 4,
+      "question": "常用的向量检索优化策略有哪些？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 5,
+      "question": "ReAct 的核心循环包含哪几个阶段？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 0.9197207891481876,
+        "precision": 0.6666666666666666
+      }
+    },
+    {
+      "idx": 6,
+      "question": "ReAct 相比 Chain-of-Thought 的优势是什么？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 7,
+      "question": "Prompt 设计有哪些核心原则？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6934264036172708,
+        "precision": 0.6666666666666666
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 0.9197207891481876,
+        "precision": 0.6666666666666666
+      }
+    },
+    {
+      "idx": 8,
+      "question": "常见的 Prompt 模式有哪些？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 0.9197207891481876,
+        "precision": 0.6666666666666666
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      }
+    },
+    {
+      "idx": 9,
+      "question": "LLM 的 Context Window 是什么？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 10,
+      "question": "LLM 有哪些已知的能力边界？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.3333333333333333,
+        "recall": 1.0,
+        "ndcg": 0.5,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 0.9197207891481876,
+        "precision": 0.6666666666666666
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 11,
+      "question": "Agent 系统的核心组件有哪些？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      }
+    },
+    {
+      "idx": 12,
+      "question": "Agent Controller 的职责是什么？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 13,
+      "question": "RAG 系统在检索阶段有哪些优化方法？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6934264036172708,
+        "precision": 0.6666666666666666
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      }
+    },
+    {
+      "idx": 14,
+      "question": "RAG 在生成阶段有哪些优化方向？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 15,
+      "question": "Agent 工具设计的五大原则是什么？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 16,
+      "question": "设计 Agent 工具时参数设计需要注意哪些细节？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 17,
+      "question": "Agent 系统常见的错误类型有哪些？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.3333333333333333,
+        "recall": 1.0,
+        "ndcg": 0.5,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 18,
+      "question": "Agent 上下文管理有哪些策略？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 19,
+      "question": "评估 RAG 检索质量的常用指标有哪些？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 1.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 1.0
+      }
+    },
+    {
+      "idx": 20,
+      "question": "评估 RAG 生成质量有哪些方法？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6934264036172708,
+        "precision": 0.6666666666666666
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6934264036172708,
+        "precision": 0.6666666666666666
+      }
+    },
+    {
+      "idx": 21,
+      "question": "如果检索到的文档太长导致上下文超长，RAG 系统可以采用哪些方法来压缩上下文？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6934264036172708,
+        "precision": 0.6666666666666666
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 22,
+      "question": "如果 LLM 出现幻觉（不基于文档作答），文档中建议的解决方案有哪些？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 23,
+      "question": "如果 RAG 系统响应太慢，可以采取哪些优化措施？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.3333333333333333,
+        "recall": 1.0,
+        "ndcg": 0.5,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 24,
+      "question": "如果 Agent 检测到陷入死循环（重复调用相同工具），应采取什么恢复策略？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 0.9197207891481876,
+        "precision": 0.6666666666666666
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 0.9197207891481876,
+        "precision": 0.6666666666666666
+      }
+    },
+    {
+      "idx": 25,
+      "question": "如果对话历史超过了 context window 限制，文档中建议的上下文管理策略是什么？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      }
+    },
+    {
+      "idx": 26,
+      "question": "如果 LLM API 调用失败，优雅降级策略会如何处理？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 27,
+      "question": "根据知识库，当前 RAG 系统推荐使用哪种文档切分策略？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      }
+    },
+    {
+      "idx": 28,
+      "question": "知识库中提到的重排序（Reranking）推荐使用什么模型？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.6666666666666666
+      }
+    },
+    {
+      "idx": 29,
+      "question": "知识库中推荐的混合检索融合排序方法是什么？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.3333333333333333,
+        "recall": 1.0,
+        "ndcg": 0.5,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.5,
+        "recall": 1.0,
+        "ndcg": 0.6309297535714575,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 30,
+      "question": "知识库中提到的开源向量数据库中，用 Rust 编写且易用高性能的是哪个？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 1.0,
+        "recall": 1.0,
+        "ndcg": 1.0,
+        "precision": 0.3333333333333333
+      }
+    },
+    {
+      "idx": 31,
+      "question": "如何用 PyTorch 实现一个 Transformer 模型？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 32,
+      "question": "什么是 GraphQL？它和 REST API 有什么区别？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 33,
+      "question": "如何配置 Nginx 反向代理？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 34,
+      "question": "Docker 的多阶段构建是什么？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 35,
+      "question": "Kubernetes 中的 Pod 和 Deployment 有什么区别？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 36,
+      "question": "那个优化方法有什么优缺点？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 37,
+      "question": "它的核心思想是什么？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    },
+    {
+      "idx": 38,
+      "question": "怎么处理这个问题？",
+      "forward": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "reverse": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      },
+      "fused": {
+        "first_gold_rank": null,
+        "mrr": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "precision": 0.0
+      }
+    }
+  ]
+}

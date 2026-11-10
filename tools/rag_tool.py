@@ -89,6 +89,7 @@ class RAGTool:
                  hybrid_enabled: Optional[bool] = None, hybrid_recall_n: Optional[int] = None,
                  rerank_enabled: Optional[bool] = None, rerank_candidate_n: Optional[int] = None,
                  rerank_max_chunk_chars: Optional[int] = None,
+                 rerank_top1_anchor: Optional[bool] = None,
                  embedding_model: Optional[str] = None, filter_footers: bool = False):
         """
         初始化 RAG 工具（只读模式）
@@ -104,6 +105,7 @@ class RAGTool:
             rerank_enabled: 是否在召回后再用 LLM 精排。None=跟随 config.yaml（默认关）
             rerank_candidate_n: 重排前送 LLM 的候选数。None=跟随 config.yaml
             rerank_max_chunk_chars: 每个候选送 LLM 的最大字符数。None=跟随 config.yaml
+            rerank_top1_anchor: 是否只采纳重排榜首、其余槽位回填召回原序。None=跟随 config.yaml
             embedding_model: 查询向量化用的 Embedding 模型。None=跟随 config.yaml；
                             A/B 实验时必须与构建该 collection 所用模型一致（维度不同会报错）
         """
@@ -119,6 +121,8 @@ class RAGTool:
             rerank_candidate_n = rag_cfg.rerank_candidate_n
         if rerank_max_chunk_chars is None:
             rerank_max_chunk_chars = rag_cfg.rerank_max_chunk_chars
+        if rerank_top1_anchor is None:
+            rerank_top1_anchor = rag_cfg.rerank_top1_anchor
         # storage_path / collection_name 同样"None=跟随配置"：
         # 否则签名里写死的默认值会遮蔽 config.yaml，换模型只切了模型切不了集合
         if storage_path is None:
@@ -180,8 +184,11 @@ class RAGTool:
                     self._retriever, self.client, collection_name, llm,
                     candidate_n=rerank_candidate_n,
                     max_chunk_chars=rerank_max_chunk_chars, filter_footers=filter_footers,
+                    top1_anchor=rerank_top1_anchor,
                 )
-                logger.info(f"已启用 LLM 重排序（模型: {rerank_model}），候选池 {rerank_candidate_n} 个，每段最多 {rerank_max_chunk_chars} 字")
+                logger.info(f"已启用 LLM 重排序（模型: {rerank_model}），候选池 {rerank_candidate_n} 个，"
+                            f"每段最多 {rerank_max_chunk_chars} 字，"
+                            f"只信榜首={'开' if rerank_top1_anchor else '关'}")
             except Exception as e:
                 logger.warning(f"LLM 重排器初始化失败，沿用普通召回: {e}")
 

@@ -20,7 +20,9 @@ from .base import BaseRetriever
 
 logger = get_logger(__name__)
 
-# 强约束输出格式的 Listwise 提示词：只回一个 JSON，编号必须齐全且不重复
+# 强约束输出格式的 Listwise 提示词：只回一个 JSON，编号必须齐全且不重复。
+# 2026-11-06 提示词 A/B：4 维并列标准（V2）与"答案优先 + 三条硬约束"（V3）在
+# CRUD-200 与技术文档 38 题上均低于本版简明提示词，故保留原版；改动记录见 OPTIMIZATION_PLAN。
 _PROMPT_TEMPLATE = """你是一个检索结果重排序专家。请根据"问题"判断下面每个候选片段的相关性，
 按与问题的相关程度从高到低重新排序。判断标准：能直接回答问题的片段排最前，仅话题沾边但答非所问的靠后。
 
@@ -94,7 +96,8 @@ class RerankingRetriever(BaseRetriever):
     """对内层召回器的候选做 LLM 精排。自身不连接向量库做粗排，只负责精排。"""
 
     def __init__(self, inner: BaseRetriever, client, collection_name: str, llm,
-                 candidate_n: int = 10, max_chunk_chars: int = 300, filter_footers: bool = False):
+                 candidate_n: int = 10, max_chunk_chars: int = 300,
+                 filter_footers: bool = False, top1_anchor: bool = False):
         """
         :param inner: 被包装的内层召回器（VectorRetriever 或 HybridRetriever）
         :param client: 已构造好的 QdrantClient（注入复用，回库取候选正文）
@@ -102,6 +105,8 @@ class RerankingRetriever(BaseRetriever):
         :param llm: 精排用 LLM 客户端（依赖注入，需实现 chat(messages, temperature) -> str）
         :param candidate_n: 送 LLM 前先召回多少候选
         :param max_chunk_chars: 每段候选正文送入 LLM 的最大字符数
+        :param top1_anchor: 是否只采纳重排榜首，其余槽位按召回原序回填
+                               （默认 False=完全采用重排顺序）
         """
         self._inner = inner
         self._client = client
@@ -110,6 +115,7 @@ class RerankingRetriever(BaseRetriever):
         self._candidate_n = candidate_n
         self._max_chunk_chars = max_chunk_chars
         self._filter_footers = filter_footers
+        self._top1_anchor = top1_anchor
         self.filtered_contents = []
 
     def retrieve(self, query: str, top_n: int) -> List[DocId]:
@@ -149,13 +155,27 @@ class RerankingRetriever(BaseRetriever):
                 if len(candidates) <= top_n:
                     return [item[1] for item in candidates]
 
-            prompt = _build_prompt(query, candidates, self._max_chunk_chars)
-            resp = self._llm.chat(
-                [{"role": "user", "content": prompt}], temperature=0)
+            # 回填用的召回原序（页脚过滤之后），供 top1_anchor 保护覆盖
+            fallback_ids = [item[1] for item in candidates]
 
-            # 编号(1-based) -> 内层 id(0-based 下标)，截到 top_n
-            order = _parse_ranking(resp, len(candidates))
-            return [candidates[pos - 1][1] for pos in order][:top_n]
+            ranked_ids = self._rank_with_llm(query, candidates)
+
+            # 只采纳榜首：保留重排对第一名的高精度，其余槽位回填召回原序，避免覆盖被重排挤掉
+            if self._top1_anchor:
+                anchor = ranked_ids[0]
+                rest = [cid for cid in fallback_ids if cid != anchor]
+                return ([anchor] + rest)[:top_n]
+
+            return ranked_ids[:top_n]
         except Exception as e:
             logger.warning(f"LLM 重排序失败，沿用召回原序: {e}")
             return ids[:top_n]
+
+    def _rank_with_llm(self, query: str,
+                       candidates: List[Tuple[int, DocId, str]]) -> List[DocId]:
+        """跑一趟 LLM 精排，返回所有候选的 id 顺序（1-based 编号已映射回 id）。"""
+        prompt = _build_prompt(query, candidates, self._max_chunk_chars)
+        resp = self._llm.chat(
+            [{"role": "user", "content": prompt}], temperature=0)
+        order = _parse_ranking(resp, len(candidates))
+        return [candidates[pos - 1][1] for pos in order]

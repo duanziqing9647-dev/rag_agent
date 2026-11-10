@@ -48,6 +48,7 @@ class RAGConfig(BaseModel):
     rerank_model: str = "deepseek-chat" # 重排专用模型：高频结构化判断，须用非推理快模型（推理模型单题可达 125s 必超时）
     rerank_candidate_n: int = 10        # 重排前先召回多少候选送 LLM
     rerank_max_chunk_chars: int = 300   # 每个候选片段送入 LLM 时的最大字符数（控制上下文与费用）
+    rerank_top1_anchor: bool = True     # 只采纳重排榜首，其余槽位回填召回原序（A/B：CRUD R@3 0.850→0.884、技术 0.684→0.711，默认开）
     split_fallback: ChunkFallbackConfig = Field(default_factory=ChunkFallbackConfig)
     # ============ 长期记忆（第三层记忆）配置 ============
     long_term_memory_enabled: bool = True       # 长期记忆总开关；false=不入库也不检索

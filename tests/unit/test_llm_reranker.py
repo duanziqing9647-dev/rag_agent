@@ -167,6 +167,36 @@ class TestRerankingRetriever:
         # 内层按 candidate_n(=4) 取候选
         assert inner.calls == [4]
 
+    def test_top1_anchor_keeps_rerank_top1_and_fills_recall_order(self):
+        """重排把 id13 顶到第一；其余槽位回填召回原序 [10,11,12,13]"""
+        inner = _ListRetriever([10, 11, 12, 13])
+        client = _FakeClient({i: f"正文{i}" for i in range(10, 14)})
+        llm = _FakeLLM('{"ranked": [4, 3, 2, 1]}')
+        r = RerankingRetriever(inner, client, "col", llm,
+                               candidate_n=4, top1_anchor=True)
+
+        assert r.retrieve("q", 3) == [13, 10, 11]
+        assert llm.calls == 1
+
+    def test_top1_anchor_top_n_1(self):
+        inner = _ListRetriever([10, 11, 12, 13])
+        llm = _FakeLLM('{"ranked": [4, 3, 2, 1]}')
+        r = RerankingRetriever(inner, _FakeClient({i: f"正文{i}" for i in range(10, 14)}),
+                               "col", llm, candidate_n=4, top1_anchor=True)
+
+        assert r.retrieve("q", 1) == [13]
+
+    def test_top1_anchor_fallback_excludes_footer(self):
+        """回填顺序应使用页脚过滤后的候选，不能把页脚又填回来"""
+        inner = _ListRetriever([1, 2, 3, 4])
+        client = _FakeClient({1: '（完）【编辑：某】', 2: '答案A', 3: '答案B', 4: '答案C'})
+        llm = _FakeLLM('{"ranked": [1, 2, 3]}')
+        r = RerankingRetriever(inner, client, "col", llm, candidate_n=4,
+                               filter_footers=True, top1_anchor=True)
+
+        # 过滤后候选顺序 [2,3,4]，重排 identity 后榜首为 2，其余回填 3、4
+        assert r.retrieve("q", 2) == [2, 3]
+
     def test_inner_called_with_at_least_top_n(self):
         """candidate_n 小于 top_n 时，粗排至少取 top_n 个"""
         inner = _ListRetriever([1, 2, 3, 4, 5])

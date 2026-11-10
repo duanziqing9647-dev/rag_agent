@@ -27,6 +27,7 @@ rag:
   rerank_model: deepseek-chat          # 重排专用模型：须用非推理快模型（deepseek-v4-pro 等推理模型单题约125s会超时降级）
   rerank_candidate_n: 10               # 重排前先召回多少候选送 LLM
   rerank_max_chunk_chars: 300          # 每个候选片段送入 LLM 的最大字符数（实测 600 更差：MRR 0.882→0.848，故保留 300）
+  rerank_top1_anchor: true             # 只采纳重排榜首，其余槽位回填召回原序；A/B：CRUD R@3 0.850→0.884、技术 R@3 0.684→0.711
   # 超大段落兜底切分：单个段落自身超过 chunk_size 时生效
   split_fallback:
     enabled: true                      # 总开关；false 则保持"只合并不拆"的旧行为

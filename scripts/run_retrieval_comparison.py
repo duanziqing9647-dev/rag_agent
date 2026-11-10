@@ -75,7 +75,8 @@ def _doc_display(item: dict) -> str:
 
 def evaluate_mode(mode: str, collection: Optional[str] = None,
                   embed_model: Optional[str] = None, tag: Optional[str] = None,
-                  test_set_path: Optional[str] = None, filter_footers: bool = False) -> None:
+                  test_set_path: Optional[str] = None, filter_footers: bool = False,
+                  rerank_top1_anchor: bool = False) -> None:
     """用指定检索模式跑全部题目，结果写入 retrieval_{mode}[_tag].json
 
     collection / embed_model 用于 embedding 模型 A/B：两者必须成对指向同一套向量
@@ -97,6 +98,7 @@ def evaluate_mode(mode: str, collection: Optional[str] = None,
         collection_name=collection,
         embedding_model=embed_model,
         filter_footers=filter_footers,
+        rerank_top1_anchor=rerank_top1_anchor,
         **MODES[mode],
     )
 
@@ -142,6 +144,7 @@ def evaluate_mode(mode: str, collection: Optional[str] = None,
 
     payload = {
         "filter_footers": filter_footers,
+        "rerank_top1_anchor": rerank_top1_anchor,
         "filtered_contents": getattr(rag_tool._retriever, "filtered_contents", []),
         "mode": mode,
         "mode_label": MODE_LABELS[mode],
@@ -288,6 +291,8 @@ def main():
     parser.add_argument("--test-set", default=None,
                         help="自定义测试集路径（如 data/eval/crud_rag_test_set.json），不传则用默认 test_set.json")
     parser.add_argument("--filter-footers", action="store_true", help="实验：过滤独立新闻页脚")
+    parser.add_argument("--rerank-top1-anchor", action="store_true",
+                        help="实验：只采纳重排榜首，其余槽位回填召回原序（保护 R@3）")
     args = parser.parse_args()
 
     if args.report:
@@ -304,7 +309,8 @@ def main():
     elif args.mode:
         evaluate_mode(args.mode, collection=args.collection,
                       embed_model=args.embed_model, tag=args.tag,
-                      test_set_path=args.test_set, filter_footers=args.filter_footers)
+                      test_set_path=args.test_set, filter_footers=args.filter_footers,
+                      rerank_top1_anchor=args.rerank_top1_anchor)
     else:
         parser.print_help()
 
