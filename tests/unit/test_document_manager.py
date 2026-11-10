@@ -95,9 +95,11 @@ def test_add_success(doc_env, sample_doc):
     assert upsert_kwargs["collection_name"] == "test_col"
     points = upsert_kwargs["points"]
     assert len(points) == result["chunk_count"]
-    # ② payload 带 source_file（remove 靠它过滤删除）、content_hash（update 靠它区分新旧版本）
+    # ② payload 带 source_file（remove 靠它过滤删除）、content_hash（update 靠它区分新旧版本）、
+    #    sections（合并块的完整章节路径，供检索后逐章节溯源）
     assert points[0].payload["source_file"] == os.path.abspath(sample_doc)
     assert points[0].payload["content_hash"] == dm._hash_file(sample_doc)
+    assert points[0].payload["sections"] == ["第一章 概述"]
     # ③ 注册表已落盘
     assert dm._hash_path(sample_doc) in dm._load_registry()
     # ④ 锁文件存在（加锁机制真实生效）
@@ -306,6 +308,8 @@ def test_sync_adds_new_files_as_separate_upserts(doc_env, tmp_path):
     assert all(p.payload["origin"] == "offline" for p in points)
     # 离线文档 header 根由文件名注入，供溯源使用（排序后最后一次 upsert 是 b.md）
     assert points[0].payload["heading_path"].startswith("文档来源: b.md")
+    # sections 与 heading_path 一起入库，检索后可按块内所有章节逐条溯源
+    assert points[0].payload["sections"] == ["文档来源: b.md > 第一章 概述"]
     for name in ("a.md", "b.md"):
         entry = dm._load_registry()[dm._hash_path(str(docs / name))]
         assert entry["origin"] == "offline"

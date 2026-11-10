@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 import pytest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
-from agent.react_agent import ReActAgent
+from agent.react_agent import ReActAgent, _strip_citation_marks
 
 @pytest.fixture
 def agent():
@@ -57,13 +57,36 @@ class TestReActAgent:
     def test_parse_final_answer(self, agent):
         assert agent._parse_final_answer("Thought: 总结\nFinal Answer:  最终结果  ") == "最终结果"
 
-    def test_prompt_requires_numbered_citations(self, agent):
-        """Prompt 需要明确要求答案使用 Observation 里的 [n] 编号"""
+    def test_prompt_says_no_manual_citation(self, agent):
+        """LLM 不再需要主动写来源编号，溯源由后置步骤完成"""
         agent.tools.get_tool_descriptions.return_value = "工具名称: knowledge_base"
         prompt = agent._build_initial_prompt("什么是 RAG")
-        assert "来源编号" in prompt
-        assert "[1]" in prompt
-        assert "不得自造编号" in prompt
+        assert "不需要写来源编号" in prompt
+        assert "不得自造编号" not in prompt
+
+    def test_history_citation_marks_are_stripped(self, agent):
+        """历史/长期记忆里的旧编号不能进入本轮 Prompt"""
+        assert _strip_citation_marks("旧答案 [1][2] 和【3】") == "旧答案  和"
+        agent.tools.get_tool_descriptions.return_value = "工具名称: knowledge_base"
+        prompt = agent._build_initial_prompt(
+            "问题", history="旧答案 [1][2]", memory_block="旧记忆【3】")
+        assert "旧答案 [1][2]" not in prompt
+        assert "旧记忆【3】" not in prompt
+        assert "旧答案" in prompt and "旧记忆" in prompt
+
+    def test_parse_action_treats_action_final_answer_as_no_action(self, agent):
+        """模型把最终答案写成 Action: Final Answer 时，不应误当工具执行"""
+        text = ("Thought: 可以直接回答\n"
+                "Action: Final Answer\n"
+                "Action Input: {\"query\": \"RAG\"}\n"
+                "Final Answer: 这是最终答案")
+        assert agent._parse_action(text) is None
+        assert agent._parse_final_answer(text) == "这是最终答案"
+
+        # 更常见的一种：Action 和 Final Answer 写在同一行
+        inline = "Thought: 可以直接回答\nAction: Final Answer: 这是内联最终答案"
+        assert agent._parse_action(inline) is None
+        assert agent._parse_final_answer(inline) == "这是内联最终答案"
 
     @patch("agent.react_agent.logger")
     def test_run_returns_final_answer_without_tool_call(self, logger, agent):
@@ -73,6 +96,61 @@ class TestReActAgent:
         assert result == "这是答案"
         agent.llm.generate.assert_called_once()
         agent.tools.execute.assert_not_called()
+
+    def test_parse_action_ignores_action_inside_code_fence(self, agent):
+        """代码示例里的 Action: xxx 不能当工具调用"""
+        text = ("Thought: 参考下面的实现\n```python\n"
+                "response = 'Action: {action}'\n"
+                "Action: web_search\nAction Input: {\"query\": \"x\"}\n```\n"
+                "这段代码展示了 ReAct 的循环。")
+        assert agent._parse_action(text) is None
+
+    def test_parse_action_uses_first_action_outside_fence(self, agent):
+        """围栏外存在真实 Action 时，取它而不是代码里的示例"""
+        text = ("```\nAction: web_search\n```\n"
+                "Action: knowledge_base\nAction Input: {\"query\": \"RAG\"}")
+        assert agent._parse_action(text) == {"tool": "knowledge_base",
+                                            "args": {"query": "RAG"}}
+
+    def test_parse_final_answer_ignores_code_fence(self, agent):
+        """代码示例里的 Final Answer 属于演示，不能当本题答案"""
+        text = ("```\nThought: 示例问题\n"
+                "Final Answer: 2024 年图灵奖获得者是谁\n```\n"
+                "这段是 ReAct 示例。")
+        assert agent._parse_final_answer(text) is None
+
+    @patch("agent.react_agent.logger")
+    def test_ungrounded_answer_is_rejected(self, logger, agent):
+        """答案与问题和检索资料都无重合时，视为跑偏，不返回该答案"""
+        agent.llm.generate.side_effect = [
+            'Action: knowledge_base\nAction Input: {"query": "ReAct 核心循环"}',
+            "Final Answer: 2024 年图灵奖获得者是 Avi Wigderson。",
+        ]
+        agent.tools.get_tool_descriptions.return_value = "knowledge_base"
+        agent.tools.execute.return_value = (
+            "文档: 03_ReAct_paradigm.md | 章节: ReAct 的核心循环\n"
+            "ReAct 循环由 Thought、Action、Observation 三个阶段组成。")
+
+        result = agent.run("ReAct 的核心循环包含哪几个阶段？")
+
+        assert result == "抱歉，我无法在限定步骤内完成任务。"
+        assert agent.llm.generate.call_count == 2
+
+    @patch("agent.react_agent.logger")
+    def test_final_answer_wins_over_action_in_same_response(self, logger, agent):
+        """同一条输出里既有 Action 又有 Final Answer 时，直接采用答案，不再执行工具"""
+        agent.llm.generate.return_value = (
+            "Thought: 已经有足够信息\n"
+            "Action: knowledge_base\n"
+            "Action Input: {\"query\": \"RAG\"}\n"
+            "Final Answer: RAG 的最终答案")
+        agent.tools.get_tool_descriptions.return_value = "工具名称: knowledge_base"
+
+        result = agent.run("什么是 RAG")
+
+        assert result == "RAG 的最终答案"
+        agent.tools.execute.assert_not_called()
+        assert agent.llm.generate.call_count == 1
 
     @patch("agent.react_agent.logger")
     def test_run_executes_action_then_returns_answer(self, logger, agent):
@@ -94,9 +172,35 @@ class TestReActAgent:
         result = agent.run("无法完成的问题")
         assert result == "抱歉，我无法在限定步骤内完成任务。"
         assert agent.llm.generate.call_count == 2
+
+    @patch("agent.react_agent.logger")
+    def test_max_iterations_with_evidence_still_returns_fallback(self, logger, agent):
+        """有 Observation 但没形成 Final Answer 时，必须明确失败，不能强行拼答案"""
+        agent.llm.generate.side_effect = [
+            'Action: knowledge_base\nAction Input: {"query": "RAG"}',
+            'Action: knowledge_base\nAction Input: {"query": "RAG"}',
+        ]
+        agent.tools.get_tool_descriptions.return_value = "knowledge_base"
+        agent.tools.execute.return_value = "文档: rag.md | 章节: 定义\nRAG 结合检索与生成。"
+
+        result = agent.run("什么是 RAG")
+
+        assert result == "抱歉，我无法在限定步骤内完成任务。"
+        assert agent.llm.generate.call_count == 2
     
     # ============ 边界情况测试 ============
     
+    @patch("agent.react_agent.logger")
+    def test_last_iteration_prompt_requires_final_answer(self, logger, agent):
+        """最后一轮必须提示模型直接输出 Final Answer"""
+        agent.llm.generate.return_value = "Thought: 还需要继续"
+        agent.tools.get_tool_descriptions.return_value = "没有可用工具"
+        agent.run("无法完成的问题")
+
+        last_prompt = agent.llm.generate.call_args_list[-1][0][0]
+        assert "【最后一轮】" in last_prompt
+        assert "Final Answer" in last_prompt
+
     @patch("agent.react_agent.logger")
     def test_tool_loop_detection(self, logger, agent):
         """测试工具调用死循环检测"""
@@ -110,6 +214,39 @@ class TestReActAgent:
         # 应该在 max_iterations 后停止
         assert result == "抱歉，我无法在限定步骤内完成任务。"
         assert agent.llm.generate.call_count == 2
+
+    @patch("agent.react_agent.logger")
+    def test_duplicate_action_skips_execution_and_hints_final_answer(self, logger, agent):
+        """重复 (工具, 参数) 只执行一次，后续注入收尾提示"""
+        agent.max_iterations = 3
+        agent.llm.generate.side_effect = [
+            'Action: search\nAction Input: {"query": "RAG"}',
+            'Action: search\nAction Input: {"query": "RAG"}',
+            "Final Answer: RAG 结合检索与生成",
+        ]
+        agent.tools.get_tool_descriptions.return_value = "search"
+        agent.tools.execute.return_value = "文档: rag.md | 章节: 定义\nRAG 结合检索与生成"
+
+        result = agent.run("什么是 RAG")
+
+        assert result == "RAG 结合检索与生成"
+        agent.tools.execute.assert_called_once_with("search", {"query": "RAG"})
+        assert any("本轮已调用过" in item for item in agent.history)
+
+    @patch("agent.react_agent.logger")
+    def test_different_args_are_not_treated_as_duplicate(self, logger, agent):
+        """参数不同则是正常的新检索，不应被拦截"""
+        agent.llm.generate.side_effect = [
+            'Action: search\nAction Input: {"query": "RAG 定义"}',
+            'Action: search\nAction Input: {"query": "RAG 优势"}',
+            "Final Answer: RAG 的定义和优势",
+        ]
+        agent.tools.get_tool_descriptions.return_value = "search"
+        agent.tools.execute.return_value = "检索结果"
+
+        agent.run("RAG 是什么")
+
+        assert agent.tools.execute.call_count == 2
     
     @patch("agent.react_agent.logger")
     def test_llm_returns_malformed_response(self, logger, agent):
@@ -242,3 +379,32 @@ class TestContextIntegration:
         assert "【对话历史】" in first_context
         assert "什么是RAG" in first_context
         assert "RAG是检索增强生成" in first_context
+
+
+def test_agent_passes_only_current_successful_knowledge_evidence_to_memory():
+    llm, tools, memory = Mock(), Mock(), Mock()
+    llm.generate.side_effect = [
+        'Action: knowledge_base\nAction Input: {"query": "RAG"}',
+        'Final Answer: RAG 是检索增强生成',
+        'Final Answer: 无需检索的回答',
+    ]
+    tools.execute.return_value = '文档: rag.md | 章节: 定义\nRAG 结合检索与生成。'
+    agent = ReActAgent(llm, tools, long_term_memory=memory)
+    agent.run('什么是 RAG')
+    assert 'RAG 结合检索与生成' in memory.maybe_store.call_args.kwargs['evidence']
+    agent.run('另一个问题')
+    assert memory.maybe_store.call_args.kwargs['evidence'] == ''
+
+
+@pytest.mark.parametrize('result', ['知识库中没有找到相关信息', '查询输入有误: 无效查询'])
+def test_unsuccessful_retrieval_is_not_evidence(result):
+    llm, tools, memory = Mock(), Mock(), Mock()
+    memory.retrieve.return_value = []
+    llm.generate.side_effect = [
+        'Action: knowledge_base\nAction Input: {"query": "RAG"}',
+        'Final Answer: 无法回答',
+    ]
+    tools.execute.return_value = result
+    agent = ReActAgent(llm, tools, long_term_memory=memory)
+    assert agent.run('问题') == '无法回答'
+    assert memory.maybe_store.call_args.kwargs['evidence'] == ''

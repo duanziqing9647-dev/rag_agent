@@ -2,8 +2,13 @@
 RAG 知识库工具（在线推理模式）
 从已构建的向量库中检索，不重复索引
 """
+import math
 import os
+import re
+from collections import Counter
 from functools import partial
+
+import jieba
 from typing import List, Dict, Tuple, Optional
 from qdrant_client import QdrantClient
 from core.rag_engine import get_qdrant_client, get_embedding, DOC_SOURCE_PREFIX
@@ -19,6 +24,69 @@ from utils.exceptions import InvalidQueryError, ValidationException, RetrievalEr
 
 # 获取日志记录器
 logger = get_logger(__name__)
+
+# 后置溯源用的句子切分与旧引用编号清理
+_CITATION_MARK_RE = re.compile(r"\[(\d+)\](?!\()|【(\d+)】")
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[。！？!?；;\n])")
+_EN_WORD_RE = re.compile(r"[A-Za-z0-9_]{2,}")
+_CJK_RUN_RE = re.compile(r"[\u4e00-\u9fff]{2,}")
+
+# 明确失败/无答案的文本不给任何来源，避免把"抱歉"或"没找到"硬配成引用
+_NO_ANSWER_MARKERS = (
+    "抱歉，我无法在限定步骤内完成任务",
+    "知识库中没有找到相关信息",
+    "知识库中没有找到相关内容",
+    "评估时执行失败",
+)
+
+
+def _text_terms(text: str) -> set:
+    """提取中英文词项：英文/数字词 + 中文连续片段的双字组合"""
+    terms = set(_EN_WORD_RE.findall(text.lower()))
+    for chunk in _CJK_RUN_RE.findall(text):
+        terms.update(chunk[i:i + 2] for i in range(len(chunk) - 1))
+    return terms
+
+
+def _has_lexical_overlap(sentence: str, content: str, min_shared: int = 2) -> bool:
+    """句子与来源至少共享 min_shared 个词项，过滤明显无关的 embedding 高分句"""
+    return len(_text_terms(sentence) & _text_terms(content)) >= min_shared
+
+
+def _split_fenced_blocks(text: str) -> List[Tuple[bool, str]]:
+    """按 ``` 围栏切成 (是否代码块, 文本) 片段，代码块原样保留、不参与溯源匹配"""
+    blocks: List[Tuple[bool, str]] = []
+    buf: List[str] = []
+    in_fence = False
+    for line in text.splitlines(keepends=True):
+        if line.strip().startswith("```"):
+            if in_fence:
+                buf.append(line)
+                blocks.append((True, "".join(buf)))
+                buf = []
+                in_fence = False
+            else:
+                if buf:
+                    blocks.append((False, "".join(buf)))
+                buf = [line]
+                in_fence = True
+            continue
+        buf.append(line)
+    if buf:
+        blocks.append((in_fence, "".join(buf)))
+    return blocks
+
+
+def _tokenize(text: str) -> set:
+    """jieba 分词后的有效词项（中文词 + 英文/数字词）"""
+    tokens = set()
+    for token in jieba.lcut(text.lower()):
+        token = token.strip()
+        if not token or re.fullmatch(r"[\W_]+", token):
+            continue
+        if len(token) >= 2 or re.fullmatch(r"[a-z0-9_]+", token):
+            tokens.add(token)
+    return tokens
 
 
 def _extract_source(heading: str, source_file: str = None) -> Tuple[str, str]:
@@ -196,6 +264,8 @@ class RAGTool:
         # Observation 里的 [n] 与展示层的「参考来源」按同一编号对齐
         self._citation_sources: List[Dict] = []
         self._citation_index: Dict[Tuple[str, str], int] = {}
+        # 来源内容向量缓存（按引用编号），避免后置溯源时重复 embedding
+        self._citation_vectors: Dict[int, List[float]] = {}
 
         logger.info(f"RAG工具初始化完成（只读模式），存储路径: {storage_path}, 集合: {collection_name}")
 
@@ -203,20 +273,177 @@ class RAGTool:
         """开始新一轮问答前重置来源编号，保证 [1] 始终指向本轮第一个来源"""
         self._citation_sources = []
         self._citation_index = {}
+        self._citation_vectors = {}
 
     def get_citations(self) -> List[Dict]:
         """返回本轮已登记的来源（按编号升序），供展示层打印参考来源"""
         return [dict(item) for item in self._citation_sources]
 
-    def _register_citation(self, doc: str, section: str) -> int:
-        """登记来源并返回编号；同一 (文档, 章节) 多次检索命中时复用原编号"""
-        key = (doc, section)
+    def _register_citation(self, doc: str, sections: List[str], content: str) -> int:
+        """按 chunk 登记来源并返回编号；同一 chunk（同文档 + 同章节集合）多次命中复用编号。
+
+        一个 chunk 覆盖多个章节时只登记一条来源，事件后溯源再按句子在块内挑最贴近的章节；
+        否则同一块会被拆成十几条"同内容不同章节"的来源，章节标签与内容对不上。
+        """
+        key = (doc, tuple(sections))
         index = self._citation_index.get(key)
         if index is None:
             index = len(self._citation_sources) + 1
             self._citation_index[key] = index
-            self._citation_sources.append({"index": index, "doc": doc, "section": section})
+            self._citation_sources.append({
+                "index": index,
+                "doc": doc,
+                "section": sections[0] if sections else "",
+                "sections": sections,
+                "content": content,
+            })
         return index
+
+    @staticmethod
+    def _pick_section(sentence: str, sections: List[str]) -> str:
+        """句内最贴近的章节：按标题词项与句子的重合度选，全不相交时退回主章节"""
+        if not sections:
+            return ""
+        if len(sections) == 1:
+            return sections[0]
+        sentence_terms = _tokenize(sentence)
+        best_section, best_score = sections[0], -1
+        for section in sections:
+            score = len(_tokenize(section) & sentence_terms)
+            if score > best_score:
+                best_section, best_score = section, score
+        return best_section
+
+    @staticmethod
+    def _cosine_similarity(a: List[float], b: List[float]) -> float:
+        """余弦相似度（向量已归一化与否都可计算）"""
+        dot = sum(x * y for x, y in zip(a, b))
+        norm_a = math.sqrt(sum(x * x for x in a))
+        norm_b = math.sqrt(sum(y * y for y in b))
+        if norm_a == 0 or norm_b == 0:
+            return 0.0
+        return dot / (norm_a * norm_b)
+
+    def _source_vector(self, source: Dict, max_chars: int = 500) -> Optional[List[float]]:
+        """获取（并缓存）来源片段内容的向量"""
+        index = source["index"]
+        vector = self._citation_vectors.get(index)
+        if vector is None:
+            try:
+                vector = get_embedding(str(source.get("content", ""))[:max_chars])
+                self._citation_vectors[index] = vector
+            except Exception as e:
+                logger.warning(f"后置溯源：来源 [{index}] 向量化失败，跳过: {e}")
+                return None
+        return vector
+
+    def annotate_answer(self, answer: str, threshold: float = 0.45,
+                        margin: float = 0.0,
+                        min_chars: int = 8) -> Tuple[str, Dict]:
+        """后置溯源：按句子 embedding 相似度把答案句子匹配到本轮来源。
+
+        不依赖 LLM 主动标注：先清掉答案里原有编号，再逐句匹配来源，
+        匹配成功就在句末补 [n]；返回标注后的答案与句子级映射。
+
+        :param threshold: 最佳来源相似度阈值，低于该值视为无来源
+        :param margin: 最佳与次佳来源的最小分差；0 表示只取 top-1，不做分差限制
+        :param min_chars: 过短句子（标点/标题残片）不强行匹配
+        :return: (annotated_answer, {"sentences": [...], "total": n, "matched": n})
+        """
+        cleaned = _CITATION_MARK_RE.sub("", answer)
+        # 去掉编号留下的空格，如 "生成 [1]。" → "生成。"
+        cleaned = re.sub(r"\s+([。！？!?；;，,])", r"\1", cleaned)
+        if any(marker in cleaned for marker in _NO_ANSWER_MARKERS):
+            return cleaned, {"sentences": [], "total": 0, "matched": 0}
+        sources = self._citation_sources
+        if not sources:
+            return cleaned, {"sentences": [], "total": 0, "matched": 0}
+
+        source_data = []
+        for source in sources:
+            vector = self._source_vector(source)
+            if vector is not None:
+                source_data.append((source, vector,
+                                    _tokenize(str(source.get("content", "")))))
+        if not source_data:
+            return cleaned, {"sentences": [], "total": 0, "matched": 0}
+
+        # 以本轮来源为语料计算 IDF：让"幻觉/成本效益"等区分性词权重更高
+        df = Counter()
+        for _, _, tokens in source_data:
+            df.update(tokens)
+        n_sources = len(source_data)
+        idf = {term: math.log((n_sources + 1) / (df[term] + 1)) + 1.0
+               for term in df}
+
+        parts = []
+        records = []
+        matched = 0
+        total = 0
+        for is_fenced, block in _split_fenced_blocks(cleaned):
+            if is_fenced:
+                # 代码块原样保留，既不匹配来源也不计入句子总数
+                parts.append(block)
+                continue
+            for segment in _SENTENCE_SPLIT_RE.split(block):
+                body = segment.rstrip()
+                trailing = segment[len(body):]
+                plain = body.strip()
+                # 只对实质性句子匹配；纯符号、短标题残片保持原样
+                if len(plain) < min_chars or not re.search(r"[\w\u4e00-\u9fff]", plain):
+                    parts.append(segment)
+                    continue
+                # "具体来说，RAG 能够：" 这类引导句没有可溯源内容，不计入分母
+                if plain.endswith(("：", ":")):
+                    parts.append(segment)
+                    continue
+                total += 1
+                try:
+                    sentence_vector = get_embedding(plain)
+                except Exception as e:
+                    logger.warning(f"后置溯源：句子向量化失败，跳过该句: {e}")
+                    parts.append(segment)
+                    records.append({"sentence": plain, "citation": None, "score": 0.0})
+                    continue
+
+                sentence_tokens = _tokenize(plain)
+                sentence_idf_total = (sum(idf.get(t, 1.0) for t in sentence_tokens)
+                                      or 1.0)
+                candidates = []
+                for source, vec, tokens in source_data:
+                    content = str(source.get("content", ""))
+                    if not _has_lexical_overlap(plain, content):
+                        continue
+                    cosine = self._cosine_similarity(sentence_vector, vec)
+                    shared = sentence_tokens & tokens
+                    lexical_cov = sum(idf.get(t, 1.0) for t in shared) / sentence_idf_total
+                    # embedding 语义 + IDF 词项覆盖，避免大纲句被泛化文本抢走
+                    combined = 0.6 * cosine + 0.4 * lexical_cov
+                    candidates.append((combined, cosine, source))
+                if not candidates:
+                    parts.append(segment)
+                    records.append({"sentence": plain, "citation": None, "score": 0.0})
+                    continue
+                candidates.sort(key=lambda item: item[0], reverse=True)
+                best_score, best_cosine, best_source = candidates[0]
+                second_score = candidates[1][0] if len(candidates) > 1 else -1.0
+                if (best_score >= threshold
+                        and (second_score < 0 or best_score - second_score >= margin)):
+                    section = self._pick_section(plain, best_source.get("sections", []))
+                    parts.append(f"{body}[{best_source['index']}]{trailing}")
+                    matched += 1
+                    records.append({"sentence": plain, "citation": best_source["index"],
+                                    "section": section,
+                                    "doc": best_source["doc"],
+                                    "score": round(best_score, 4),
+                                    "cosine": round(best_cosine, 4)})
+                else:
+                    parts.append(segment)
+                    records.append({"sentence": plain, "citation": None,
+                                    "score": round(best_score, 4),
+                                    "cosine": round(best_cosine, 4)})
+
+        return "".join(parts), {"sentences": records, "total": total, "matched": matched}
 
     def query(self, question: str, top_k: int = 3) -> List[Dict]:
         """
@@ -274,11 +501,11 @@ class RAGTool:
             results.append({
                 "content": payload["content"],
                 "heading_path": payload["heading_path"],
-                # 合并块覆盖的所有章节路径（供两级命中判断），离线构建的文档才有
+                # 合并块覆盖的所有章节路径（供两级命中判断与逐章节溯源）
                 "sections": payload.get("sections", []),
                 "start": payload["start"],
                 "end": payload["end"],
-                # 动态添加的文档带 source_file（离线构建的没有），供答案溯源用
+                # 文档绝对路径，供删除与动态文档来源解析
                 "source_file": payload.get("source_file")
             })
         return results
@@ -299,10 +526,28 @@ class RAGTool:
         formatted = []
         for result in results:
             heading = result.get("heading_path", "未知章节")
-            # 溯源：文档名 + 章节路径，LLM 才能可靠地在答案里标注来源
-            doc_name, section = _extract_source(heading, result.get("source_file"))
+            source_file = result.get("source_file")
+            # 一个 chunk 可能覆盖多个章节：sections 逐条解析成 (文档, 章节) 并逐个登记编号；
+            # 旧数据没有 sections 时回退到主 heading_path，行为与之前一致
+            secs = result.get("sections") or []
+            pairs = [_extract_source(s, source_file) for s in secs if s]
+            if not pairs:
+                pairs = [_extract_source(heading, source_file)]
+            deduped = []
+            for pair in pairs:
+                if pair not in deduped:
+                    deduped.append(pair)
+
             content = result["content"]
-            citation_id = self._register_citation(doc_name, section)
-            formatted.append(f"[{citation_id}] 文档: {doc_name} | 章节: {section}\n{content}")
+            # 编号只用于内部溯源与 CLI 展示，不发给 LLM：
+            # 避免模型照抄/自造编号，也省掉 Prompt 里的引用规则和额外输出 token。
+            # 一个 chunk 只登记一条来源（带全部章节），章节细粒度留给后置溯源按句挑选
+            docs = list(dict.fromkeys(doc for doc, _ in deduped))
+            self._register_citation(" / ".join(docs), [s for _, s in deduped], content)
+            header_lines = [f"文档: {doc} | 章节: {section}"
+                            for doc, section in deduped]
+            if len(header_lines) > 1:
+                header_lines.append("（以上来源同属下面这一段内容）")
+            formatted.append("\n".join(header_lines) + f"\n{content}")
 
         return "\n\n".join(formatted)

@@ -69,7 +69,9 @@ python main.py
 - **3. 进入聊天** — 多轮对话记忆（滑动窗口保留最近 5 轮）；退出聊天再进入记忆保留，关闭程序后清空
 - **4. 退出**
 
-答案自带编号溯源：检索片段以 `[n]` 传入模型，答案正文用 `[1]` 标注引用；回答结束后自动打印「参考来源」，按编号列出文档与章节，可回原文核对。
+答案溯源：检索片段只带文档/章节信息传入模型，模型不需要写来源编号；回答结束后系统用 embedding + IDF 词项覆盖度逐句匹配本轮来源并自动补 `[n]`，再打印「参考来源」与「答案-来源对应」。
+
+Agent 达到最大迭代次数仍没有形成最终答案时，明确返回“抱歉，我无法在限定步骤内完成任务”，不会用已有片段强行拼答案，避免把幻觉包装成结论。
 
 ## 测试
 
@@ -115,13 +117,24 @@ pytest                 # 运行全部测试并生成覆盖率报告（htmlcov/�
 
 评估结果输出到 `data/eval/full_eval_时间戳.md`（报告）和 `.json`（明细）。
 
+### 答案级溯源指标（诊断，不计入总分）
+
+`scripts/run_full_evaluation.py --only-e2e` 会在 38 题端到端集上额外评估答案引用质量：
+
+- `valid_citation_rate`：答案中的引用编号是否存在；无引用记 0；
+- `citation_coverage`：答案中匹配到来源的句子比例；
+- `citation_support_score`：句子词项被命中片段覆盖的比例（IDF 加权，确定性、可复现）；
+- `--with-llm-judge` 可额外跑 LLM 归因判断，作为参考指标单独列出。
+
+这几项都是诊断指标，不改变 40/30/30 的总分权重，保证与历史结果可对比。
+
 ### 评估脚本说明
 
 | 脚本 | 作用 |
 |------|------|
 | `setup_eval.sh` | 一键准备：索引 CRUD-RAG + LongMemEval 到向量库，合并测试集 |
 | `run_eval.sh` | 评估入口：`--full` 统一评估，`--crud` 只跑检索，默认只跑端到端 |
-| `scripts/run_full_evaluation.py` | 统一评估主脚本，分流三类测试集并加权汇总 |
+| `scripts/run_full_evaluation.py` | 统一评估主脚本，分流三类测试集并加权汇总；`--only-e2e` 只跑 38 题端到端并输出溯源指标 |
 | `scripts/load_crud_rag.py` | CRUD-RAG 数据导入（默认读本地，`--download` 联网） |
 | `scripts/load_longmemeval.py` | LongMemEval 数据导入（默认读本地 .gz，`--download` 联网） |
 | `scripts/merge_eval_sets.py` | 合并三个测试集为 `full_eval_set.json` |

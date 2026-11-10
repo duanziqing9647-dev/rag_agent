@@ -110,30 +110,30 @@ def test_score_quality_parses_integer():
     """质量评分从 LLM 输出中提取整数"""
     mem = LongTermMemory(client=FakeQdrantClient(), embedder=_fake_embed,
                          llm_client=FakeLLM(score_text="5"))
-    assert mem.score_quality("q", "a") == 5.0
+    assert mem.score_quality("q", "a", "相关证据") == 5.0
 
 
 def test_score_quality_clamps_to_1_5():
     """LLM 返回超出 1-5 的数字时被夹到区间内"""
     mem = LongTermMemory(client=FakeQdrantClient(), embedder=_fake_embed,
                          llm_client=FakeLLM(score_text="9"))
-    assert mem.score_quality("q", "a") == 5.0
+    assert mem.score_quality("q", "a", "相关证据") == 5.0
     mem2 = LongTermMemory(client=FakeQdrantClient(), embedder=_fake_embed,
                           llm_client=FakeLLM(score_text="0"))
-    assert mem2.score_quality("q", "a") == 1.0
+    assert mem2.score_quality("q", "a", "相关证据") == 1.0
 
 
 def test_score_quality_returns_0_on_parse_failure():
     """LLM 没返回数字时评分 0（不入库）"""
     mem = LongTermMemory(client=FakeQdrantClient(), embedder=_fake_embed,
                          llm_client=FakeLLM(score_text="无法评分"))
-    assert mem.score_quality("q", "a") == 0.0
+    assert mem.score_quality("q", "a", "相关证据") == 0.0
 
 
 def test_score_quality_returns_0_without_llm():
     """未配置 LLM 时评分 0"""
     mem = LongTermMemory(client=FakeQdrantClient(), embedder=_fake_embed, llm_client=None)
-    assert mem.score_quality("q", "a") == 0.0
+    assert mem.score_quality("q", "a", "相关证据") == 0.0
 
 
 def test_maybe_store_skips_below_threshold():
@@ -141,7 +141,7 @@ def test_maybe_store_skips_below_threshold():
     client = FakeQdrantClient()
     mem = LongTermMemory(client=client, embedder=_fake_embed,
                          llm_client=FakeLLM(score_text="2"), quality_threshold=4.0)
-    stored = mem.maybe_store("什么是RAG", "RAG是检索增强生成")
+    stored = mem.maybe_store("什么是RAG", "RAG是检索增强生成", "相关证据")
     assert stored is False
     assert len(client.points) == 0
 
@@ -151,7 +151,7 @@ def test_maybe_store_inserts_above_threshold():
     client = FakeQdrantClient()
     mem = LongTermMemory(client=client, embedder=_fake_embed,
                          llm_client=FakeLLM(score_text="5"), quality_threshold=4.0)
-    stored = mem.maybe_store("什么是RAG", "RAG是检索增强生成")
+    stored = mem.maybe_store("什么是RAG", "RAG是检索增强生成", "相关证据")
     assert stored is True
     assert len(client.points) == 1
     assert client.points[0]["payload"]["question"] == "什么是RAG"
@@ -221,3 +221,14 @@ def test_format_results_contains_question_answer():
     assert "什么是RAG" in text
     assert "检索增强生成" in text
     assert "0.92" in text
+
+
+def test_memory_requires_evidence_and_includes_it_in_judge_prompt():
+    client = FakeQdrantClient()
+    llm = FakeLLM('5')
+    mem = LongTermMemory(client=client, embedder=_fake_embed, llm_client=llm)
+    assert mem.maybe_store('问题', '答案', evidence='') is False
+    assert not llm.calls and not client.points
+    assert mem.maybe_store('问题', '答案', evidence='文档证据：RAG 结合检索与生成') is True
+    assert '文档证据：RAG 结合检索与生成' in llm.calls[0]
+    assert '证据' in llm.calls[0]

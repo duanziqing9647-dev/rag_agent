@@ -31,13 +31,13 @@ from core.config_manager import get_config
 from core.llm_client import create_llm_client
 from core.context_manager import SlidingWindowContext
 from core.query_processor import QueryProcessor
-from core.long_term_memory import LongTermMemory
 from core.rag_engine import get_qdrant_client, get_embedding
 from agent.tool_executor import ToolExecutor
 from agent.react_agent import ReActAgent
 from tools.rag_tool import RAGTool, normalize_results
 from core.evaluator import metrics
-from core.evaluator.judge import faithfulness, relevance
+from core.evaluator.judge import (attribution, citation_stats, faithfulness,
+                                  relevance, support_scores)
 from utils.logger import get_logger
 from qdrant_client.http.models import Filter, FieldCondition, MatchValue
 
@@ -101,8 +101,12 @@ class InstrumentedToolExecutor(ToolExecutor):
 
 
 # ============ 各类评估 ============
-def evaluate_agent_e2e(items: List[dict], limit: Optional[int] = None) -> dict:
-    """端到端评估：走完整 Agent 链路"""
+def evaluate_agent_e2e(items: List[dict], limit: Optional[int] = None,
+                       with_llm_judge: bool = False) -> dict:
+    """端到端评估：走完整 Agent 链路
+
+    :param with_llm_judge: 额外跑 LLM 归因判断；默认只算确定性支撑度（可复现）
+    """
     if limit:
         items = items[:limit]
     if not items:
@@ -139,16 +143,9 @@ def evaluate_agent_e2e(items: List[dict], limit: Optional[int] = None) -> dict:
     query_processor = QueryProcessor(llm)
     context = SlidingWindowContext(window_size=5)
 
+    # e2e 是单轮独立题：不注入长期记忆，避免上一题答案和引用编号污染本题；
+    # 长期记忆能力由 LongMemEval 子集单独评估。
     memory = None
-    if config.rag.long_term_memory_enabled:
-        memory = LongTermMemory(
-            client=rag_tool.client,
-            collection_name=config.rag.memory_collection_name,
-            llm_client=llm,
-            quality_threshold=config.rag.memory_quality_threshold,
-            similarity_threshold=config.rag.memory_similarity_threshold,
-            top_k=config.rag.memory_top_k,
-        )
 
     agent = ReActAgent(
         llm_client=llm,
@@ -175,28 +172,74 @@ def evaluate_agent_e2e(items: List[dict], limit: Optional[int] = None) -> dict:
             "ndcg_at_k": metrics.ndcg_at_k(retrieved, relevant_docs, k),
         }
 
-        # Agent 完整链路
+        # Agent 完整链路：每题为独立单轮会话，先清空上一题的历史
+        context.clear()
+        rag_tool.reset_citations()  # 只统计本轮 Agent 实际检索产生的来源
         executor.reset()
         start = time.perf_counter()
         try:
-            answer = agent.run(question)
+            raw_answer = agent.run(question)
         except Exception as e:
             logger.error(f"[{question}] Agent 执行失败: {e}")
-            answer = "（评估时执行失败）"
+            raw_answer = "（评估时执行失败）"
         latency = time.perf_counter() - start
         record["latency"] = round(latency, 3)
         record["iterations"] = executor.call_count
         record["tool_success_rate"] = executor.success_rate
 
-        # 答案质量
+        # 后置溯源：按句子 embedding 匹配本轮来源并补 [n]，不依赖模型主动标注
+        citations = rag_tool.get_citations()
+        answer, citation_map = rag_tool.annotate_answer(raw_answer)
+
+        # 答案质量（用后置标注后的答案，正文内容不变）
         contents = [r["content"] for r in results]
         record["faithfulness"] = faithfulness(question, answer, contents, llm)
         record["relevance"] = relevance(question, answer, llm)
+
+        # 答案级溯源：编号有效性 + 确定性支撑度（IDF 词项覆盖，不调 LLM）
+        c_stats = citation_stats(answer, citations)
+        support = support_scores(answer, citations)
+        total_sentences = citation_map.get("total", 0)
+        matched_sentences = citation_map.get("matched", 0)
+        record.update({
+            "raw_answer": raw_answer,
+            "answer": answer,
+            "citations": [{"index": c["index"], "doc": c["doc"],
+                           "section": c["section"], "sections": c.get("sections", [])}
+                          for c in citations],
+            "citation_coverage": (matched_sentences / total_sentences
+                                  if total_sentences else 0.0),
+            "citation_sentences": total_sentences,
+            "citation_matched": matched_sentences,
+            "citation_map": citation_map,
+            "citation_count": len(c_stats["cited_ids"]),
+            "valid_citation_rate": c_stats["valid_citation_rate"],
+            "invalid_citation_ids": c_stats["invalid_ids"],
+            "citation_support_score": support["score"],
+            "citation_supported_rate": support["supported_rate"],
+            "support_pair_count": support["total"],
+            "support_invalid_count": support["invalid_pairs"],
+            "support_pairs": support["pairs"],
+        })
+        if with_llm_judge:
+            attr = attribution(question, answer, citations, llm)
+            record.update({
+                "attribution_accuracy": attr["accuracy"],
+                "attribution_total": attr["total"],
+                "attribution_supported": attr["supported"],
+                "attribution_invalid_pairs": attr["invalid_pairs"],
+                "attribution_unparsed": attr["unparsed"],
+            })
+        if c_stats["invalid_ids"]:
+            logger.warning(f"[{question}] 答案引用了不存在的来源编号: {c_stats['invalid_ids']}")
         records.append(record)
 
     rag_tool.client.close()
 
     n = len(records)
+    total_support_pairs = sum(r["support_pair_count"] for r in records)
+    weighted_support = sum(r["citation_support_score"] * r["support_pair_count"]
+                           for r in records)
     summary = {
         "count": n,
         "mrr": sum(r["mrr"] for r in records) / n,
@@ -208,11 +251,38 @@ def evaluate_agent_e2e(items: List[dict], limit: Optional[int] = None) -> dict:
         "tool_success_rate": sum(r["tool_success_rate"] for r in records) / n,
         "avg_latency": sum(r["latency"] for r in records) / n,
         "avg_iterations": sum(r["iterations"] for r in records) / n,
+        # 答案级溯源诊断指标（不计入总分）
+        "valid_citation_rate": sum(r["valid_citation_rate"] for r in records) / n,
+        "citation_coverage": sum(r["citation_coverage"] for r in records) / n,
+        "avg_citation_sentences": sum(r["citation_sentences"] for r in records) / n,
+        "avg_citation_matched": sum(r["citation_matched"] for r in records) / n,
+        "citation_support_score": sum(r["citation_support_score"] for r in records) / n,
+        "citation_support_score_pairs": (weighted_support / total_support_pairs
+                                         if total_support_pairs else 0.0),
+        "citation_supported_rate": sum(r["citation_supported_rate"] for r in records) / n,
+        "support_pair_total": total_support_pairs,
+        "support_invalid_pair_count": sum(r["support_invalid_count"] for r in records),
+        "avg_citation_count": sum(r["citation_count"] for r in records) / n,
+        "no_citation_count": sum(1 for r in records if r["citation_count"] == 0),
+        "invalid_citation_question_count": sum(1 for r in records if r["invalid_citation_ids"]),
     }
+    if any("attribution_total" in r for r in records):
+        total_attr_pairs = sum(r["attribution_total"] for r in records)
+        supported_attr_pairs = sum(r["attribution_supported"] for r in records)
+        summary.update({
+            "attribution_accuracy": sum(r.get("attribution_accuracy", 0) for r in records) / n,
+            "attribution_pair_accuracy": (supported_attr_pairs / total_attr_pairs
+                                          if total_attr_pairs else 0.0),
+            "attribution_pair_total": total_attr_pairs,
+            "attribution_invalid_pair_count": sum(r.get("attribution_invalid_pairs", 0) for r in records),
+            "attribution_unparsed_pair_count": sum(r.get("attribution_unparsed", 0) for r in records),
+        })
     # 效率得分：延迟和迭代数归一化（越低越好）
     latency_score = max(0, 1 - summary["avg_latency"] / LATENCY_THRESHOLD)
     iter_score = max(0, 1 - summary["avg_iterations"] / ITERATION_THRESHOLD)
     summary["efficiency_score"] = (latency_score + iter_score) / 2
+    # 逐题明细（answer / citations / 指标），用于定位溯源失败题
+    summary["records"] = records
     return summary
 
 
@@ -373,6 +443,52 @@ def compute_total_score(e2e: dict, retrieval: dict, memory: dict) -> dict:
 
 
 # ============ 报告 ============
+def _render_e2e_lines(e2e: dict) -> List[str]:
+    """渲染端到端评估的指标段落，供总报告与仅 e2e 报告复用"""
+    e2e_count = e2e.get("count", 0) if e2e else 0
+    lines = [f"## 端到端能力（自建 {e2e_count}题）", ""]
+    if e2e:
+        lines.append(f"- Faithfulness: {e2e.get('faithfulness', 0):.4f}")
+        lines.append(f"- Relevance: {e2e.get('relevance', 0):.4f}")
+        lines.append(f"- 工具成功率: {e2e.get('tool_success_rate', 0):.4f}")
+        lines.append(f"- 平均延迟: {e2e.get('avg_latency', 0):.1f}s")
+        lines.append(f"- 平均迭代: {e2e.get('avg_iterations', 0):.1f}")
+        lines.append(f"- 引用有效率: {e2e.get('valid_citation_rate', 0):.4f}")
+        lines.append(f"- 句子来源覆盖率: {e2e.get('citation_coverage', 0):.4f}")
+        lines.append(f"- 平均匹配句子: {e2e.get('avg_citation_matched', 0):.1f}"
+                     f"/{e2e.get('avg_citation_sentences', 0):.1f}")
+        lines.append(f"- 引用支撑度（IDF 词项覆盖，按题）: {e2e.get('citation_support_score', 0):.4f}")
+        lines.append(f"- 引用支撑度（按引用条数）: {e2e.get('citation_support_score_pairs', 0):.4f}")
+        lines.append(f"- 引用被支撑比例（覆盖≥0.6）: {e2e.get('citation_supported_rate', 0):.4f}")
+        lines.append(f"- 支撑判断条数: {e2e.get('support_pair_total', 0)}"
+                     f"（无效编号 {e2e.get('support_invalid_pair_count', 0)}）")
+        lines.append(f"- 平均引用编号数: {e2e.get('avg_citation_count', 0):.1f}")
+        lines.append(f"- 无引用答案: {e2e.get('no_citation_count', 0)}/{e2e_count}")
+        lines.append(f"- 含无效编号题数: {e2e.get('invalid_citation_question_count', 0)}/{e2e_count}")
+        if "attribution_pair_total" in e2e:
+            lines.append(f"- 归因准确率（LLM judge，按题）: {e2e.get('attribution_accuracy', 0):.4f}")
+            lines.append(f"- 归因准确率（LLM judge，按条）: {e2e.get('attribution_pair_accuracy', 0):.4f}")
+            lines.append(
+                f"- 归因判断条数: {e2e.get('attribution_pair_total', 0)}"
+                f"（无效编号 {e2e.get('attribution_invalid_pair_count', 0)}，"
+                f"未解析 {e2e.get('attribution_unparsed_pair_count', 0)}）"
+            )
+    lines.append("")
+    return lines
+
+
+def render_e2e_report(e2e: dict) -> str:
+    """仅 e2e 的独立报告（不计算检索/记忆总分）"""
+    lines = [
+        "# 端到端评估报告（仅 e2e）",
+        "",
+        f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        "",
+    ]
+    lines.extend(_render_e2e_lines(e2e))
+    return "\n".join(lines)
+
+
 def render_report(e2e: dict, retrieval: dict, memory: dict,
                   breakdown: dict) -> str:
     lines = []
@@ -401,16 +517,7 @@ def render_report(e2e: dict, retrieval: dict, memory: dict,
         lines.append(f"- 未命中: {retrieval.get('miss_count', 0)}/{retrieval_count}")
     lines.append("")
 
-    e2e_count = e2e.get("count", 0) if e2e else 0
-    lines.append(f"## 端到端能力（自建 {e2e_count}题）")
-    lines.append("")
-    if e2e:
-        lines.append(f"- Faithfulness: {e2e.get('faithfulness', 0):.4f}")
-        lines.append(f"- Relevance: {e2e.get('relevance', 0):.4f}")
-        lines.append(f"- 工具成功率: {e2e.get('tool_success_rate', 0):.4f}")
-        lines.append(f"- 平均延迟: {e2e.get('avg_latency', 0):.1f}s")
-        lines.append(f"- 平均迭代: {e2e.get('avg_iterations', 0):.1f}")
-    lines.append("")
+    lines.extend(_render_e2e_lines(e2e))
 
     memory_count = memory.get("count", 0) if memory else 0
     lines.append(f"## 长期记忆（LongMemEval {memory_count}题）")
@@ -434,6 +541,10 @@ def main():
     parser.add_argument("--limit-e2e", type=int, default=None, help="端到端题数限制")
     parser.add_argument("--limit-retrieval", type=int, default=None, help="检索题数限制")
     parser.add_argument("--limit-memory", type=int, default=None, help="记忆题数限制")
+    parser.add_argument("--only-e2e", action="store_true",
+                        help="只跑端到端评估，跳过检索/长期记忆，不计算总分")
+    parser.add_argument("--with-llm-judge", action="store_true",
+                        help="额外跑 LLM 引用归因判断（默认只算确定性支撑度）")
     args = parser.parse_args()
 
     with open(TEST_SET_PATH, encoding="utf-8") as f:
@@ -443,6 +554,28 @@ def main():
     retrieval_items = [d for d in full_set if d["eval_type"] == "retrieval"]
     memory_items = [d for d in full_set if d["eval_type"] == "memory"]
     logger.info(f"题目分布: e2e={len(e2e_items)}, retrieval={len(retrieval_items)}, memory={len(memory_items)}")
+
+    # 只跑 e2e：用于答案级溯源指标，不受检索/记忆子集影响
+    if args.only_e2e:
+        logger.info("=== 端到端评估（仅 e2e）===")
+        e2e_summary = evaluate_agent_e2e(e2e_items, args.limit_e2e,
+                                         with_llm_judge=args.with_llm_judge)
+        report = render_e2e_report(e2e_summary)
+        print(report)
+
+        RESULT_DIR.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        result_path = RESULT_DIR / f"e2e_citation_{ts}.json"
+        with open(result_path, "w", encoding="utf-8") as f:
+            json.dump({
+                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "e2e_summary": e2e_summary,
+            }, f, ensure_ascii=False, indent=2)
+        report_path = RESULT_DIR / f"e2e_citation_{ts}.md"
+        report_path.write_text(report, encoding="utf-8")
+        print(f"\n结果已保存: {result_path}")
+        print(f"报告已保存: {report_path}")
+        return
 
     # 1. 检索评估（CRUD-RAG）
     logger.info("=== 开始检索评估（CRUD-RAG）===")
@@ -454,7 +587,8 @@ def main():
 
     # 3. 端到端评估（自建集）— 放最后，因为最耗时
     logger.info("=== 开始端到端评估（自建集）===")
-    e2e_summary = evaluate_agent_e2e(e2e_items, args.limit_e2e)
+    e2e_summary = evaluate_agent_e2e(e2e_items, args.limit_e2e,
+                                     with_llm_judge=args.with_llm_judge)
 
     # 4. 总分
     breakdown = compute_total_score(e2e_summary, retrieval_summary, memory_summary)

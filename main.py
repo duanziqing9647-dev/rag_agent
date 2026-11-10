@@ -293,21 +293,50 @@ def chat_loop(agent, rag_tool):
 
             # 每轮开始重置来源编号，保证答案里的 [n] 与本轮来源清单一一对应
             rag_tool.reset_citations()
-            answer = agent.run(user_input)
+            raw_answer = agent.run(user_input)
+            # 后置溯源：不依赖模型主动标注，按句子 embedding 匹配来源并补 [n]
+            answer, citation_map = rag_tool.annotate_answer(raw_answer)
 
             agent_elapsed = time.perf_counter() - agent_start
 
             logger.info(f"Agent推理耗时: {agent_elapsed:.2f}秒")
             sources = rag_tool.get_citations()
+            sentences = citation_map.get("sentences", [])
+            used_ids = {item["citation"] for item in sentences if item["citation"]}
+            cited_sources = [s for s in sources if s["index"] in used_ids]
             print(f"\n{'='*60}")
             print(f"🎯 最终答案:\n{answer}")
             if sources:
-                print(f"\n📚 参考来源:")
-                for source in sources:
-                    label = source["doc"]
-                    if source["section"]:
-                        label += f" > {source['section']}"
-                    print(f"  [{source['index']}] {label}")
+                # 只把答案真正引用到的片段列为参考来源，避免"检索到就算来源"的误导
+                if cited_sources:
+                    print(f"\n📚 参考来源:")
+                    for source in cited_sources:
+                        source_label = source["doc"]
+                        if source["section"]:
+                            source_label += f" > {source['section']}"
+                        print(f"  [{source['index']}] {source_label}")
+                    unused = len(sources) - len(cited_sources)
+                    if unused:
+                        print(f"  （另有 {unused} 条检索片段未被答案引用，已省略）")
+                else:
+                    print(f"\n📚 本次检索到的来源（答案未形成引用）:")
+                    for source in sources:
+                        source_label = source["doc"]
+                        if source["section"]:
+                            source_label += f" > {source['section']}"
+                        print(f"  [{source['index']}] {source_label}")
+
+            if sentences:
+                print(f"\n📎 答案-来源对应:")
+                for idx, item in enumerate(sentences, 1):
+                    if item["citation"]:
+                        section = item.get("section") or ""
+                        label = f"[{item['citation']}] {item.get('doc', '')}"
+                        if section:
+                            label += f" > {section}"
+                        print(f"  {idx}. {label}（相似度 {item['score']:.2f}）")
+                    else:
+                        print(f"  {idx}. 未匹配到来源（最高相似度 {item['score']:.2f}）")
             print(f"{'='*60}\n")
 
         except KeyboardInterrupt:

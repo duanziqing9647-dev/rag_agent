@@ -4,7 +4,7 @@ ReAct Agent 核心逻辑
 """
 import json
 import re
-from typing import List, Optional
+from typing import List, Optional, Tuple
 from core.llm_client import BaseLLMClient
 from core.context_manager import BaseContextStrategy
 from core.query_processor import QueryProcessor
@@ -17,11 +17,36 @@ logger = get_logger(__name__)
 # 历史轮次/长期记忆里的 [n] 只属于当时那一轮，注入本轮前必须剥离，
 # 否则模型会照搬旧编号，产生"引用了不存在的来源"
 _CITATION_MARK_RE = re.compile(r"\[(\d+)\](?!\()|【(\d+)】")
+# 判断答案是否跑偏用的中英文词项
+_TERM_EN_RE = re.compile(r"[A-Za-z0-9_]{2,}")
+_TERM_CJK_RE = re.compile(r"[\u4e00-\u9fff]{2,}")
+
+
+def _answer_terms(text: str) -> set:
+    """答案/问题/资料的粗粒度词项：英文词 + 中文双字组合"""
+    terms = {w.lower() for w in _TERM_EN_RE.findall(text)}
+    for chunk in _TERM_CJK_RE.findall(text):
+        terms.update(chunk[i:i + 2] for i in range(len(chunk) - 1))
+    return terms
 
 
 def _strip_citation_marks(text: str) -> str:
     """移除历史文本中的引用编号，避免旧编号跨轮污染"""
+    if not isinstance(text, str):
+        return ""
     return _CITATION_MARK_RE.sub("", text)
+
+
+def _action_signature(action: dict) -> str:
+    """生成 (工具, 参数) 指纹，用于识别重复调用；参数字符串先做 strip"""
+    args = action.get("args")
+    if isinstance(args, dict):
+        normalized = {k: v.strip() if isinstance(v, str) else v for k, v in args.items()}
+    elif isinstance(args, str):
+        normalized = args.strip()
+    else:
+        normalized = args
+    return f"{action.get('tool')}|{json.dumps(normalized, sort_keys=True, ensure_ascii=False)}"
 
 
 class ReActAgent:
@@ -63,6 +88,7 @@ class ReActAgent:
         # 每次运行重置历史
         self.history = []
         evidence = []
+        executed_actions = set()
         
         # 先取多轮对话历史：改写/分解需要靠它补全追问中的指代与省略，必须在预处理之前拿到
         history = self.context_manager.get_context() if self.context_manager else ""
@@ -107,6 +133,11 @@ class ReActAgent:
             
             # 拼接完整上下文：初始 Prompt + 历史记录
             full_context = initial_prompt + "\n".join(self.history)
+            # 最后一轮强制收尾：7B 模型常在最后一轮只写正常段落、不加 Final Answer 前缀，
+            # 导致已经想好的答案被丢弃；这里明确要求它一次成型
+            if iteration == self.max_iterations:
+                full_context += ("\n【最后一轮】必须直接输出 Final Answer: <答案>，"
+                                 "不要再调用工具，也不要输出代码示例。\n")
             
             # LLM 生成（启用流式输出）
             # 用户交互：显示LLM开始输出
@@ -122,21 +153,38 @@ class ReActAgent:
             # 用户交互：换行结束流式输出
             print()
             
-            # 解析 Action
-            action = self._parse_action(response)
-            
-            if action is None:
-                # 没有 Action，检查是否有 Final Answer
-                final_answer = self._parse_final_answer(response)
-                if final_answer:
-                    logger.info("Agent完成任务")
-                    self._remember(query, final_answer, "\n\n".join(evidence))
-                    return final_answer
-                else:
-                    # 既没有 Action 也没有 Final Answer，引导继续
+            # 优先认 Final Answer：模型可能在同一条输出里既写了 Action 又给了 Final Answer，
+            # 若先解析 Action 就会执行工具、白白丢掉已经写好的答案
+            final_answer = self._parse_final_answer(response)
+            if final_answer:
+                # 防跑偏：7B 模型有时会在最后一轮背出与本题无关的记忆答案（如"图灵奖"）。
+                # 有检索资料时，答案必须与问题或资料有实质词项重合，否则不算完成
+                if (evidence
+                        and "知识库中没有找到" not in final_answer
+                        and not self._is_grounded(final_answer, query, evidence)):
+                    logger.warning("答案与问题/检索资料无实质重合，判定为跑偏，继续迭代")
                     self.history.append(response)
-                    self.history.append("\n请继续思考并执行下一步操作。\n")
+                    self.history.append(
+                        "\n答案与已检索资料没有实质重合，疑似答非所问。"
+                        "请只基于 Observation 回答本题，或说明知识库中没有相关内容。\n")
                     continue
+                logger.info("Agent完成任务")
+                self._remember(query, final_answer, "\n\n".join(evidence))
+                return final_answer
+
+            # 没有 Final Answer 时再解析 Action
+            action = self._parse_action(response)
+
+            if action is None:
+                # 既没有 Action 也没有 Final Answer：明确指出格式问题，
+                # 否则模型会继续"再查一次"，把剩余迭代耗在重复检索上
+                self.history.append(response)
+                self.history.append(
+                    "\n格式错误：上一条输出既没有合法的 Action，也没有 Final Answer。\n"
+                    "如果已经能回答，请只输出 `Final Answer: <答案>`；"
+                    "如果确实还需要检索，请只输出一个 Action。\n"
+                )
+                continue
             
             # 检查是否有JSON解析错误、处理下层json格式错误抛出的异常
             if "error" in action:
@@ -157,12 +205,24 @@ class ReActAgent:
                 self.history.append(f"Observation: {error_msg}\n")
                 continue
             
+            # 重复动作检测：同一 (工具, 参数) 重复调用只会拿到完全相同的 Observation，
+            # 直接跳过执行并提示模型收尾，避免 4~5 轮都耗在同一个检索上
+            signature = _action_signature(action)
+            if signature in executed_actions:
+                logger.warning(f"检测到重复动作，跳过执行: {signature[:80]}")
+                self.history.append(response)
+                self.history.append(
+                    "Observation: 该工具与参数本轮已调用过，结果与上文完全相同。\n"
+                    "不要重复调用，请直接基于已有 Observation 输出 Final Answer。\n")
+                continue
+            executed_actions.add(signature)
+
             # 执行 Action
             logger.info(f"执行工具: {action['tool']}, 参数: {action['args']}")
             try:
                 observation = self.tools.execute(action["tool"], action["args"])
                 logger.info(f"工具执行结果: {observation[:200]}...")
-                if action["tool"] == "knowledge_base" and re.search(r"(?m)^\[\d+\] 文档: .+ \| 章节:", observation):
+                if action["tool"] == "knowledge_base" and re.search(r"(?m)^文档: .+ \| 章节:", observation):
                     evidence.append(observation)
             except Exception as e:
                 # 捕获工具执行异常
@@ -175,44 +235,30 @@ class ReActAgent:
             self.history.append(f"Observation: {observation}\n")
         
         logger.warning(f"达到最大迭代次数 ({self.max_iterations})，Agent停止")
-        if evidence:
-            fallback = self._synthesize_final_answer(query, evidence)
-        else:
-            fallback = "抱歉，我无法在限定步骤内完成任务。"
+        # 达到上限仍没有 Final Answer：明确告知失败，不用已有片段强行拼答案，
+        # 否则 7B 模型容易把无关内容拼成看似合理的结论，用户无法分辨幻觉
+        fallback = "抱歉，我无法在限定步骤内完成任务。"
         self._remember(query, fallback, evidence="\n\n".join(evidence))
         return fallback
 
-    def _synthesize_final_answer(self, query: str, observations: List[str]) -> str:
-        """达到最大迭代次数后，基于已有 Observation 强制汇总答案，避免直接放弃"""
-        evidence = "\n\n".join(observations)[-4000:]
-        prompt = f"""你是一个技术文档问答 Agent。工具调用次数已用完，请只基于下面"已获得的资料"回答用户问题，不要再调用工具，也不要输出 Action。
+    @staticmethod
+    def _is_grounded(answer: str, question: str, evidence: List[str],
+                     min_shared: int = 3) -> bool:
+        """答案是否与问题或检索资料有实质词项重合（粗粒度跑偏检测）
 
-用户问题：{query}
-
-已获得的资料：
-{evidence}
-
-要求：
-1. 只使用资料中明确出现的信息；
-2. 引用资料中的来源编号 [n] 标注结论；
-3. 资料不足时明确说明"资料中没有找到相关内容"，不要编造；
-4. 直接输出最终答案，不要输出 Thought/Action。
-
-最终答案：
-"""
-        try:
-            answer = self.llm.generate(prompt, stream=False, temperature=0)
-        except Exception as e:
-            logger.error(f"兜底汇总失败: {e}")
-            return "抱歉，我无法在限定步骤内完成任务。"
-
-        parsed = self._parse_final_answer(answer)
-        if parsed:
-            return parsed
-        # 汇总调用仍输出 Action/Thought 时视为失败，避免把格式污染当成答案
-        if "Action:" in answer or "Thought:" in answer:
-            return "抱歉，我无法在限定步骤内完成任务。"
-        return answer.strip() or "抱歉，我无法在限定步骤内完成任务。"
+        要求至少与问题共享一个词项：模型跑偏时常见的表现是背出与本题无关的
+        记忆答案（如问 ReAct 却答图灵奖），这类答案与问题词项完全不相交。
+        """
+        answer_terms = _answer_terms(answer)
+        if not answer_terms:
+            return False
+        question_terms = _answer_terms(question)
+        if question_terms and not (answer_terms & question_terms):
+            return False
+        reference = set(question_terms)
+        for item in evidence:
+            reference |= _answer_terms(item)
+        return len(answer_terms & reference) >= min_shared
 
     def _remember(self, question: str, answer: str, evidence: str = "") -> None:
         """记录一轮问答。
@@ -293,7 +339,7 @@ Action Input: {{"参数名": "参数值"}}
 
 格式2 - 给出最终答案：
 Thought: [总结性思考]
-Final Answer: [完整答案，需包含：1) 基于知识库的主要内容 2) 必要的补充说明；引用知识库内容的句子用来源编号标注，如 [1]，多个来源写成 [1][3]，编号要紧随对应结论句，不要只在全文末尾统一标注]
+Final Answer: [完整答案，需包含：1) 基于知识库的主要内容 2) 必要的补充说明；不需要写来源编号，系统会在回答后自动匹配来源]
 
 【重要规则】
 1. 每次只输出一个 Thought + 一个 Action（或 Final Answer）
@@ -301,27 +347,25 @@ Final Answer: [完整答案，需包含：1) 基于知识库的主要内容 2) �
 3. 看到 Observation 后，继续输出下一个 Thought + Action
 4. 对于技术问题，必须先使用 knowledge_base 工具查询
 5. Action Input 必须是合法的 JSON 格式
-6. Final Answer 必须基于检索结果，并用 Observation 中出现的来源编号 [n] 标注引用；没有检索依据的内容不得标注编号
+6. Final Answer 必须基于检索结果；答案不需要写来源编号，系统会在生成后自动匹配来源
 7. 如果 Observation 显示"知识库中没有找到相关信息"，说明知识库没有相关内容：
    - 不得编造知识库内容
    - 先明确告知用户"知识库中没有找到相关内容"
    - 之后可以用你自身知识回答，但必须标注"（以下内容来自我自身知识，非知识库来源，仅供参考）"
 8. 如果存在【推荐检索查询】，knowledge_base 的 Action Input 优先使用其中的专业表述，而不是直接使用用户的原始口语；若当前问题包含指代或省略（如"它""这个""第二个"），必须结合【对话历史】补全具体对象后再检索，不能直接使用指代不明的改写词
-9. 引用编号只能来自本轮 Observation：多个片段共同支撑同一结论时连续标注，如 [1][2]；不得自造编号，也不得沿用历史轮次答案中的编号
-10. 最终答案只能写成 "Final Answer: ..."，不要写成 "Action: Final Answer"，也不要把答案放进 Action Input
-11. 每个结论句或每个条目后就近标注引用编号；禁止把 [1][2][3] 全部堆在答案最后一段
+9. 最终答案只能写成 "Final Answer: ..."，不要写成 "Action: Final Answer"，也不要把答案放进 Action Input
 
 【完整工作流示例】
 第1次输出：
 Thought: 需要查询知识库了解 RAG 技术
 Action: knowledge_base
 Action Input: {{"query": "RAG 技术"}}
-[系统执行工具，返回 Observation: [1] 文档: 01_RAG_introduction.md | 章节: RAG 概述 > 基本原理
+[系统执行工具，返回 Observation: 文档: 01_RAG_introduction.md | 章节: RAG 概述 > 基本原理
 RAG 是检索增强生成技术，结合了检索和生成两个步骤...]
 
 第2次输出：
 Thought: 知识库返回了详细信息，我现在可以基于这些内容回答了
-Final Answer: 根据知识库文档，RAG（Retrieval-Augmented Generation，检索增强生成）是一种结合信息检索和文本生成的技术。它的核心思想是先从知识库中检索相关文档，再基于这些文档生成答案，从而提高答案的准确性和可靠性。简单来说，就是"先查资料，再作答" [1]
+Final Answer: 根据知识库文档，RAG（Retrieval-Augmented Generation，检索增强生成）是一种结合信息检索和文本生成的技术。它的核心思想是先从知识库中检索相关文档，再基于这些文档生成答案，从而提高答案的准确性和可靠性。简单来说，就是"先查资料，再作答"
 
 {history_block}
 {memory_section}
@@ -332,15 +376,41 @@ Final Answer: 根据知识库文档，RAG（Retrieval-Augmented Generation，检
 Thought: """
         return prompt
     
+    @staticmethod
+    def _fenced_ranges(text: str) -> List[Tuple[int, int]]:
+        """返回 ``` 代码围栏覆盖的字符区间，用于忽略代码示例里的 Action"""
+        ranges: List[Tuple[int, int]] = []
+        start = None
+        offset = 0
+        for line in text.splitlines(keepends=True):
+            if line.strip().startswith("```"):
+                if start is None:
+                    start = offset
+                else:
+                    ranges.append((start, offset + len(line)))
+                    start = None
+            offset += len(line)
+        if start is not None:
+            ranges.append((start, offset))
+        return ranges
+
     def _parse_action(self, text: str) -> Optional[dict]:
         """
         解析 Action 和 Action Input
         :param text: LLM 输出文本
         :return: {"tool": "工具名", "args": {...}} 或 None
         """
-        # 匹配 Action 和 Action Input
-        action_match = re.search(r'Action:\s*(.+?)(?:\n|$)', text, re.IGNORECASE)
-        
+        # 只看代码围栏之外的 Action：模型常在示例代码里写 Action: xxx，
+        # 把它当工具执行会报"工具不存在"，白耗一轮迭代
+        fenced = self._fenced_ranges(text)
+        action_match = None
+        action_end = 0
+        for match in re.finditer(r'Action:\s*(.+?)(?:\n|$)', text, re.IGNORECASE):
+            if not any(start <= match.start() < end for start, end in fenced):
+                action_match = match
+                action_end = match.end()
+                break
+
         if not action_match:
             return None
         
@@ -351,8 +421,9 @@ Thought: """
         if tool_name.lower().startswith(("final answer", "final_answer", "最终答案")):
             return None
 
-        # 容错解析 Action Input（支持 ```json 围栏、逐字符找完整 JSON）
-        args = self._extract_action_input(text)
+        # 容错解析 Action Input（支持 ```json 围栏、逐字符找完整 JSON）；
+        # 只从本 Action 之后找，避免抓到前文示例里的 Action Input
+        args = self._extract_action_input(text[action_end:])
         if args is None:
             return {
                 "tool": tool_name,
@@ -400,7 +471,10 @@ Thought: """
         :param text: LLM 输出文本
         :return: 最终答案或 None
         """
-        match = re.search(r'Final Answer:\s*(.+)', text, re.DOTALL | re.IGNORECASE)
-        if match:
-            return match.group(1).strip()
+        # 忽略代码围栏里的 Final Answer：模型常把"ReAct 示例"整段写在 ``` 里，
+        # 里面的 Final Answer 是对示例问题的演示，不是本题答案
+        fenced = self._fenced_ranges(text)
+        for match in re.finditer(r'Final Answer:\s*(.+)', text, re.DOTALL | re.IGNORECASE):
+            if not any(start <= match.start() < end for start, end in fenced):
+                return match.group(1).strip()
         return None

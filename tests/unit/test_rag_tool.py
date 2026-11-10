@@ -202,10 +202,10 @@ class TestRAGToolFormatResults:
         
         formatted = rag.format_results(results)
         
-        # 验证格式化内容：来源编号 + 文档/章节 + 正文
-        assert "[1] 文档: 未知文档 | 章节: 第1章 > Python简介" in formatted
+        # 验证格式化内容：文档/章节 + 正文；编号只在内部登记，不发给 LLM
+        assert "文档: 未知文档 | 章节: 第1章 > Python简介" in formatted
         assert "Python是编程语言" in formatted
-        assert "[2] 文档: 未知文档 | 章节: 第2章 > Python特点" in formatted
+        assert "文档: 未知文档 | 章节: 第2章 > Python特点" in formatted
         assert "Python语法简洁" in formatted
     
     @patch('tools.rag_tool.get_qdrant_client')
@@ -226,7 +226,6 @@ class TestRAGToolFormatResults:
         
         formatted = rag.format_results(results)
         
-        assert "[1]" in formatted
         assert "未知章节" in formatted
         assert "测试内容" in formatted
 
@@ -244,11 +243,13 @@ class TestRAGToolFormatResults:
         ]
 
         formatted = rag.format_results(results)
-        assert "[1] 文档: 离线.md | 章节: 第1章" in formatted
-        assert "[2] 文档: 动态.md | 章节: 第2节" in formatted
+        assert "文档: 离线.md | 章节: 第1章" in formatted
+        assert "文档: 动态.md | 章节: 第2节" in formatted
         assert rag.get_citations() == [
-            {"index": 1, "doc": "离线.md", "section": "第1章"},
-            {"index": 2, "doc": "动态.md", "section": "第2节"},
+            {"index": 1, "doc": "离线.md", "section": "第1章",
+             "sections": ["第1章"], "content": "离线内容"},
+            {"index": 2, "doc": "动态.md", "section": "第2节",
+             "sections": ["第2节"], "content": "动态内容"},
         ]
 
         # 同一来源再次检索：复用编号，不新增条目
@@ -259,4 +260,121 @@ class TestRAGToolFormatResults:
         # 新一轮问答重置后从 [1] 重新编号
         rag.reset_citations()
         assert rag.get_citations() == []
-        assert "[1] 文档: 离线.md | 章节: 第1章" in rag.format_results(results)
+        assert "文档: 离线.md | 章节: 第1章" in rag.format_results(results)
+
+    @patch('tools.rag_tool.get_qdrant_client')
+    @patch('os.path.exists')
+    def test_format_results_registers_all_sections(self, mock_exists, mock_get_client, mock_qdrant_client):
+        """一个 chunk 覆盖多个章节时只登记一条来源，但保留全部章节供逐句挑选"""
+        mock_exists.return_value = True
+        mock_get_client.return_value = mock_qdrant_client
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
+
+        results = [{
+            "content": "合并块内容",
+            "heading_path": "文档来源: 合并.md > 第2章",
+            "sections": ["文档来源: 合并.md > 第1章", "文档来源: 合并.md > 第2章"],
+        }]
+
+        formatted = rag.format_results(results)
+
+        assert "文档: 合并.md | 章节: 第1章" in formatted
+        assert "文档: 合并.md | 章节: 第2章" in formatted
+        assert "以上来源同属下面这一段内容" in formatted
+        assert rag.get_citations() == [
+            {"index": 1, "doc": "合并.md", "section": "第1章",
+             "sections": ["第1章", "第2章"], "content": "合并块内容"},
+        ]
+
+
+@pytest.mark.unit
+class TestPosthocCitation:
+    """测试后置溯源：按句子 embedding 匹配来源"""
+
+    @patch('tools.rag_tool.get_embedding')
+    @patch('tools.rag_tool.get_qdrant_client')
+    @patch('os.path.exists')
+    def test_annotate_answer_assigns_sentences(self, mock_exists, mock_get_client,
+                                               mock_embed, mock_qdrant_client):
+        mock_exists.return_value = True
+        mock_get_client.return_value = mock_qdrant_client
+
+        def fake_embed(text, model=None):
+            if "RAG" in text or "检索增强" in text:
+                return [1.0, 0.0]
+            if "向量库" in text or "相似度" in text:
+                return [0.0, 1.0]
+            return [0.707, 0.707]
+
+        mock_embed.side_effect = fake_embed
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
+        results = [
+            {"content": "RAG 是检索增强生成。", "heading_path": "文档来源: a.md > RAG"},
+            {"content": "向量库用于相似度检索。", "heading_path": "文档来源: b.md > 向量库"},
+        ]
+        rag.format_results(results)
+
+        annotated, mapping = rag.annotate_answer(
+            "RAG 是检索增强生成 [1]。向量库用于相似度检索。今天的天气看起来非常不错。")
+
+        assert "检索增强生成。[1]" in annotated
+        assert "相似度检索。[2]" in annotated
+        assert "今天的天气看起来非常不错。[1]" not in annotated
+        assert mapping["total"] == 3
+        assert mapping["matched"] == 2
+        assert mapping["sentences"][0]["citation"] == 1
+        assert mapping["sentences"][1]["citation"] == 2
+        assert mapping["sentences"][2]["citation"] is None
+
+    @patch('tools.rag_tool.get_qdrant_client')
+    @patch('os.path.exists')
+    def test_annotate_without_sources_keeps_answer(self, mock_exists, mock_get_client,
+                                                   mock_qdrant_client):
+        mock_exists.return_value = True
+        mock_get_client.return_value = mock_qdrant_client
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
+
+        annotated, mapping = rag.annotate_answer("原答案 [1]。")
+
+        assert annotated == "原答案。"
+        assert mapping == {"sentences": [], "total": 0, "matched": 0}
+
+    @patch('tools.rag_tool.get_embedding')
+    @patch('tools.rag_tool.get_qdrant_client')
+    @patch('os.path.exists')
+    def test_annotate_skips_failure_answer(self, mock_exists, mock_get_client,
+                                          mock_embed, mock_qdrant_client):
+        """达到迭代上限的失败提示不能强行配来源"""
+        mock_exists.return_value = True
+        mock_get_client.return_value = mock_qdrant_client
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
+        rag.format_results([{"content": "RAG 是检索增强生成。",
+                             "heading_path": "文档来源: a.md > RAG"}])
+
+        annotated, mapping = rag.annotate_answer("抱歉，我无法在限定步骤内完成任务。")
+
+        assert annotated == "抱歉，我无法在限定步骤内完成任务。"
+        assert mapping == {"sentences": [], "total": 0, "matched": 0}
+        mock_embed.assert_not_called()
+
+    @patch('tools.rag_tool.get_embedding')
+    @patch('tools.rag_tool.get_qdrant_client')
+    @patch('os.path.exists')
+    def test_annotate_skips_code_fence_and_lead_in(self, mock_exists, mock_get_client,
+                                                   mock_embed, mock_qdrant_client):
+        """代码块和"……："引导句不计入句子总数，也不参与匹配"""
+        mock_exists.return_value = True
+        mock_get_client.return_value = mock_qdrant_client
+        mock_embed.return_value = [1.0, 0.0]
+        rag = RAGTool(hybrid_enabled=False, rerank_enabled=False)
+        rag.format_results([{"content": "向量库用于相似度检索。",
+                             "heading_path": "文档来源: a.md > 向量库"}])
+
+        answer = ("优化方法包括：\n```python\nprint('hello')\n```\n"
+                  "向量库用于相似度检索。")
+        annotated, mapping = rag.annotate_answer(answer)
+
+        assert "```python" in annotated
+        assert mapping["total"] == 1
+        assert mapping["matched"] == 1
+        assert len(mapping["sentences"]) == 1

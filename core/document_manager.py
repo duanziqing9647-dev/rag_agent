@@ -274,6 +274,8 @@ class DocumentManager:
                 vector=vector,
                 payload={"content": item["text"],
                          "heading_path": item["meta"]["heading_path"],
+                         # 合并块覆盖的所有章节路径：溯源时逐条标注，只存主 heading_path 会丢块内前面的章节
+                         "sections": item["meta"]["sections"],
                          "start": item["meta"]["start"],
                          "end": item["meta"]["end"],
                          "source_file": abs_path,
