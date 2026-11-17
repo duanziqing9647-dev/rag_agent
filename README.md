@@ -32,7 +32,7 @@ agent_rag/
 │   ├── docs/                 # 知识库源文档（10 篇技术文档）
 │   ├── eval/
 │   │   ├── test_set.json     # 测试集（doc + key_sections 两级标注）
-│   │   └── report_*.md       # 评估报告（运行生成）
+│   │   └── reports/          # 评估报告及明细
 │   └── doc_registry.json     # 文档注册表：路径/内容哈希/来源/分块参数（构建时生成）
 ├── tests/                    # 单元测试 + 集成测试
 └── qdrant_storage/           # 向量库持久化（构建时生成）
@@ -40,16 +40,20 @@ agent_rag/
 
 ## 快速开始
 
+准备 Python 环境（项目现有环境使用 Python 3.12）、已安装的 Ollama，以及可用的 LLM 服务。以下命令适用于 Linux/macOS；Windows 可使用 WSL。Ollama 即使在使用远程 LLM 时也需要运行，因为 embedding 使用本地 Ollama 模型。
+
 ```bash
 # 1. 依赖
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 2. 配置：复制模板，填写 LLM provider / model / api key
+# 2. 配置：复制模板，然后按下方说明编辑 .env 和重排配置
 cp .env.example .env
 
-# 3. 启动 Ollama 并准备 embedding 模型
+# 3. 在单独终端启动 Ollama（若服务已运行则无需重复启动）
 ollama serve
+
+# 在当前终端准备 embedding 模型
 ollama pull bge-m3
 
 # 4. 构建知识库（首次全量；之后逐文件对比哈希，只重建新增或变化文档）
@@ -60,6 +64,12 @@ python build_knowledge_base.py
 python main.py
 ```
 
+`.env` 中需要设置 `LLM_PROVIDER`、`LLM_MODEL_ID`、`LLM_API_KEY` 和 `LLM_BASE_URL`：当前配置加载器要求四个变量均存在。使用 OpenAI 官方接口时可设置 `LLM_BASE_URL=https://api.openai.com/v1`；使用兼容接口时填写对应服务地址。当前 `config/config.yaml` 直接引用上述变量，请使用这些确切名称。使用 Ollama 作为 LLM 时，仍需设置 `LLM_API_KEY` 和 `LLM_BASE_URL`（可分别填 `unused` 和 `http://localhost:11434`），并拉取 `LLM_MODEL_ID` 对应的本地模型。
+
+默认启用 LLM 重排，`config/config.yaml` 的 `rag.rerank_model` 默认为 `deepseek-chat`。请将它改为当前 LLM 服务支持的模型，或将 `rag.rerank_enabled` 设为 `false`；重排调用失败时会回退到原召回顺序。
+
+PDF 和 Word 文档转换需要 MarkItDown 的可选依赖，可按需安装：`pip install 'markitdown[pdf,docx]'`。转换效果取决于文档内容和格式。
+
 ## 使用说明
 
 启动后进入主菜单：
@@ -68,6 +78,8 @@ python main.py
 - **2. 管理已添加文档** — 查看已入库列表，支持整篇更新与移除；更新先写新版本再删旧版本，写入失败不会造成知识空窗
 - **3. 进入聊天** — 多轮对话记忆（滑动窗口保留最近 5 轮）；退出聊天再进入记忆保留，关闭程序后清空
 - **4. 退出**
+
+短期记忆的窗口大小可通过 `context.window_size` 配置。长期记忆默认开启，达到质量阈值的问答会写入 Qdrant 的独立集合，跨程序重启保留；可通过 `rag.long_term_memory_enabled` 关闭。知识库和长期记忆默认都保存在本地 `qdrant_storage/`，该目录不随仓库分发。
 
 答案溯源：检索片段只带文档/章节信息传入模型，模型不需要写来源编号；回答结束后系统用 embedding + IDF 词项覆盖度逐句匹配本轮来源并自动补 `[n]`，再打印「参考来源」与「答案-来源对应」。
 
@@ -83,7 +95,7 @@ pytest                 # 运行全部测试并生成覆盖率报告（htmlcov/�
 
 项目配备**三套测试集 + 统一评估脚本**，量化覆盖 Agent 的检索、生成、记忆三大能力。
 
-### 测试集（708 题，全部项目自带，无需联网下载）
+### 测试集（708 题）
 
 | 测试集 | 题数 | 数据来源 | 考察能力 |
 |--------|:---:|---------|---------|
@@ -91,21 +103,21 @@ pytest                 # 运行全部测试并生成覆盖率报告（htmlcov/�
 | CRUD-RAG | 200 | 中文新闻问答基准 | 纯检索质量（MRR/Recall/nDCG） |
 | LongMemEval | 470 | 中文跨会话记忆基准 | 长期记忆检索（recall_any@K） |
 
-原始 benchmark 数据存放在 `data/eval/benchmarks/`（CRUD-RAG 26M + LongMemEval 压缩版 75M），均为项目固定资产。
+仓库包含三套测试题及合并后的题目文件，但不包含评估所需的 benchmark 原始语料或预建向量库。原始语料下载到 `data/eval/benchmarks/`，该目录被 Git 忽略；首次准备评估数据需要联网。下载地址以 `scripts/load_crud_rag.py` 和 `scripts/load_longmemeval.py` 为准。
 
 ### 一键使用
 
 ```bash
-# 1. 准备评估数据（把项目自带的 benchmark 数据导入向量库）
-./setup_eval.sh
+# 1. 首次下载原始数据并导入向量库
+./setup_eval.sh --download
 
 # 2. 运行统一评估（708 题，输出 0-100 总分）
 ./run_eval.sh --full
 ```
 
-首次使用只需运行 `./setup_eval.sh` 一次（约 15 分钟，索引到本地 Qdrant），之后直接 `./run_eval.sh --full` 即可。
+准备数据前请完成快速开始中的配置、启动 Ollama 并构建知识库。脚本使用 `.venv/bin/python`，需要保留该虚拟环境路径。导入会调用 embedding 模型并重建 benchmark 集合；运行时间取决于硬件和数据下载速度。完整评估还会多次调用 LLM，可能产生费用并耗费较长时间。
 
-> 如需重新从网上下载 benchmark 原始数据：`./setup_eval.sh --download`
+本地已有原始语料时，可运行 `./setup_eval.sh` 重新导入；数据和集合准备完成后可直接运行评估。
 
 ### 总分构成（0-100）
 
@@ -115,7 +127,7 @@ pytest                 # 运行全部测试并生成覆盖率报告（htmlcov/�
 | 端到端能力 | 30% | Faithfulness(12%) + Relevance(12%) + 工具成功率(3%) + 效率(3%) |
 | 长期记忆 | 30% | LongMemEval 的 recall_any@K(30%) |
 
-评估结果输出到 `data/eval/full_eval_时间戳.md`（报告）和 `.json`（明细）。
+评估结果输出到 `data/eval/reports/full_eval_时间戳.md`（报告）和 `.json`（明细）。
 
 ### 答案级溯源指标（诊断，不计入总分）
 
@@ -164,4 +176,4 @@ pytest                 # 运行全部测试并生成覆盖率报告（htmlcov/�
 
 ## License
 
-MIT
+README 中原标注为 MIT；仓库目前未包含完整的许可证文件，具体授权条款请由项目权利人确认并补充。
